@@ -40,7 +40,7 @@ Une entrée par décision, avec sa raison. Le cahier des charges et le DESIGN.md
 
 ### Dépôt et publication
 
-18. **Publication par GitHub Actions** (`.github/workflows/deploy.yml`) à chaque envoi sur `main` : installation, contrôle TypeScript, tests, build, puis mise en ligne. Réglage GitHub requis : Settings › Pages › Source = GitHub Actions.
+18. **Publication par GitHub Actions** (`.github/workflows/deploy.yml`) à chaque envoi sur `main` : installation, contrôle TypeScript, tests, build, puis mise en ligne. Réglage GitHub requis : Settings › Pages › Source = GitHub Actions. Le dépôt avait été créé en privé ; il est passé en public le 30 novembre 2026, car GitHub Pages gratuit exige un dépôt public (et c'était la décision du cahier des charges).
 19. **Auteur des commits** : `wuilpartj-png` avec l'adresse « noreply » de GitHub, pour qu'aucune adresse e-mail personnelle n'apparaisse dans l'historique public.
 20. **Garde-fou données** : le `.gitignore` bloque `potager.json`, `fond-de-plan.*` et `sauvegardes/`.
 21. **docs/cahier-des-charges.md** : copie convertie du document en ligne ; les deux schémas sont redessinés en Mermaid. Le prénom du développeur y reste (ce n'est pas le nom de l'ami).
