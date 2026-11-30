@@ -1,0 +1,46 @@
+# Journal des décisions
+
+Une entrée par décision, avec sa raison. Le cahier des charges et le DESIGN.md restent les références ; ce journal note ce qui a été tranché en cours de route.
+
+## Lot 0 · Socle (30 novembre 2026)
+
+### Outils et versions
+
+1. **Versions figées** (sans `^`) : React 19.3.1, React Router 8.5.3, Vite 8.4.0, TypeScript 7.0.2, vite-plugin-pwa 2.0.0, Vitest 5.1.2, @fontsource/nunito 5.3.0. Raison : un build identique d'un lot à l'autre ; les mises à jour se font volontairement, notées ici.
+2. **TypeScript 7** (nouveau compilateur natif) sert au contrôle des types (`npm run typecheck`). Vite transforme le code sans passer par lui.
+3. **Node 22** minimum (exigé par Vite 8), aussi utilisé par la publication automatique.
+
+### Navigation et écrans
+
+4. **React Router en mode « hash »** : les adresses sont du type `…/potager/#/semis`. Raison : GitHub Pages ne sait pas renvoyer `index.html` pour une adresse inconnue ; avec le `#`, le rechargement d'une page et le hors ligne marchent sans réglage serveur.
+5. **Adresses en français, sans accents** : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise`, `#/catalogue`, `#/reglages`. Les dossiers de code restent en anglais (`features/sowing`, `features/harvests`…).
+6. **Menu avec icônes au trait** : la maquette n'en a pas, le DESIGN.md en demande ; le DESIGN.md gagne. Icônes dessinées pour l'appli (grille 20 px, trait 1,8), sans bibliothèque.
+7. **Nom de l'appli dans le menu** en 21 px graisse 800, comme la maquette (aucun token du DESIGN.md ne couvre ce cas).
+8. **Bas du menu** : « Version x.y.z » en attendant l'état de la sauvegarde Drive (lot 1). Sert aussi à vérifier qu'une mise à jour est bien arrivée.
+9. **Écrans vides** : titre de la maquette (Au potager, Mon jardin, Semis, Récoltes, Rotations, Frise de la saison, Catalogue des plantes, Réglages) et une phrase qui dit à quel lot l'écran arrive.
+10. **Accessibilité** : lien « Aller au contenu », focus placé sur le titre après un changement d'écran, titre de l'onglet par écran, contour de focus visible.
+
+### Style
+
+11. **Tokens** : `src/ui/tokens.css` traduit le DESIGN.md en variables CSS (`--color-*`, `--font-*`, `--radius-*`, `--space-*`, `--motion-*`). On modifie d'abord le DESIGN.md, puis ce fichier. Typographie en raccourci : `font: var(--font-h1)`.
+12. **Police Nunito intégrée** au build (paquet @fontsource, licence OFL), alphabet latin, graisses 400, 600 et 800. Aucun appel à Google Fonts.
+13. **Contrastes vérifiés par un test** (`src/ui/contrast.test.ts`) : 27 couples texte/fond, tous au-dessus de 4,5:1. Tout nouveau couple texte/fond doit y être ajouté.
+
+### Appli installable
+
+14. **vite-plugin-pwa, mode generateSW** : le service worker met en cache le HTML, le JS, le CSS, la police et les icônes (13 fichiers, environ 410 Ko).
+15. **`clientsClaim` et `skipWaiting` ajoutés explicitement** : la version 2 du plugin ne les active plus par défaut. Sans eux, la première visite n'était pas prise en charge par le service worker et l'appli ne s'ouvrait pas hors ligne. Vérifié dans Chrome sans interface : rechargement hors ligne réussi, police comprise.
+16. **Mise à jour automatique** (`autoUpdate`) : une nouvelle version s'installe et la page se recharge seule. **À revoir au lot 1** : un rechargement pendant une saisie ferait perdre ce qui n'est pas encore enregistré. Piste : passer en mode « prompt » avec un bandeau « Nouvelle version prête » et un bouton, ou ne recharger que s'il n'y a pas de saisie en cours.
+17. **Icône de l'appli** : une pousse sur fond vert sapin, dessin original. Les PNG ont été produits une fois, à refaire si l'icône change :
+    ```bash
+    rsvg-convert -w 192 -h 192 public/favicon.svg -o public/icons/icon-192.png
+    rsvg-convert -w 512 -h 512 public/favicon.svg -o public/icons/icon-512.png
+    rsvg-convert -w 512 -h 512 public/icons/icon-maskable.svg -o public/icons/icon-maskable-512.png
+    ```
+
+### Dépôt et publication
+
+18. **Publication par GitHub Actions** (`.github/workflows/deploy.yml`) à chaque envoi sur `main` : installation, contrôle TypeScript, tests, build, puis mise en ligne. Réglage GitHub requis : Settings › Pages › Source = GitHub Actions.
+19. **Auteur des commits** : `wuilpartj-png` avec l'adresse « noreply » de GitHub, pour qu'aucune adresse e-mail personnelle n'apparaisse dans l'historique public.
+20. **Garde-fou données** : le `.gitignore` bloque `potager.json`, `fond-de-plan.*` et `sauvegardes/`.
+21. **docs/cahier-des-charges.md** : copie convertie du document en ligne ; les deux schémas sont redessinés en Mermaid. Le prénom du développeur y reste (ce n'est pas le nom de l'ami).
