@@ -1,0 +1,148 @@
+/*
+ * Design tokens, translated from docs/DESIGN.md (front matter).
+ * DESIGN.md is the source of truth: change it first, then this file.
+ * src/ui/contrast.test.ts checks every text/background pair below (>= 4.5:1).
+ */
+:root {
+  /* Colors */
+  --color-primary: #2f5d3a;
+  --color-on-primary: #ffffff;
+  --color-accent: #e8742a; /* strokes, hatching, borders only: 3.0:1 with white */
+  --color-accent-strong: #b4501a;
+  --color-on-accent: #ffffff;
+  --color-background: #fffdf7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef3e6;
+  --color-surface-warm: #f7f2e8;
+  --color-border: #eef3e6;
+  --color-border-strong: #d9e4cc;
+  --color-text: #26301f;
+  --color-text-muted: #55604b;
+  --color-text-subtle: #6b7560;
+
+  /* Navigation */
+  --color-nav-background: #2f5d3a;
+  --color-nav-text: #e0edd7;
+  --color-nav-active-background: #f4e7b8;
+  --color-nav-active-text: #2f3a1c;
+
+  /* Status */
+  --color-status-ok: #2e9c46; /* strokes only: 3.5:1 with white */
+  --color-status-ok-strong: #23793a;
+  --color-status-ok-surface: #ddf2d6;
+  --color-status-ok-text: #1e5a2b;
+  --color-status-warn: #e8742a;
+  --color-status-warn-surface: #fff1d6;
+  --color-status-warn-text: #5e3b00;
+  --color-status-alert-surface: #ffe8d6;
+  --color-status-alert-text: #7a330c;
+  --color-status-danger-text: #a8341a;
+  --color-status-info-surface: #e7f1fa;
+  --color-status-info-text: #1f4a6b;
+  --color-status-frost: #cfe3f4;
+
+  /* Plan (physical colors, never the only carrier of information) */
+  --color-plan-lawn: #cfe3a8;
+  --color-plan-lawn-dot: #b5d28a;
+  --color-plan-gravel: #eae2cf;
+  --color-plan-soil: #8a6446;
+  --color-plan-soil-line: #7a563b;
+  --color-plan-bed-zone: #e7d9c4;
+  --color-plan-bed-zone-border: #c9b394;
+  --color-plan-roof: #c66a4a;
+  --color-plan-roof-shade: #b35a3c;
+  --color-plan-water: #7db7d6;
+  --color-plan-tree: #6fa45a;
+  --color-plan-tree-light: #8cbe70;
+  --color-plan-hedge: #4e8240;
+  --color-plan-shed: #8fa3ae;
+  --color-plan-terrace: #d9b98e;
+  --color-plan-rotation-ok: #2e9c46;
+  --color-plan-rotation-ok-fill: #9be39f;
+  --color-plan-rotation-warn: #e8742a;
+  --color-plan-rotation-warn-hatch: #ffb27a;
+  --color-plan-selection: #2f5d3a;
+
+  /* Botanical families: surface (chip background), text (on surface), bar (timeline, no text) */
+  --color-family-solanaceae-surface: #fde3e1;
+  --color-family-solanaceae-text: #9e2a22;
+  --color-family-solanaceae-bar: #ee8a80;
+  --color-family-brassicaceae-surface: #ece4f6;
+  --color-family-brassicaceae-text: #5b3f86;
+  --color-family-brassicaceae-bar: #b3a0d6;
+  --color-family-fabaceae-surface: #e3f0da;
+  --color-family-fabaceae-text: #35641f;
+  --color-family-fabaceae-bar: #98c978;
+  --color-family-alliaceae-surface: #f6efd2;
+  --color-family-alliaceae-text: #6e5a10;
+  --color-family-alliaceae-bar: #dccb6e;
+  --color-family-apiaceae-surface: #fbe8d3;
+  --color-family-apiaceae-text: #8a4a0f;
+  --color-family-apiaceae-bar: #f2ae6e;
+  --color-family-cucurbitaceae-surface: #e0f2ec;
+  --color-family-cucurbitaceae-text: #1e6650;
+  --color-family-cucurbitaceae-bar: #6cc9a8;
+  --color-family-chenopodiaceae-surface: #f6e0ea;
+  --color-family-chenopodiaceae-text: #8a2c5a;
+  --color-family-chenopodiaceae-bar: #cf7fa6;
+  --color-family-asteraceae-surface: #dfecf5;
+  --color-family-asteraceae-text: #2b5f80;
+  --color-family-asteraceae-bar: #8fbedc;
+  --color-family-valerianaceae-surface: #eef3e6;
+  --color-family-valerianaceae-text: #3e5a30;
+  --color-family-valerianaceae-bar: #a9c98f;
+  --color-family-rosaceae-surface: #fbe3e8;
+  --color-family-rosaceae-text: #93304a;
+  --color-family-rosaceae-bar: #f3b7c4;
+
+  /* Typography: one family, weights 400, 600, 800. Use as `font: var(--font-h1)`. */
+  --font-family: 'Nunito', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 800 32px/1.15 var(--font-family);
+  --font-h1: 800 27px/1.2 var(--font-family);
+  --font-h2: 800 18px/1.3 var(--font-family);
+  --font-h3: 800 16px/1.3 var(--font-family);
+  --font-body: 400 15px/1.5 var(--font-family);
+  --font-body-strong: 800 15px/1.5 var(--font-family);
+  --font-label: 600 14px/1.3 var(--font-family);
+  --font-label-strong: 800 14px/1.3 var(--font-family);
+  --font-caption: 600 13px/1.4 var(--font-family);
+  --font-micro: 800 12px/1.2 var(--font-family);
+  --font-metric: 800 32px/1.1 var(--font-family);
+
+  /* Corner radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-card: 18px;
+  --radius-dialog: 24px;
+  --radius-full: 999px;
+
+  /* Spacing */
+  --space-xxs: 4px;
+  --space-xs: 6px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --nav-width: 210px;
+  --side-panel-width: 320px;
+
+  /* Motion */
+  --motion-fast: 120ms ease-out;
+  --motion-base: 200ms cubic-bezier(0.2, 0, 0, 1);
+
+  /* Sizes */
+  --control-height: 44px;
+  --border-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms linear;
+    --motion-base: 0ms linear;
+  }
+}
