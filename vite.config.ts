@@ -1,14 +1,51 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 import pkg from './package.json' with { type: 'json' };
 
 // The app is served from https://<account>.github.io/potager/
+const base = '/potager/';
+
 export default defineConfig({
-  base: '/potager/',
+  base,
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      // A new version installs itself and the page reloads (see docs/journal.md, to revisit in batch 1).
+      registerType: 'autoUpdate',
+      injectRegister: false, // registered in src/app/registerServiceWorker.ts
+      includeManifestIcons: false, // already covered by globPatterns below
+      manifest: {
+        id: base,
+        name: 'Mon potager',
+        short_name: 'Potager',
+        description: 'Semis, repiquages, plan du terrain, rotations et récoltes.',
+        lang: 'fr',
+        dir: 'ltr',
+        start_url: base,
+        scope: base,
+        display: 'standalone',
+        background_color: '#FFFDF7',
+        theme_color: '#2F5D3A',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Everything the app needs offline. Chrome and Edge only need the woff2 fonts.
+        globPatterns: ['**/*.{html,js,css,svg,png,woff2}'],
+        cleanupOutdatedCaches: true,
+        // Take control on the first visit, so the app works offline right after it was opened once.
+        clientsClaim: true,
+        skipWaiting: true,
+      },
+    }),
+  ],
   build: {
     target: 'es2022',
   },

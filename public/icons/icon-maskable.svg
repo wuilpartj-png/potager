@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed version for "maskable" icons: the sprout stays inside the central safe circle. -->
+  <rect width="512" height="512" fill="#2F5D3A"/>
+  <g transform="translate(256 262) scale(0.8) translate(-256 -262)">
+    <ellipse cx="256" cy="382" rx="128" ry="32" fill="#8A6446"/>
+    <path d="M256 372V252" stroke="#FFFDF7" stroke-width="22" stroke-linecap="round" fill="none"/>
+    <path d="M250 300C196 298 150 262 142 196C212 194 250 236 250 300Z" fill="#B5D28A"/>
+    <path d="M262 258C270 186 320 136 398 130C396 210 340 254 262 258Z" fill="#CFE3A8"/>
+  </g>
+</svg>

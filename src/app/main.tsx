@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 import { router } from './router.tsx';
+import { registerServiceWorker } from './registerServiceWorker.ts';
 import '../ui/base.css';
 
 const container = document.getElementById('root');
@@ -12,3 +13,5 @@ createRoot(container).render(
     <RouterProvider router={router} />
   </StrictMode>,
 );
+
+registerServiceWorker();
