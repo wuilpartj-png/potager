@@ -481,3 +481,68 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-md);
 }
+
+/* Gardens and beds (DESIGN.md › Plan du jardin, layers 4 and 5). */
+.gardens--editable [data-handle] {
+  cursor: move;
+}
+
+.garden-zone {
+  fill: var(--color-plan-bed-zone);
+  stroke: var(--color-plan-bed-zone-border);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.garden-name {
+  fill: var(--color-text);
+  font-family: var(--font-family);
+  font-weight: 800;
+  stroke: var(--color-surface);
+  paint-order: stroke;
+  /* The name is the handle of the garden: its inside is often covered with beds. */
+  cursor: move;
+}
+
+.bed {
+  fill: var(--color-plan-soil);
+}
+
+.bed__line {
+  stroke: var(--color-plan-soil-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.bed__code {
+  fill: var(--color-on-primary);
+  font-family: var(--font-family);
+  font-weight: 800;
+  pointer-events: none;
+}
+
+.decor-swatch--garden { border-radius: var(--radius-xs); background: var(--color-plan-bed-zone); border: 2px solid var(--color-plan-bed-zone-border); }
+.decor-swatch--bed { width: 8px; margin: 0 6px; border-radius: 2px; background: var(--color-plan-soil); }
+
+/* "Découper en planches" box (mockup: warm background). */
+.garden-cut {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-warm);
+}
+
+.garden-cut__direction {
+  align-self: flex-start;
+}
+
+.garden-cut__result {
+  font: var(--font-label);
+}
+
+.garden-cut__result--warn {
+  color: var(--color-status-danger-text);
+}

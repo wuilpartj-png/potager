@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
+  addBed,
   addDecor,
+  addGarden,
+  archiveBed,
   changeTerrain,
+  cutGarden,
+  removeGarden,
+  updateBed,
+  updateGarden,
   importBackground,
   removeDecor,
   updateDecor,
@@ -13,7 +20,8 @@ import {
   type Plan,
 } from '../../data/index.ts';
 import { decorType, newDecor, newDimension, newText } from '../../domain/decor.ts';
-import type { DecorItem, DecorKind, PlanBackground } from '../../domain/model.ts';
+import { newGarden, newLoneBed } from '../../domain/beds.ts';
+import type { Bed, DecorItem, Garden, PlanBackground } from '../../domain/model.ts';
 import { alignReference, calibrate, fitImage, worldToImage } from '../../plan-engine/background.ts';
 import {
   boundsOf,
@@ -32,7 +40,9 @@ import { Banner, type BannerTone } from '../../ui/Banner.tsx';
 import { formatMeters, parseDecimal } from '../../ui/format.ts';
 import { PromptDialog } from '../../ui/PromptDialog.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
-import { DECOR_DRAG_TYPE, DecorLibrary } from './DecorLibrary.tsx';
+import { BedPanel } from './BedPanel.tsx';
+import { DECOR_DRAG_TYPE, DecorLibrary, placeLabel, type PlaceKind } from './DecorLibrary.tsx';
+import { GardenPanel } from './GardenPanel.tsx';
 import { DecorPanel } from './DecorPanel.tsx';
 import { OutlinePanel } from './OutlinePanel.tsx';
 import { PlanDrawing } from './PlanDrawing.tsx';
@@ -62,7 +72,9 @@ export function PlanPage() {
   const [selectedCorner, setSelectedCorner] = useState<number | null>(null);
   const [selectedDecor, setSelectedDecor] = useState<string | null>(null);
   const [movingDecor, setMovingDecor] = useState<DecorItem | null>(null);
-  const [placing, setPlacing] = useState<DecorKind | null>(null);
+  const [movingGarden, setMovingGarden] = useState<Garden | null>(null);
+  const [movingBed, setMovingBed] = useState<Bed | null>(null);
+  const [placing, setPlacing] = useState<PlaceKind | null>(null);
   const [askText, setAskText] = useState<Point | null>(null);
   const [moveBackground, setMoveBackground] = useState(false);
   const [askLength, setAskLength] = useState<{ a: Point; b: Point } | null>(null);
@@ -104,8 +116,7 @@ export function PlanPage() {
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
       if (event.key === 'Delete' || event.key === 'Backspace') {
         event.preventDefault();
-        void removeDecor(selectedDecor);
-        setSelectedDecor(null);
+        removeSelected(selectedDecor);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -138,6 +149,31 @@ export function PlanPage() {
     choose('select');
   }
 
+  /** Places an item of the library (object, garden, lone bed) on a point of the plan. */
+  function placeKind(kind: PlaceKind, p: Point) {
+    if (!plan) return;
+    const at = { x: snap(p.x, 0.1), y: snap(p.y, 0.1) };
+    if (kind === 'garden') {
+      const garden = newGarden(plan.gardens, at);
+      void addGarden(garden).then(() => setSelectedDecor(garden.id));
+      choose('select');
+    } else if (kind === 'bed') {
+      const bed = newLoneBed(plan.beds, at);
+      void addBed(bed).then(() => setSelectedDecor(bed.id));
+      choose('select');
+    } else if (decorType(kind)) {
+      place(newDecor(kind, at));
+    }
+  }
+
+  /** Removes the selected object or garden; a bed is archived (R5). Everything can be undone. */
+  function removeSelected(id: string) {
+    if (plan?.decor.some((d) => d.id === id)) void removeDecor(id);
+    else if (plan?.gardens.some((g) => g.id === id)) void removeGarden(id);
+    else if (plan?.beds.some((b) => b.id === id)) void archiveBed(id);
+    setSelectedDecor(null);
+  }
+
   /** Points a dimension can hook onto: corners of the land and of the objects. */
   function snapPoint(p: Point): Point {
     if (!plan) return p;
@@ -153,6 +189,31 @@ export function PlanPage() {
 
   /** Step 2, selection tool: pick an object, move it, or move a dimension aside. */
   function pressDecor(p: Point, handle: string): DragHandler | null {
+    const shift = (q: Point, from: Point) => ({ x: snap(from.x + q.x - p.x, 0.1), y: snap(from.y + q.y - p.y, 0.1) });
+    if (handle.startsWith('garden-')) {
+      const garden = plan?.gardens.find((g) => g.id === handle.slice('garden-'.length));
+      if (!garden) return null;
+      setSelectedDecor(garden.id);
+      const moved = (q: Point) => ({ ...garden, position: shift(q, garden.position) });
+      return {
+        move: (q) => setMovingGarden(moved(q)),
+        end: (q, didMove) => {
+          if (didMove) void updateGarden(garden.id, () => moved(q)).finally(() => setMovingGarden(null));
+        },
+      };
+    }
+    if (handle.startsWith('bed-')) {
+      const bed = plan?.beds.find((b) => b.id === handle.slice('bed-'.length));
+      if (!bed) return null;
+      setSelectedDecor(bed.id);
+      const moved = (q: Point) => ({ ...bed, position: shift(q, bed.position) });
+      return {
+        move: (q) => setMovingBed(moved(q)),
+        end: (q, didMove) => {
+          if (didMove) void updateBed(bed.id, () => moved(q)).finally(() => setMovingBed(null));
+        },
+      };
+    }
     const item = handle.startsWith('decor-') ? plan?.decor.find((d) => d.id === handle.slice('decor-'.length)) : undefined;
     if (!item) {
       setSelectedDecor(null);
@@ -258,7 +319,7 @@ export function PlanPage() {
 
   function onClickPoint(p: Point) {
     if (tool === 'place' && placing) {
-      place(newDecor(placing, { x: snap(p.x, 0.1), y: snap(p.y, 0.1) }));
+      placeKind(placing, p);
     } else if (tool === 'text') {
       setAskText({ x: snap(p.x, 0.1), y: snap(p.y, 0.1) });
     } else if (tool === 'dimension') {
@@ -304,6 +365,8 @@ export function PlanPage() {
 
   const hint = hintFor(tool, draft.length, step, outline.length >= 3, placing);
   const selected = step === 'decor' && selectedDecor ? plan?.decor.find((d) => d.id === selectedDecor) : undefined;
+  const selectedGarden = step === 'decor' && selectedDecor ? plan?.gardens.find((g) => g.id === selectedDecor) : undefined;
+  const selectedBed = step === 'decor' && selectedDecor ? plan?.beds.find((b) => b.id === selectedDecor) : undefined;
 
   return (
     <div className="plan-page">
@@ -416,9 +479,7 @@ export function PlanPage() {
               onHover={tool === 'select' ? undefined : setHover}
               onDoubleClick={() => tool === 'outline' && finishOutline(draft)}
               dropTypes={step === 'decor' ? [DECOR_DRAG_TYPE] : []}
-              onDropData={(_type, kind, p) => {
-                if (decorType(kind as DecorKind)) place(newDecor(kind as DecorKind, { x: snap(p.x, 0.1), y: snap(p.y, 0.1) }));
-              }}
+              onDropData={(_type, kind, p) => placeKind(kind as PlaceKind, p)}
             >
               {(ctx) => (
                 <PlanDrawing
@@ -426,6 +487,8 @@ export function PlanPage() {
                   ctx={ctx}
                   step={step}
                   movingDecor={movingDecor}
+                  movingGarden={movingGarden}
+                  movingBed={movingBed}
                   selectedDecor={selectedDecor}
                   outline={outlinePreview ?? undefined}
                   background={background}
@@ -480,6 +543,22 @@ export function PlanPage() {
                   onNext={() => go({ step: 'decor' })}
                 />
               </>
+            ) : selectedGarden ? (
+              <GardenPanel
+                garden={selectedGarden}
+                bedCount={plan.beds.filter((b) => b.gardenId === selectedGarden.id).length}
+                onChange={(update) => void updateGarden(selectedGarden.id, update)}
+                onCut={(layout) => void cutGarden(selectedGarden.id, layout)}
+                onRemove={() => removeSelected(selectedGarden.id)}
+              />
+            ) : selectedBed ? (
+              <BedPanel
+                bed={selectedBed}
+                gardenName={plan.gardens.find((g) => g.id === selectedBed.gardenId)?.name ?? null}
+                otherCodes={plan.beds.filter((b) => b.id !== selectedBed.id).map((b) => b.code)}
+                onChange={(update) => void updateBed(selectedBed.id, update)}
+                onArchive={() => removeSelected(selectedBed.id)}
+              />
             ) : selected ? (
               <DecorPanel
                 item={selected}
@@ -571,8 +650,8 @@ export function PlanPage() {
   );
 }
 
-function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, placing: DecorKind | null): string {
-  if (tool === 'place' && placing) return `Clique sur le plan pour placer : ${decorType(placing)?.label.toLowerCase() ?? 'objet'}.`;
+function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, placing: PlaceKind | null): string {
+  if (tool === 'place' && placing) return `Clique sur le plan pour placer : ${placeLabel(placing).toLowerCase()}.`;
   if (tool === 'text') return 'Clique là où tu veux écrire un texte.';
   if (tool === 'dimension') {
     return points === 0
@@ -580,7 +659,7 @@ function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, pl
       : 'Clique le second point. Glisse ensuite la cote pour l’écarter.';
   }
   if (step === 'decor') {
-    return 'Glisse un objet de la liste sur le plan. Clique sur un objet pour le régler, glisse-le pour le déplacer.';
+    return 'Glisse un objet de la liste sur le plan. Clique un objet pour le régler, glisse-le pour le déplacer. Pour un potager, prends-le par son nom.';
   }
   if (tool === 'reference') {
     return points === 0

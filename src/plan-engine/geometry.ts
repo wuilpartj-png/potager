@@ -147,3 +147,20 @@ export function snapToPoints(p: Point, candidates: Point[], tolerance: number, s
   }
   return best ? { x: best.x, y: best.y } : { x: snap(p.x, step), y: snap(p.y, step) };
 }
+
+/** True when two convex polygons overlap (separating axis test; touching edges do not count). */
+export function convexPolygonsOverlap(p: Point[], q: Point[]): boolean {
+  for (const polygon of [p, q]) {
+    for (let i = 0; i < polygon.length; i++) {
+      const a = polygon[i]!;
+      const b = polygon[(i + 1) % polygon.length]!;
+      const axis = { x: -(b.y - a.y), y: b.x - a.x };
+      const project = (points: Point[]) => points.map((c) => c.x * axis.x + c.y * axis.y);
+      const pp = project(p);
+      const qq = project(q);
+      const gap = 1e-9 * Math.hypot(axis.x, axis.y);
+      if (Math.max(...pp) <= Math.min(...qq) + gap || Math.max(...qq) <= Math.min(...pp) + gap) return false;
+    }
+  }
+  return true;
+}

@@ -1,21 +1,43 @@
 import { useState } from 'react';
-import { searchDecor, type DecorType } from '../../domain/decor.ts';
+import { searchDecor } from '../../domain/decor.ts';
 import type { DecorKind } from '../../domain/model.ts';
 
 /** Type of the data dragged from the library onto the plan. */
 export const DECOR_DRAG_TYPE = 'application/x-potager-decor';
 
-interface Props {
-  /** The object waiting to be placed with a click, if any. */
-  placing: DecorKind | null;
-  onPlace: (kind: DecorKind | null) => void;
+/** What the library can place: an object of the decor, a garden, or a bed alone. */
+export type PlaceKind = DecorKind | 'garden' | 'bed';
+
+interface LibraryEntry {
+  kind: PlaceKind;
+  label: string;
+  group: string;
 }
 
-/** Step 2 › library of objects (mockup: Amenager, left column): drag one onto the plan, or click it then the plan. */
+const GARDEN_ENTRIES: Array<LibraryEntry & { keywords: string }> = [
+  { kind: 'garden', label: 'Zone de potager', group: 'Potager', keywords: 'potager carré planches' },
+  { kind: 'bed', label: 'Planche seule', group: 'Potager', keywords: 'planche' },
+];
+
+export function placeLabel(kind: PlaceKind): string {
+  return GARDEN_ENTRIES.find((e) => e.kind === kind)?.label ?? searchDecor('').find((t) => t.kind === kind)?.label ?? 'objet';
+}
+
+interface Props {
+  /** The object waiting to be placed with a click, if any. */
+  placing: PlaceKind | null;
+  onPlace: (kind: PlaceKind | null) => void;
+}
+
+/** Step 2 › library (mockup: Amenager, left column): drag an item onto the plan, or click it then the plan. */
 export function DecorLibrary({ placing, onPlace }: Props) {
   const [query, setQuery] = useState('');
-  const types = searchDecor(query);
-  const groups = [...new Set(types.map((t) => t.group))];
+  const key = query.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+  const entries: LibraryEntry[] = [
+    ...searchDecor(query),
+    ...GARDEN_ENTRIES.filter((e) => !key || `${e.label} ${e.keywords}`.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().includes(key)),
+  ];
+  const groups = [...new Set(entries.map((e) => e.group))];
 
   return (
     <div className="decor-library">
@@ -32,33 +54,28 @@ export function DecorLibrary({ placing, onPlace }: Props) {
           <p id={`decor-group-${group}`} className="decor-library__group">
             {group}
           </p>
-          {types
-            .filter((t) => t.group === group)
-            .map((type) => (
-              <LibraryItem key={type.kind} type={type} pressed={placing === type.kind} onPlace={onPlace} />
+          {entries
+            .filter((e) => e.group === group)
+            .map((entry) => (
+              <button
+                key={entry.kind}
+                type="button"
+                className="decor-library__item"
+                aria-pressed={placing === entry.kind}
+                draggable
+                onDragStart={(event) => {
+                  event.dataTransfer.setData(DECOR_DRAG_TYPE, entry.kind);
+                  event.dataTransfer.effectAllowed = 'copy';
+                }}
+                onClick={() => onPlace(placing === entry.kind ? null : entry.kind)}
+              >
+                <span className={`decor-swatch decor-swatch--${entry.kind}`} aria-hidden="true" />
+                {entry.label}
+              </button>
             ))}
         </div>
       ))}
-      {types.length === 0 && <p className="hint">Aucun objet ne correspond.</p>}
+      {entries.length === 0 && <p className="hint">Aucun objet ne correspond.</p>}
     </div>
-  );
-}
-
-function LibraryItem({ type, pressed, onPlace }: { type: DecorType; pressed: boolean; onPlace: (kind: DecorKind | null) => void }) {
-  return (
-    <button
-      type="button"
-      className="decor-library__item"
-      aria-pressed={pressed}
-      draggable
-      onDragStart={(event) => {
-        event.dataTransfer.setData(DECOR_DRAG_TYPE, type.kind);
-        event.dataTransfer.effectAllowed = 'copy';
-      }}
-      onClick={() => onPlace(pressed ? null : type.kind)}
-    >
-      <span className={`decor-swatch decor-swatch--${type.kind}`} aria-hidden="true" />
-      {type.label}
-    </button>
   );
 }

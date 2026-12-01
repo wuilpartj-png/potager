@@ -53,6 +53,8 @@ const textPairs: Array<[text: string, background: string]> = [
   // Plan: labels of dimensions drawn on a white halo (sides of the land, reference line).
   ['status-info-text', 'surface'],
   ['accent-strong', 'surface'],
+  // "Découper en planches" box: warning when the beds do not fit.
+  ['status-danger-text', 'surface-warm'],
   // Plant page: family tag on a white label.
   ...families.map((f): [string, string] => [`family-${f}-text`, 'surface']),
 ];

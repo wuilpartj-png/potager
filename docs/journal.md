@@ -182,3 +182,12 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
     - deux modifications très rapprochées lisaient le même état « avant », et un seul « Annuler » les défaisait toutes les deux. `PlanHistory` traite désormais une opération à la fois, avec un test qui reproduit le cas ;
     - les champs Largeur et Longueur débordaient du panneau ;
     - les objets ne se sélectionnaient pas à l'étape 2.
+
+### Potagers et découpage en planches (étape 3.5)
+
+91. **Zone de potager** : un rectangle qu'on peut tourner (option 1.a), nommé « Potager A », « Potager B »… Il reçoit la lettre libre suivante, jamais P. La bibliothèque propose aussi la « Planche seule », hors de tout potager : ses codes sont P1, P2…
+92. **Découpage** (`src/domain/beds.ts`) : sens vertical ou horizontal, nombre de planches, largeur des planches, passe-pied et bordure. Les planches et les passe-pieds sont centrés dans le potager. Le panneau annonce le résultat, par exemple « 4 planches de 1,20 × 5,00 m, codes A1 à A4 ». Si les planches ne rentrent pas, il le dit avec les mesures et ne découpe pas.
+93. **R13 et R5** : redécouper archive les planches du potager. Chaque nouvelle planche reprend l'historique des anciennes qu'elle recouvre (`replacesBedIds`, avec un test de recouvrement de rectangles tournés). Retirer une planche ou supprimer un potager archive aussi les planches : rien n'est jamais effacé, et « Annuler » reste possible.
+94. **Déplacer ou tourner un potager** emmène ses planches : c'est une correction du dessin, pas un vrai déplacement. Changer sa taille ne touche pas aux planches, il faut redécouper.
+95. **On prend un potager par son nom**, car son intérieur est souvent couvert de planches (constaté pendant le test). Un clic sur une planche choisit la planche : son code, unique et modifiable, sa taille et sa rotation.
+96. `src/domain/beds.ts` utilise la géométrie pure du moteur de plan, sans React.

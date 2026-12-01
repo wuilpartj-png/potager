@@ -28,9 +28,10 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
       <p className="plan-panel__kicker">Objet sélectionné</p>
       <h2 id="decor-title">{decorLabel(item)}</h2>
 
-      <label className="field">
-        {isText ? 'Texte' : isDimension ? 'Texte affiché (vide : la longueur)' : 'Nom'}
+      <div className="field">
+        <label htmlFor="decor-name">{isText ? 'Texte' : isDimension ? 'Texte affiché (vide : la longueur)' : 'Nom'}</label>
         <input
+          id="decor-name"
           className="input"
           value={name}
           maxLength={80}
@@ -39,7 +40,7 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
           onBlur={commitName}
           onKeyDown={(event) => event.key === 'Enter' && commitName()}
         />
-      </label>
+      </div>
 
       {shape.kind === 'circle' && (
         <NumberField

@@ -1,11 +1,13 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
+import { followGarden, recutBeds, splitGarden } from '../domain/beds.ts';
 import { defaultCatalog } from '../domain/catalog.ts';
 import {
   TERRAIN_ID,
   emptyTerrain,
   type PlanBackground,
   type Bed,
+  type BedLayout,
   type DecorItem,
   type Family,
   type Garden,
@@ -196,6 +198,68 @@ export function removeDecor(id: Id): Promise<void> {
   return planHistory.change(async (db) => {
     await db.decor.delete(id);
   });
+}
+
+/** Places a new garden ("Zone de potager"); can be undone. */
+export function addGarden(garden: Omit<Garden, 'updatedAt'>): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    await db.gardens.put({ ...garden, updatedAt: now });
+  });
+}
+
+/** Changes a garden; its beds follow when it is moved or turned. Can be undone. */
+export function updateGarden(id: Id, update: (garden: Garden) => Garden): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    const before = await db.gardens.get(id);
+    if (!before) return;
+    const after = { ...update(before), id, updatedAt: now };
+    await db.gardens.put(after);
+    if (before.position.x !== after.position.x || before.position.y !== after.position.y || before.rotation !== after.rotation) {
+      const beds = (await db.beds.where('gardenId').equals(id).toArray()).filter((b) => !b.archived);
+      await db.beds.bulkPut(followGarden(before, after, beds).map((b) => ({ ...b, updatedAt: now })));
+    }
+  });
+}
+
+/** Removes a garden; its beds are archived with their history (R5). Can be undone. */
+export function removeGarden(id: Id): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    const beds = (await db.beds.where('gardenId').equals(id).toArray()).filter((b) => !b.archived);
+    await db.beds.bulkPut(beds.map((b) => ({ ...b, archived: true, updatedAt: now })));
+    await db.gardens.delete(id);
+  });
+}
+
+/** R13: cuts a garden into beds; the current beds are archived and replaced. Can be undone. */
+export function cutGarden(id: Id, layout: BedLayout): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    const garden = await db.gardens.get(id);
+    if (!garden) return;
+    const split = splitGarden(garden, layout);
+    if (!split.fits) return;
+    const { archived, created } = recutBeds(garden, await db.beds.where('gardenId').equals(id).toArray(), split);
+    await db.beds.bulkPut([...archived, ...created].map((b) => ({ ...b, updatedAt: now })));
+    await db.gardens.put({ ...garden, layout, updatedAt: now });
+  });
+}
+
+/** Places a bed alone ("Planche seule"); can be undone. */
+export function addBed(bed: Omit<Bed, 'updatedAt'>): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    await db.beds.put({ ...bed, updatedAt: now });
+  });
+}
+
+export function updateBed(id: Id, update: (bed: Bed) => Bed): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    const bed = await db.beds.get(id);
+    if (bed) await db.beds.put({ ...update(bed), id, updatedAt: now });
+  });
+}
+
+/** R5: a bed taken off the plan is archived, never deleted: it keeps its history. */
+export function archiveBed(id: Id): Promise<void> {
+  return updateBed(id, (bed) => ({ ...bed, archived: true }));
 }
 
 const pictureStore = new PictureStore(dataStore, () => folderSync.currentFolder());
