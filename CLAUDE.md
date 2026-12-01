@@ -27,13 +27,13 @@ npm run build      # version publiable dans dist/
 npm run preview    # sert dist/ : à utiliser pour tester le hors ligne et l'installation
 ```
 
-Node 22.12 minimum. Un envoi sur `main` publie automatiquement (`.github/workflows/deploy.yml` : typecheck, tests, build, GitHub Pages).
+Node 22.13 minimum (pdf.js). Un envoi sur `main` publie automatiquement (`.github/workflows/deploy.yml` : typecheck, tests, build, GitHub Pages).
 
 ## Pile technique (versions figées, sans `^`)
 
-React 19.3, React Router 8.5 (mode hash), TypeScript 7.0, Vite 8.4, vite-plugin-pwa 2.0, Vitest 5.1, @fontsource/nunito 5.3, Dexie 4.4 (lot 1), fake-indexeddb 6.2 (tests seulement). CSS avec variables, **pas de Tailwind**. Toutes les bibliothèques et la police sont intégrées au build : **aucun CDN**, aucun appel réseau à l'exécution.
+React 19.3, React Router 8.5 (mode hash), TypeScript 7.0, Vite 8.4, vite-plugin-pwa 2.0, Vitest 5.1, @fontsource/nunito 5.3, Dexie 4.4 (lot 1), fake-indexeddb 6.2 (tests seulement), pdfjs-dist 6.5.438, jsPDF 4.2.1 et svg2pdf.js 2.9.0 (lot 3, chargés seulement quand on en a besoin). CSS avec variables, **pas de Tailwind**. Toutes les bibliothèques et la police sont intégrées au build : **aucun CDN**, aucun appel réseau à l'exécution.
 
-À ajouter quand leur lot arrive : jsPDF + svg2pdf.js et pdf.js (lot 3), ExcelJS (lot 5). Toute nouvelle dépendance : version figée, licence libre, notée dans le journal.
+À ajouter quand son lot arrive : ExcelJS (lot 5). Toute nouvelle dépendance : version figée, licence libre, notée dans le journal.
 
 ## Architecture
 
@@ -82,7 +82,11 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 - **Catalogue de départ** (`src/domain/catalog.ts`, lot 2) : identifiants fixes. `DataStore.ensureDefaults()` ajoute ce qui manque, sans toucher à l'existant et **sans passer par `commit()`**. Ainsi, un navigateur neuf ne paraît jamais plus récent que le fichier du dossier. Ne pas le changer en modification ordinaire. Si la suppression d'espèces arrive, retenir les espèces de départ supprimées (sinon elles reviennent).
 - **Couleurs de famille** : classe `family family--<colorKey>` (`src/ui/families.css`), puis `var(--family-surface)`, `var(--family-text)`, `var(--family-bar)`. Une nouvelle famille demande ses trois couleurs dans DESIGN.md puis `tokens.css` : le test de contraste échoue sinon. Au démarrage, la date `changedAt` du fichier est comparée à celle du navigateur : la plus récente gagne, et ce qui est remplacé est d'abord copié dans `sauvegardes/`.
 - **Écriture dans le dossier Drive** : vérifiée le 1er décembre 2026 sur le PC de Julien avec Google Drive pour ordinateur (mode « streaming », dossier dans « Mon Drive »). Les écritures, les copies et la restauration marchent, et Drive les envoie en ligne. Si un autre PC pose problème : mode « miroir » de Drive, ou export manuel (« Exporter une copie »).
-- **Moteur de plan** (lot 3) : il vient de l'appli « Plan du verger » de Julien. Son code n'est pas dans ce dépôt : demande à Julien où il se trouve avant de commencer le lot 3.
+- **Moteur de plan** (`src/plan-engine/`, lot 3) : réécrit d'après l'appli « Plan du verger » de Julien, une page HTML gardée hors du dépôt (`F:\DOCUMENTS\claude code\Mon Potager\plan-du-verger`). Elle contient son adresse et son terrain : **rien n'en est copié**. Le plan compte en **mètres** : une épaisseur ou une taille fixe à l'écran se multiplie par `px` (mètres par pixel, fourni par le canevas), ou utilise `vector-effect: non-scaling-stroke`. Un CSS en `px` y fait des mètres.
+- **Modifications du plan** : toujours par `PlanHistory.change()` (`src/data/planData.ts`), pour qu'« Annuler » marche. Une opération à la fois : deux modifications rapides ne se mélangent pas.
+- **Fond de plan** : un fichier `fond-de-plan-AAAA-MM-JJ-HHMM.jpg` dans le dossier Potager (nouveau nom à chaque import), plus une copie dans le navigateur. `potager.json` n'en garde que le nom.
+- **Export PDF** : svg2pdf.js ne lit pas le CSS. `printableSvg()` recopie les styles de l'écran en attributs et met les textes en Helvetica, normal ou gras (une autre graisse fait retomber sur Times).
+- **Planches (R5, R13)** : une planche n'est jamais effacée, seulement archivée (`archived`). Redécouper un potager archive ses planches, et chaque nouvelle planche reprend l'historique de celles qu'elle recouvre (`replacesBedIds`).
 - Le service worker n'est pas actif avec `npm run dev` : tester l'installation et le hors ligne avec `npm run build && npm run preview`.
 
 ## État
@@ -90,4 +94,5 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 - **Lot 0 · Socle** : terminé et publié le 30 novembre 2026 (voir `docs/journal.md`).
 - **Lot 1 · Données et sauvegarde** : terminé et publié le 1er décembre 2026 (version 0.2.0). Critère de fin vérifié sur le PC de Julien avec Google Drive.
 - **Lot 2 · Catalogue** : terminé et publié le 1er décembre 2026 (version 0.3.1). Il comprend le catalogue de départ (11 familles, 51 espèces), l'écran Catalogue, la fiche plante, et l'ajout et la modification d'espèces et de variétés. Critère vérifié : l'ami confirme que toutes ses espèces sont dans le catalogue. Asperge, pourpiers et patate douce sont laissés de côté (familles sans délai sourcé).
-- **Prochain** : lot 3 · Plan, mode Aménager, avec l'accord de Julien. Préalable : le code de « Plan du verger ».
+- **Lot 3 · Plan, mode Aménager** : code terminé le 1er décembre 2026 (version 0.4.0, format de fichier 3). Il comprend le fond de plan et son calage, le contour mesuré, le décor, les cotes, les potagers et leur découpage en planches, et l'export PDF. Critère de fin à vérifier par Julien sur son PC (option 2.a) : le terrain de l'ami dessiné à l'échelle sur sa capture, avec ses quatre potagers.
+- **Prochain** : lot 4 · Cultiver et rotations, avec l'accord de Julien.

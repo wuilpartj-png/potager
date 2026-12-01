@@ -201,3 +201,12 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
     - **Cartouche** : titre, « Mon potager », date, légende (les potagers et leurs planches), nord, échelle, barre d'échelle et « Imprimer à 100 % ».
     - **Plan** : il est imprimé avec ses côtés mesurés.
 99. **Rendu** : le plan est redessiné hors de l'écran à l'échelle du papier (1 pixel = 0,25 mm). Comme svg2pdf.js ne lit pas le CSS, les styles de l'écran sont recopiés en attributs, et les traits de taille fixe sont convertis en mètres. Les textes passent en Helvetica, normal ou gras : Nunito n'est pas dans le PDF. Au test, une graisse 800 faisait retomber svg2pdf.js sur Times : elle devient « gras ».
+
+### Fin du lot 3 (étape 3.7)
+
+100. **Version 0.4.0, format de fichier 3 figé.** 154 tests, dont 51 nouveaux sur le plan :
+     - moteur : géométrie, vue, fond, mise en page PDF ;
+     - domaine : décor, potagers et planches ;
+     - données : historique, fond de plan, migration du format 2 au format 3.
+
+     Tout a été essayé dans le navigateur intégré, avec une capture et un PDF inventés. On y a importé, calé à l'échelle, tracé le contour avec les côtés mesurés, placé le décor, les cotes et les textes, découpé et redécoupé un potager, annulé, rétabli, et exporté en PDF avec et sans fond. Le critère de fin reste à vérifier par Julien sur son PC, avec la capture du terrain de l'ami (option 2.a).
