@@ -4,7 +4,7 @@ import { distance, type Point } from './geometry.ts';
 interface Props extends Omit<SVGProps<SVGGElement>, 'offset'> {
   a: Point;
   b: Point;
-  /** Meters, to the left of a → b on screen when positive; 0 draws on the segment itself. */
+  /** Meters, to the right of a → b on screen when positive (y pointing down); 0 draws on the segment itself. */
   offset: number;
   /** Text shown; the length ("6,40 m") by default. */
   label?: string | undefined;

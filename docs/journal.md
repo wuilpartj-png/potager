@@ -164,3 +164,10 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
     - **réglages** : « Changer la longueur », référence horizontale ou verticale (le fond tourne), rotation, visibilité ;
     - **déplacer le fond** : seulement si la case est cochée, pour ne pas le bouger par erreur.
 81. **Défaut corrigé pendant le test** : quand le texte d'aide passait de deux lignes à une, le plan glissait sous la souris entre les deux clics de la référence. Le texte d'aide garde désormais toujours deux lignes de haut. Le plan a une hauteur fixe : le panneau peut grandir sans l'étirer.
+
+### Contour du terrain (étape 3.3)
+
+82. **Tracé du contour** : on clique les coins dans l'ordre. On ferme sur le premier point, avec Entrée, avec « Terminer » ou par un double-clic. Retour arrière enlève le dernier point, Échap arrête. Les coins sont placés au **10 cm** près, et non au 50 cm du verger : sur une capture, il faut suivre les limites au plus près. Redessiner remplace le contour seulement quand le nouveau est fermé, et « Annuler » reste possible.
+83. **Côtés mesurés** : les coins sont nommés A, B, C… On clique une longueur bleue sur le plan, ou on la tape dans le panneau : les coins suivants suivent (décision 74). Le panneau affiche la surface et le périmètre. Un coin choisi sur le plan peut être déplacé, supprimé, ou suivi d'un nouveau coin.
+84. **Direction du nord** réglable en degrés (0° : nord en haut).
+85. **Défauts corrigés pendant le test** : le texte d'aide grandissait quand le bouton « Terminer » apparaissait (même effet qu'en 81 : hauteur prévue pour le bouton). Le liseré blanc des textes du plan était réglé en pixels CSS : le plan comptant en mètres, il faisait plusieurs mètres de large. Il dépend désormais du zoom.

@@ -151,8 +151,8 @@
 }
 
 .plan-hint {
-  /* Always two lines high: the plan must not move under the pointer while the hint changes. */
-  min-height: calc(2 * 1.3em + 2 * var(--space-sm));
+  /* Always the same height (two lines, or one line and the « Terminer » button): the plan must not move under the pointer while the hint changes. */
+  min-height: calc(var(--control-height) + 2 * var(--space-sm));
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -238,4 +238,77 @@
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
+}
+
+.plan-hint > p {
+  flex: 1;
+}
+
+.plan-hint {
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* Measured sides of the land: blue, clickable. */
+.plan-side {
+  --dimension-color: var(--color-status-info-text);
+  cursor: pointer;
+}
+
+.plan-corner-name {
+  fill: var(--color-text);
+  font-family: var(--font-family);
+  font-weight: 800;
+  stroke: var(--color-surface);
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.plan-handle--selected {
+  fill: var(--color-primary);
+}
+
+.plan-draft circle.first {
+  fill: var(--color-primary);
+}
+
+.plan-draft text {
+  fill: var(--color-primary);
+  font-family: var(--font-family);
+  font-weight: 800;
+  stroke: var(--color-surface);
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+.outline-sides {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.outline-sides__field {
+  width: 120px;
+}
+
+.outline-sides__field .input {
+  width: 100%;
+  min-width: 0;
+  text-align: right;
+}
+
+.outline-sides__total {
+  font: var(--font-label);
+}
+
+.outline-corner {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
 }

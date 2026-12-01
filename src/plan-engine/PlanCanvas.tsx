@@ -38,6 +38,8 @@ export interface PlanCanvasHandle {
   zoom(factor: number): void;
   /** What is shown now, in meters. */
   view(): View;
+  /** Meters per screen pixel now. */
+  px(): number;
 }
 
 export interface DrawContext {
@@ -135,6 +137,7 @@ export function PlanCanvas({
       fit: (box) => setView(fitBox(box, screen)),
       zoom: (factor) => setView((v) => zoomAt(v, { x: v.x + v.w / 2, y: v.y + v.h / 2 }, factor)),
       view: () => view,
+      px: () => metersPerPixel(view, screen),
     }),
     [screen, view],
   );

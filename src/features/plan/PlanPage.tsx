@@ -11,28 +11,33 @@ import {
 } from '../../data/index.ts';
 import type { PlanBackground } from '../../domain/model.ts';
 import { alignReference, calibrate, fitImage, worldToImage } from '../../plan-engine/background.ts';
-import { boundsOf, rectangleCorners, type Box, type Point } from '../../plan-engine/geometry.ts';
+import {
+  boundsOf,
+  cornerName,
+  distance,
+  rectangleCorners,
+  setSideLength,
+  snap,
+  type Box,
+  type Point,
+} from '../../plan-engine/geometry.ts';
 import { PlanCanvas, type DragHandler, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
 import { PictureError, readPicture } from '../../plan-engine/pictureImport.ts';
 import { Banner, type BannerTone } from '../../ui/Banner.tsx';
 import { formatMeters, parseDecimal } from '../../ui/format.ts';
 import { PromptDialog } from '../../ui/PromptDialog.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
+import { OutlinePanel } from './OutlinePanel.tsx';
 import { PlanDrawing } from './PlanDrawing.tsx';
 import { TerrainPanel } from './TerrainPanel.tsx';
 import './plan.css';
 
 type Mode = 'amenager' | 'cultiver';
 type Step = 'terrain' | 'decor';
-type Tool = 'select' | 'reference';
+type Tool = 'select' | 'reference' | 'outline';
 
-const HINTS: Record<Tool, string[]> = {
-  select: ['Glisse le plan pour te déplacer. Molette, pincement ou boutons + et − pour zoomer.'],
-  reference: [
-    "Clique le premier bout d'une longueur que tu connais sur la capture : le bord d'un potager, une façade.",
-    'Clique le second bout. Tu taperas ensuite sa vraie longueur.',
-  ],
-};
+/** Corners of the outline are placed to the 10 cm: precise enough on a capture. */
+const OUTLINE_STEP = 0.1;
 
 /** "Mon jardin" (mockup: Terrain, Amenager). Mode and step are in the address: #/plan?etape=decor. */
 export function PlanPage() {
@@ -46,9 +51,12 @@ export function PlanPage() {
   const [draft, setDraft] = useState<Point[]>([]);
   const [hover, setHover] = useState<Point | null>(null);
   const [preview, setPreview] = useState<PlanBackground | null>(null);
+  const [outlinePreview, setOutlinePreview] = useState<Point[] | null>(null);
+  const [selectedCorner, setSelectedCorner] = useState<number | null>(null);
   const [moveBackground, setMoveBackground] = useState(false);
   const [askLength, setAskLength] = useState<{ a: Point; b: Point } | null>(null);
   const [editLength, setEditLength] = useState(false);
+  const [askSide, setAskSide] = useState<number | null>(null);
   const [askPage, setAskPage] = useState<{ count: number; resolve: (page: number | null) => void } | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: BannerTone; text: string } | null>(null);
@@ -59,19 +67,23 @@ export function PlanPage() {
   const stored = plan?.terrain?.background ?? null;
   const background = preview ?? stored;
   const backgroundUrl = useBackgroundPicture(stored?.file);
+  const outline = plan?.terrain?.outline ?? [];
 
-  // Escape leaves the drawing tool.
+  // Keys while drawing: Escape stops, Enter closes the outline, Backspace removes the last point.
   useEffect(() => {
     if (tool === 'select') return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setTool('select');
-        setDraft([]);
+      if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
+      if (event.key === 'Escape') choose('select');
+      else if (event.key === 'Enter' && tool === 'outline') finishOutline(draft);
+      else if (event.key === 'Backspace' && draft.length) {
+        event.preventDefault();
+        setDraft(draft.slice(0, -1));
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [tool]);
+  });
 
   function go(next: { mode?: Mode; step?: Step }) {
     const m = next.mode ?? mode;
@@ -87,10 +99,14 @@ export function PlanPage() {
     setTool(next);
     setDraft([]);
     setHover(null);
+    setSelectedCorner(null);
   }
 
   const changeBackground = (update: (b: PlanBackground) => PlanBackground) =>
     changeTerrain((t) => (t.background ? { ...t, background: update(t.background) } : t)).finally(() => setPreview(null));
+
+  const changeOutline = (update: (points: Point[]) => Point[]) =>
+    changeTerrain((t) => ({ ...t, outline: update(t.outline) })).finally(() => setOutlinePreview(null));
 
   async function onImport(file: File) {
     setMessage(null);
@@ -115,10 +131,27 @@ export function PlanPage() {
   }
 
   function onPress(p: Point, event: React.PointerEvent<SVGSVGElement>): DragHandler | null {
-    if (tool !== 'select' || !stored) return null;
-    const handle = (event.target as Element).closest('[data-handle]')?.getAttribute('data-handle');
-    const reference = stored.reference;
-    if (reference && (handle === 'ref-a' || handle === 'ref-b')) {
+    if (tool !== 'select' || step !== 'terrain') return null;
+    const handle = (event.target as Element).closest('[data-handle]')?.getAttribute('data-handle') ?? '';
+    const [kind, index] = handle.split('-') as [string, string | undefined];
+
+    if (kind === 'corner') {
+      const i = Number(index);
+      const at = (q: Point) => outline.map((c, j) => (j === i ? { x: snap(q.x, OUTLINE_STEP), y: snap(q.y, OUTLINE_STEP) } : c));
+      setSelectedCorner(i);
+      return {
+        move: (q) => setOutlinePreview(at(q)),
+        end: (q, moved) => {
+          if (moved) void changeOutline(() => at(q));
+        },
+      };
+    }
+    if (kind === 'side') {
+      const i = Number(index);
+      return { move: () => {}, end: (_q, moved) => !moved && setAskSide(i) };
+    }
+    if (stored?.reference && (handle === 'ref-a' || handle === 'ref-b')) {
+      const reference = stored.reference;
       const key = handle === 'ref-a' ? 'a' : 'b';
       const moved = (q: Point) => ({ ...reference, [key]: worldToImage(stored, q) });
       return {
@@ -129,7 +162,7 @@ export function PlanPage() {
         },
       };
     }
-    if (moveBackground && handle === 'background') {
+    if (stored && moveBackground && handle === 'background') {
       const shift = (q: Point) => ({ x: stored.x + q.x - p.x, y: stored.y + q.y - p.y });
       return {
         move: (q) => setPreview({ ...stored, ...shift(q) }),
@@ -139,15 +172,29 @@ export function PlanPage() {
         },
       };
     }
+    setSelectedCorner(null);
     return null;
   }
 
   function onClickPoint(p: Point) {
-    if (tool !== 'reference') return;
-    const next = [...draft, p];
-    if (next.length < 2) return setDraft(next);
-    setDraft([]);
-    setAskLength({ a: next[0]!, b: next[1]! });
+    if (tool === 'reference') {
+      const next = [...draft, p];
+      if (next.length < 2) return setDraft(next);
+      setDraft([]);
+      setAskLength({ a: next[0]!, b: next[1]! });
+    } else if (tool === 'outline') {
+      const q = { x: snap(p.x, OUTLINE_STEP), y: snap(p.y, OUTLINE_STEP) };
+      const px = canvas.current?.px() ?? 0.05;
+      if (draft.length >= 3 && distance(q, draft[0]!) < 14 * px) return finishOutline(draft);
+      if (draft.length && distance(q, draft[draft.length - 1]!) < 1e-6) return; // second click of a double click
+      setDraft([...draft, q]);
+    }
+  }
+
+  function finishOutline(points: Point[]) {
+    if (points.length < 3) return;
+    void changeOutline(() => points);
+    choose('select');
   }
 
   function submitLength(text: string): string | null {
@@ -166,8 +213,7 @@ export function PlanPage() {
     return null;
   }
 
-  const hints = HINTS[tool];
-  const hint = hints[Math.min(draft.length, hints.length - 1)]!;
+  const hint = hintFor(tool, draft.length, step, outline.length >= 3);
 
   return (
     <div className="plan-page">
@@ -208,16 +254,21 @@ export function PlanPage() {
               Sélection
             </button>
             {step === 'terrain' && (
-              <button
-                type="button"
-                className="plan-tool"
-                aria-pressed={tool === 'reference'}
-                disabled={!stored}
-                title={stored ? undefined : "Importe d'abord une capture"}
-                onClick={() => choose('reference')}
-              >
-                Référence
-              </button>
+              <>
+                <button type="button" className="plan-tool" aria-pressed={tool === 'outline'} onClick={() => choose('outline')}>
+                  Contour
+                </button>
+                <button
+                  type="button"
+                  className="plan-tool"
+                  aria-pressed={tool === 'reference'}
+                  disabled={!stored}
+                  title={stored ? undefined : "Importe d'abord une capture"}
+                  onClick={() => choose('reference')}
+                >
+                  Référence
+                </button>
+              </>
             )}
             <hr />
             <button type="button" className="plan-tool" disabled={!history.canUndo} onClick={() => void planHistory.undo()}>
@@ -232,10 +283,17 @@ export function PlanPage() {
           </div>
 
           <div className="plan-center">
-            <p className="plan-hint" role="status">
-              {hint}
-              {tool !== 'select' && ' Échap pour arrêter.'}
-            </p>
+            <div className="plan-hint" role="status">
+              <p>
+                {hint}
+                {tool !== 'select' && ' Échap pour arrêter.'}
+              </p>
+              {tool === 'outline' && draft.length >= 3 && (
+                <button type="button" className="button button--primary" onClick={() => finishOutline(draft)}>
+                  Terminer
+                </button>
+              )}
+            </div>
             <PlanCanvas
               handle={canvas}
               label="Plan du jardin"
@@ -245,17 +303,20 @@ export function PlanPage() {
               onPress={onPress}
               onClickPoint={onClickPoint}
               onHover={tool === 'select' ? undefined : setHover}
+              onDoubleClick={() => tool === 'outline' && finishOutline(draft)}
             >
               {(ctx) => (
                 <PlanDrawing
                   plan={plan}
                   ctx={ctx}
+                  outline={outlinePreview ?? undefined}
                   background={background}
                   backgroundUrl={backgroundUrl}
                   backgroundMovable={tool === 'select' && moveBackground}
                   draft={draft}
                   hover={hover}
                   editable={tool === 'select' && step === 'terrain'}
+                  selectedCorner={selectedCorner}
                 />
               )}
             </PlanCanvas>
@@ -264,20 +325,43 @@ export function PlanPage() {
           <aside className="plan-panel card" aria-label="Réglages de l'étape">
             {message && <Banner tone={message.tone}>{message.text}</Banner>}
             {step === 'terrain' ? (
-              <TerrainPanel
-                terrain={plan.terrain}
-                busy={busy}
-                moveBackground={moveBackground}
-                onMoveBackground={setMoveBackground}
-                onImport={(file) => void onImport(file)}
-                onPreview={setPreview}
-                onChange={(update) => void changeBackground(update)}
-                onTraceReference={() => choose('reference')}
-                onEditReferenceLength={() => setEditLength(true)}
-                onAlignReference={(vertical) =>
-                  void changeBackground((b) => (b.reference ? alignReference(b, b.reference, vertical) : b))
-                }
-              />
+              <>
+                <TerrainPanel
+                  terrain={plan.terrain}
+                  busy={busy}
+                  moveBackground={moveBackground}
+                  onMoveBackground={setMoveBackground}
+                  onImport={(file) => void onImport(file)}
+                  onPreview={setPreview}
+                  onChange={(update) => void changeBackground(update)}
+                  onTraceReference={() => choose('reference')}
+                  onEditReferenceLength={() => setEditLength(true)}
+                  onAlignReference={(vertical) =>
+                    void changeBackground((b) => (b.reference ? alignReference(b, b.reference, vertical) : b))
+                  }
+                />
+                <OutlinePanel
+                  outline={outline}
+                  northAngle={plan.terrain?.northAngle ?? 0}
+                  selectedCorner={selectedCorner}
+                  onDraw={() => choose('outline')}
+                  onSideLength={(side, length) => void changeOutline((points) => setSideLength(points, side, length))}
+                  onAddCorner={(after) => {
+                    void changeOutline((points) => {
+                      const a = points[after]!;
+                      const b = points[(after + 1) % points.length]!;
+                      return [...points.slice(0, after + 1), { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, ...points.slice(after + 1)];
+                    });
+                    setSelectedCorner(after + 1);
+                  }}
+                  onRemoveCorner={(corner) => {
+                    void changeOutline((points) => points.filter((_, i) => i !== corner));
+                    setSelectedCorner(null);
+                  }}
+                  onNorth={(degrees) => void changeTerrain((t) => ({ ...t, northAngle: degrees }))}
+                  onNext={() => go({ step: 'decor' })}
+                />
+              </>
             ) : (
               <>
                 <h2>Potagers, arbres et décor</h2>
@@ -301,6 +385,22 @@ export function PlanPage() {
         }}
       />
       <PromptDialog
+        open={askSide !== null}
+        title={askSide !== null ? `Côté ${cornerName(askSide)} → ${cornerName((askSide + 1) % Math.max(outline.length, 1))}` : 'Côté'}
+        label="Longueur mesurée"
+        unit="m"
+        initial={askSide !== null && outline.length ? formatMeters(distance(outline[askSide]!, outline[(askSide + 1) % outline.length]!)) : ''}
+        onSubmit={(text) => {
+          const length = parseDecimal(text);
+          if (!length || length <= 0) return 'Tape une longueur en mètres, par exemple 13,10.';
+          const side = askSide!;
+          void changeOutline((points) => setSideLength(points, side, length));
+          setAskSide(null);
+          return null;
+        }}
+        onCancel={() => setAskSide(null)}
+      />
+      <PromptDialog
         open={askPage !== null}
         title="Page du PDF"
         label={`Ce PDF a ${askPage?.count ?? 0} pages. Laquelle mettre sous le plan ?`}
@@ -319,6 +419,28 @@ export function PlanPage() {
       />
     </div>
   );
+}
+
+function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean): string {
+  if (tool === 'reference') {
+    return points === 0
+      ? "Clique le premier bout d'une longueur que tu connais sur la capture : le bord d'un potager, une façade."
+      : 'Clique le second bout. Tu taperas ensuite sa vraie longueur.';
+  }
+  if (tool === 'outline') {
+    if (points === 0) {
+      return hasOutline
+        ? 'Clique les coins du terrain dans l’ordre. Le contour actuel sera remplacé quand tu fermeras le nouveau.'
+        : 'Clique les coins du terrain dans l’ordre, en suivant la capture.';
+    }
+    return points < 3
+      ? 'Clique le coin suivant. Retour arrière enlève le dernier point.'
+      : 'Clique le coin suivant, ou ferme sur le premier point, avec Entrée ou avec « Terminer ».';
+  }
+  if (step === 'terrain' && hasOutline) {
+    return 'Clique une longueur bleue pour taper ta mesure. Glisse un coin pour le déplacer.';
+  }
+  return 'Glisse le plan pour te déplacer. Molette, pincement ou boutons + et − pour zoomer.';
 }
 
 /** Everything drawn on the plan, to show it whole. */

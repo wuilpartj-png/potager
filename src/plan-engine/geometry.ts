@@ -64,7 +64,7 @@ export function segmentDistance(p: Point, a: Point, b: Point): number {
   return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
 }
 
-/** Segment [a, b] moved sideways by offset (to the left of a → b on screen when positive). */
+/** Segment [a, b] moved sideways by offset (to the right of a → b on screen when positive, y pointing down). */
 export function offsetSegment(a: Point, b: Point, offset: number): [Point, Point] | null {
   const length = distance(a, b);
   if (length < 1e-6) return null;
@@ -127,3 +127,9 @@ export function setSideLength(points: Point[], side: number, length: number): Po
 
 /** Rounds to the step (0.5 m by default): the snapping of the plan. */
 export const snap = (value: number, step = 0.5): number => Math.round(value / step) * step;
+
+/** Name of a corner: A, B… Z, then A2, B2… */
+export function cornerName(index: number): string {
+  const round = Math.floor(index / 26);
+  return String.fromCharCode(65 + (index % 26)) + (round ? String(round + 1) : '');
+}
