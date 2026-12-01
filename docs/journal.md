@@ -45,3 +45,12 @@ Une entrée par décision, avec sa raison. Le cahier des charges et le DESIGN.md
 20. **Garde-fou données** : le `.gitignore` bloque `potager.json`, `fond-de-plan.*` et `sauvegardes/`.
 21. **docs/cahier-des-charges.md** : copie convertie du document en ligne ; les deux schémas sont redessinés en Mermaid. Le prénom du développeur y reste (ce n'est pas le nom de l'ami).
 22. **Suite du développement dans Claude Code** (décidé le 1er décembre 2026), et non plus dans le chat. `CLAUDE.md` à la racine donne les règles de travail ; un pack de reprise (maquette, captures, rapport, feuille de route) a été remis à Julien.
+
+## Lot 1 · Données et sauvegarde (décembre 2026)
+
+### Mise à jour de l'appli (étape 1.1)
+
+23. **Mode « prompt »** (remplace la décision 16) : une nouvelle version s'installe en arrière-plan, puis attend. Un bandeau bleu « Une nouvelle version de l'appli est prête » propose « Mettre à jour » ; sans clic, elle démarre au prochain lancement. Raison : aucun rechargement au milieu d'une saisie.
+24. **`clientsClaim` gardé, `skipWaiting` retiré** : `clientsClaim` suffit pour que la première visite soit prise en charge par le service worker (hors ligne dès la première ouverture). `skipWaiting` aurait activé chaque nouvelle version sans attendre le clic. Vérifié dans le navigateur intégré de Claude Code (build local) : première visite contrôlée, bandeau affiché quand une version arrive, rechargement après le clic, réouverture hors ligne réussie.
+25. **Recherche d'une nouvelle version toutes les heures** quand l'appli reste ouverte, en plus de chaque ouverture.
+26. **Composants communs** dans `src/ui/components.css` : boutons (`button`, `button--primary`, `button--accent`), bandeaux (`banner--info`, `--warn`, `--ok`, `--alert`), cartes. Uniquement des tokens.

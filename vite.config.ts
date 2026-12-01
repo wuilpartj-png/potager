@@ -14,8 +14,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      // A new version installs itself and the page reloads (see docs/journal.md, to revisit in batch 1).
-      registerType: 'autoUpdate',
+      // A new version installs, then waits: the app shows a banner and reloads only on click
+      // (docs/journal.md, batch 1). No reload in the middle of an entry.
+      registerType: 'prompt',
       injectRegister: false, // registered in src/app/registerServiceWorker.ts
       includeManifestIcons: false, // already covered by globPatterns below
       manifest: {
@@ -41,8 +42,8 @@ export default defineConfig({
         globPatterns: ['**/*.{html,js,css,svg,png,woff2}'],
         cleanupOutdatedCaches: true,
         // Take control on the first visit, so the app works offline right after it was opened once.
+        // No skipWaiting: an update waits for the "Mettre à jour" click (src/app/UpdateBanner.tsx).
         clientsClaim: true,
-        skipWaiting: true,
       },
     }),
   ],

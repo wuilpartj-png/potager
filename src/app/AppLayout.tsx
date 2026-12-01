@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { Sidebar } from './Sidebar.tsx';
+import { UpdateBanner } from './UpdateBanner.tsx';
 import './app.css';
 
 export function AppLayout() {
@@ -24,6 +25,7 @@ export function AppLayout() {
       </a>
       <Sidebar />
       <main id="content" className="app__main" ref={mainRef} tabIndex={-1}>
+        <UpdateBanner />
         <Outlet />
       </main>
     </div>
