@@ -190,6 +190,39 @@
   font: var(--font-body-strong);
 }
 
+/* Card with a title and an action on the same line */
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+/* Field with its label above (forms in dialogs) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+  font: var(--font-label);
+}
+
+.field__error {
+  color: var(--color-status-danger-text);
+  font: var(--font-caption);
+}
+
+.textarea {
+  min-height: 88px;
+  padding: 9px 10px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--font-body);
+  resize: vertical;
+}
+
 /* Round behind a vegetable pictogram (src/assets/vegetables.tsx) */
 .veg-icon {
   flex: none;

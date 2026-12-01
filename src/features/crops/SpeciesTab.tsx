@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import type { Catalog } from '../../data/index.ts';
 import {
@@ -112,7 +113,7 @@ export function SpeciesTab({ catalog, query }: Props) {
 function SpeciesCard({ species, family, varieties }: { species: Species; family: Family | undefined; varieties: number }) {
   const outside = outOfRotation(species, family);
   return (
-    <article className={`species-card${outside ? ' species-card--perennial' : ''}`}>
+    <Link to={`/catalogue/${species.id}`} className={`species-card${outside ? ' species-card--perennial' : ''}`}>
       <div className="species-card__head">
         <VegetableIcon icon={species.icon} />
         <div>
@@ -131,6 +132,6 @@ function SpeciesCard({ species, family, varieties }: { species: Species; family:
         )}
         <span>{countLabel(varieties, 'variété', 'variétés')}</span>
       </p>
-    </article>
+    </Link>
   );
 }

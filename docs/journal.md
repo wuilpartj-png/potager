@@ -110,3 +110,10 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées : 
 55. **Filtres par famille en pastilles de 44 px** (la maquette en montrait de 34 px) : la règle des zones cliquables d'au moins 44 px gagne. La pastille choisie a une bordure et un texte en gras, pas seulement une couleur. Ne s'affichent que les familles qui ont des espèces.
 56. **Recherche sans accents ni majuscules** (« mache » trouve « Mâche ») sur le nom, le nom latin et les variétés (« Nantaise » trouve la carotte). Tri des espèces par nom, à la française.
 57. **Délai de retour modifiable dans l'onglet Familles** (R6) : liste de 1 à 8 ans, plus « Hors rotation ». Le texte des sources reste affiché à côté, et les trois sources sont en lien sous le tableau.
+
+### Fiche plante (étape 2.3)
+
+58. **Fiche plante à `#/catalogue/<identifiant>`** : en-tête aux couleurs de la famille, rotation (délai, familles concernées, sources, lien « Modifier le délai » vers l'onglet Familles), variétés, notes, et la carte « Prévu pour la V2 ». La carte « Dans ton jardin » et la colonne « Dernier semis » de la maquette arriveront avec les semis et les récoltes (lots 4 et 5).
+59. **Variétés** : ajout et modification dans une fenêtre (`src/ui/FormDialog.tsx`, Entrée enregistre). Un nom vide ou déjà pris pour la même plante est refusé, avec un message. La suppression est confirmée. Une variété qui a des semis ou des cultures n'est jamais supprimée : elle garde son historique.
+60. **« Mes notes » enregistrées sans bouton** : 0,8 s après la dernière frappe, en quittant le champ et en quittant la fiche.
+61. **Modifications du catalogue dans `src/data/catalogData.ts`** : chacune passe par `commit()`, avec des tests.

@@ -160,3 +160,134 @@
   font: var(--font-caption);
   color: var(--color-text-muted);
 }
+
+.species-card:hover {
+  border-color: var(--color-border-strong);
+}
+
+/* Plant page */
+.plant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.plant__crumbs {
+  font: var(--font-label);
+  color: var(--color-text-muted);
+}
+
+.plant__header {
+  padding: var(--space-xl);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xl);
+  border-radius: var(--radius-card);
+  background: var(--family-surface);
+}
+
+.plant__header .veg-icon {
+  background: var(--color-surface);
+}
+
+.plant__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxs);
+}
+
+.plant__title h1 {
+  font: var(--font-display);
+  color: var(--family-text);
+}
+
+.plant__latin {
+  font: var(--font-body);
+  font-style: italic;
+  color: var(--family-text);
+}
+
+.plant__tags {
+  margin: var(--space-xs) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.plant__tag {
+  padding: 3px 10px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--font-label-strong);
+}
+
+.plant__tag--family {
+  color: var(--family-text);
+}
+
+.plant__columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .plant__columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.plant__main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.plant__later {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.plant__later h2 {
+  color: var(--color-text-muted);
+}
+
+.plant__later ul {
+  margin: 0;
+  padding-left: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font: var(--font-caption);
+}
+
+.rotation {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.rotation__delay {
+  flex: none;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-warm);
+  color: var(--color-text);
+  font: var(--font-label-strong);
+}
+
+.rotation__delay strong {
+  font: var(--font-metric);
+}
+
+.varieties__actions {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+}

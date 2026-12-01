@@ -3,6 +3,8 @@ import { liveQuery } from 'dexie';
 import { defaultCatalog } from '../domain/catalog.ts';
 import type { Family, Id, Preferences, Species, Variety } from '../domain/model.ts';
 import { listBackups, writeWeeklyBackup, type BackupCopy } from './backups.ts';
+import * as catalogData from './catalogData.ts';
+import type { FamilyPatch, SpeciesInput, VarietyInput } from './catalogData.ts';
 import { PotagerDatabase } from './db.ts';
 import { MAX_FILE_BYTES, MESSAGES as FILE_MESSAGES, FileFormatError } from './fileFormat.ts';
 import {
@@ -116,13 +118,13 @@ export function useCatalog(): Catalog | undefined {
 }
 
 /** R6: the return delay of a family is editable (null = out of rotation). */
-export function updateFamily(id: Id, patch: Partial<Pick<Family, 'returnYears'>>): Promise<void> {
-  const { db } = dataStore;
-  return dataStore.commit([db.families], async (now) => {
-    const family = await db.families.get(id);
-    if (family) await db.families.put({ ...family, ...patch, updatedAt: now });
-  });
-}
+export const updateFamily = (id: Id, patch: FamilyPatch) => catalogData.updateFamily(dataStore, id, patch);
+export const saveSpecies = (input: SpeciesInput & { id?: Id | undefined }) => catalogData.saveSpecies(dataStore, input);
+export const updateSpecies = (id: Id, patch: Partial<SpeciesInput>) => catalogData.updateSpecies(dataStore, id, patch);
+export const saveVariety = (input: VarietyInput & { id?: Id | undefined }) => catalogData.saveVariety(dataStore, input);
+/** False when the variety is in use: it then stays. */
+export const deleteVariety = (id: Id) => catalogData.deleteVariety(dataStore, id);
+export type { SpeciesInput, VarietyInput } from './catalogData.ts';
 
 /** Copies in the "sauvegardes" folder, most recent first (empty without a folder). */
 export async function backupCopies(): Promise<BackupCopy[]> {

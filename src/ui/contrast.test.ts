@@ -50,6 +50,8 @@ const textPairs: Array<[text: string, background: string]> = [
   ['status-danger-text', 'surface'],
   ['on-primary', 'plan-soil'],
   ...families.map((f): [string, string] => [`family-${f}-text`, `family-${f}-surface`]),
+  // Plant page: family tag on a white label.
+  ...families.map((f): [string, string] => [`family-${f}-text`, 'surface']),
 ];
 
 describe('design tokens (src/ui/tokens.css)', () => {
