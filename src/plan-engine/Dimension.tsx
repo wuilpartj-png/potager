@@ -61,7 +61,7 @@ export function Dimension({ a, b, offset, label, px, className, ...rest }: Props
         y2={b2.y + (uy + ny) * tick}
       />
       {/* Wider invisible line: easier to click. */}
-      <line className="dimension__hit" x1={a2.x} y1={a2.y} x2={b2.x} y2={b2.y} strokeWidth={14 * px} />
+      <line className="dimension__hit" data-print="hide" x1={a2.x} y1={a2.y} x2={b2.x} y2={b2.y} strokeWidth={14 * px} />
       <text
         x={tx}
         y={ty}

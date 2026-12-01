@@ -32,6 +32,8 @@ interface Props {
   selectedCorner: number | null;
   /** Id of the selected object, garden or bed. */
   selectedDecor: string | null;
+  /** Drawing for the PDF: measured sides of the land, no handles, no reference line. */
+  print?: boolean | undefined;
 }
 
 /**
@@ -78,11 +80,11 @@ export function PlanDrawing(props: Props) {
       <GardenLayer gardens={gardens} beds={beds} px={px} selectedId={props.selectedDecor} editable={decorEditable} />
       <DecorLayer items={decor} layers="top" px={px} selectedId={props.selectedDecor} editable={decorEditable} />
 
-      {step === 'terrain' && outline.length >= 3 && (
-        <OutlineDetails outline={outline} px={px} editable={editable} selectedCorner={props.selectedCorner} />
+      {(step === 'terrain' || props.print) && outline.length >= 3 && (
+        <OutlineDetails outline={outline} px={px} editable={editable && !props.print} selectedCorner={props.selectedCorner} />
       )}
 
-      {step === 'terrain' && background && reference && background.visible && (
+      {step === 'terrain' && !props.print && background && reference && background.visible && (
         <ReferenceLine
           a={imageToWorld(background, reference.a)}
           b={imageToWorld(background, reference.b)}

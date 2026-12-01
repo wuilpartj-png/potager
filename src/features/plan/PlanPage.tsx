@@ -35,7 +35,9 @@ import {
   type Point,
 } from '../../plan-engine/geometry.ts';
 import { PlanCanvas, type DragHandler, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
+import { makePlanPdf, pdfLayout, printableSvg, printPixel, type PdfLayout } from '../../plan-engine/pdfExport.ts';
 import { PictureError, readPicture } from '../../plan-engine/pictureImport.ts';
+import { downloadFile, fileSlug } from '../../ui/download.ts';
 import { Banner, type BannerTone } from '../../ui/Banner.tsx';
 import { formatMeters, parseDecimal } from '../../ui/format.ts';
 import { PromptDialog } from '../../ui/PromptDialog.tsx';
@@ -44,6 +46,7 @@ import { BedPanel } from './BedPanel.tsx';
 import { DECOR_DRAG_TYPE, DecorLibrary, placeLabel, type PlaceKind } from './DecorLibrary.tsx';
 import { GardenPanel } from './GardenPanel.tsx';
 import { DecorPanel } from './DecorPanel.tsx';
+import { ExportDialog, type ExportChoice } from './ExportDialog.tsx';
 import { OutlinePanel } from './OutlinePanel.tsx';
 import { PlanDrawing } from './PlanDrawing.tsx';
 import { TerrainPanel } from './TerrainPanel.tsx';
@@ -83,6 +86,10 @@ export function PlanPage() {
   const [askPage, setAskPage] = useState<{ count: number; resolve: (page: number | null) => void } | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: BannerTone; text: string } | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportJob, setExportJob] = useState<{ choice: ExportChoice; layout: PdfLayout; backgroundUrl: string | null } | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const printRef = useRef<SVGSVGElement>(null);
 
   const mode: Mode = params.get('mode') === 'cultiver' ? 'cultiver' : 'amenager';
   const step: Step = params.get('etape') === 'decor' ? 'decor' : 'terrain';
@@ -122,6 +129,36 @@ export function PlanPage() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [selectedDecor, step]);
+
+  // PDF: once the plan is drawn off screen for print, turn it into a PDF.
+  useEffect(() => {
+    if (!exportJob || !plan) return;
+    const svg = printRef.current;
+    if (!svg) return;
+    const { choice, layout } = exportJob;
+    let alive = true;
+    const px = printPixel(layout);
+    makePlanPdf(printableSvg(svg, layout.box, px), layout, { title: choice.title, subtitle: 'Mon potager', legend: legendOf(plan), northAngle: plan.terrain?.northAngle ?? 0 }, choice.options)
+      .then((blob) => {
+        if (!alive) return;
+        downloadFile(`${fileSlug(choice.title)}-${choice.options.format}.pdf`, blob);
+        setExportOpen(false);
+      })
+      .catch(() => alive && setExportError("Le PDF n'a pas pu être créé. Réessaie, ou essaie sans la capture en fond."))
+      .finally(() => alive && setExportJob(null));
+    return () => {
+      alive = false;
+    };
+  }, [exportJob]); // once per export
+
+  async function startExport(choice: ExportChoice) {
+    if (!box) return;
+    setExportError(null);
+    const layout = pdfLayout(box, choice.options);
+    if (layout.error) return setExportError(layout.error);
+    const url = choice.withBackground && backgroundUrl ? await toDataUrl(backgroundUrl) : null;
+    setExportJob({ choice, layout, backgroundUrl: url });
+  }
 
   function go(next: { mode?: Mode; step?: Step }) {
     const m = next.mode ?? mode;
@@ -444,6 +481,16 @@ export function PlanPage() {
             <button type="button" className="plan-tool" onClick={() => canvas.current?.fit(box)}>
               Tout voir
             </button>
+            <button
+              type="button"
+              className="plan-tool"
+              onClick={() => {
+                setExportError(null);
+                setExportOpen(true);
+              }}
+            >
+              Exporter en PDF
+            </button>
           </div>
           {step === 'decor' && (
             <DecorLibrary
@@ -581,6 +628,33 @@ export function PlanPage() {
         </div>
       )}
 
+      <ExportDialog
+        open={exportOpen}
+        box={box}
+        hasBackground={Boolean(stored && backgroundUrl)}
+        busy={exportJob !== null}
+        error={exportError}
+        onExport={(choice) => void startExport(choice)}
+        onCancel={() => setExportOpen(false)}
+      />
+      {exportJob && plan && (
+        <svg ref={printRef} className="plan-print" aria-hidden="true" viewBox={`${exportJob.layout.box.x} ${exportJob.layout.box.y} ${exportJob.layout.box.w} ${exportJob.layout.box.h}`}>
+          <PlanDrawing
+            plan={plan}
+            ctx={{ px: printPixel(exportJob.layout), view: exportJob.layout.box }}
+            step="decor"
+            print
+            background={exportJob.backgroundUrl ? stored : null}
+            backgroundUrl={exportJob.backgroundUrl}
+            backgroundMovable={false}
+            draft={[]}
+            hover={null}
+            editable={false}
+            selectedCorner={null}
+            selectedDecor={null}
+          />
+        </svg>
+      )}
       <PromptDialog
         key="prompt-1"
         open={askLength !== null || editLength}
@@ -682,11 +756,46 @@ function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, pl
   return 'Glisse le plan pour te déplacer. Molette, pincement ou boutons + et − pour zoomer.';
 }
 
+/** Lines of the PDF legend: gardens and their beds. */
+function legendOf(plan: Plan): string[] {
+  const codes = (gardenId: string | null) =>
+    plan.beds
+      .filter((b) => b.gardenId === gardenId)
+      .map((b) => b.code)
+      .sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+  const lines = plan.gardens.map((g) => {
+    const list = codes(g.id);
+    return list.length ? `${g.name} : planches ${list.join(', ')}` : g.name;
+  });
+  const alone = codes(null);
+  if (alone.length) lines.push(`Planches seules : ${alone.join(', ')}`);
+  lines.push('Cotes en mètres.');
+  return lines;
+}
+
+/** A picture of the browser (object URL) as a data URL, that the PDF can embed. */
+async function toDataUrl(url: string): Promise<string> {
+  const blob = await (await fetch(url)).blob();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
 /** Everything drawn on the plan, to show it whole. */
 function planBounds(plan: Plan): Box | null {
   const points: Point[] = [...(plan.terrain?.outline ?? [])];
   for (const g of plan.gardens) points.push(...rectangleCorners(g.position, g.width, g.length, g.rotation));
-  for (const d of plan.decor) points.push(d.position);
+  for (const b of plan.beds) points.push(...rectangleCorners(b.position, b.width, b.length, b.rotation));
+  for (const d of plan.decor) {
+    const { shape, position } = d;
+    if (shape.kind === 'circle') points.push(...rectangleCorners(position, shape.radius * 2, shape.radius * 2, 0));
+    else if (shape.kind === 'rect') points.push(...rectangleCorners(position, shape.width, shape.height, d.rotation));
+    else if (shape.kind === 'segment') points.push(position, { x: position.x + shape.end.x, y: position.y + shape.end.y });
+    else points.push(position);
+  }
   const background = plan.terrain?.background;
   if (!points.length && background) {
     const w = background.width / background.pixelsPerMeter;

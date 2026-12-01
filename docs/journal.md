@@ -191,3 +191,13 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 94. **Déplacer ou tourner un potager** emmène ses planches : c'est une correction du dessin, pas un vrai déplacement. Changer sa taille ne touche pas aux planches, il faut redécouper.
 95. **On prend un potager par son nom**, car son intérieur est souvent couvert de planches (constaté pendant le test). Un clic sur une planche choisit la planche : son code, unique et modifiable, sa taille et sa rotation.
 96. `src/domain/beds.ts` utilise la géométrie pure du moteur de plan, sans React.
+
+### Export PDF (étape 3.6)
+
+97. **jsPDF 4.2.1 et svg2pdf.js 2.9.0** (licence MIT, versions figées) : ils ne sont chargés qu'à l'export. Leurs parties facultatives (html2canvas, DOMPurify, canvg) ne servent pas ici : elles restent hors du cache hors ligne, soit environ 380 Ko de moins.
+98. **Export** : format A4 ou A3, paysage ou portrait.
+    - **Échelle** : « Ajuster à la page » (la plus grande échelle usuelle qui tient), ou une échelle de 1/50 à 1/500, avec un message si le plan déborde.
+    - **Contenu** : un titre, et la capture en fond si on le souhaite.
+    - **Cartouche** : titre, « Mon potager », date, légende (les potagers et leurs planches), nord, échelle, barre d'échelle et « Imprimer à 100 % ».
+    - **Plan** : il est imprimé avec ses côtés mesurés.
+99. **Rendu** : le plan est redessiné hors de l'écran à l'échelle du papier (1 pixel = 0,25 mm). Comme svg2pdf.js ne lit pas le CSS, les styles de l'écran sont recopiés en attributs, et les traits de taille fixe sont convertis en mètres. Les textes passent en Helvetica, normal ou gras : Nunito n'est pas dans le PDF. Au test, une graisse 800 faisait retomber svg2pdf.js sur Times : elle devient « gras ».

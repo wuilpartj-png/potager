@@ -546,3 +546,12 @@
 .garden-cut__result--warn {
   color: var(--color-status-danger-text);
 }
+
+/* Plan drawn off screen for the PDF (PlanPage › export). */
+.plan-print {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 1000px;
+  height: 700px;
+}
