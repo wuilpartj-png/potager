@@ -110,9 +110,42 @@
 
 .sidebar__footer {
   margin-top: auto;
-  padding: 14px 12px 0;
+  padding: 14px 6px 0;
   font: var(--font-caption);
   color: var(--color-nav-text);
+}
+
+/* Where the data is saved (R17: a warning when only in the browser) */
+.save-status__ok,
+.save-status__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--color-nav-text);
+}
+
+.save-status__ok {
+  padding: 0 6px;
+}
+
+.save-status__link {
+  min-height: var(--control-height);
+  padding: 6px;
+  border: var(--border-width) solid var(--color-nav-text);
+  border-radius: var(--radius-lg);
+  text-decoration: underline;
+}
+
+.save-status__link:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.save-status__link:focus-visible {
+  outline-color: var(--color-nav-active-background);
+}
+
+.save-status svg {
+  flex: none;
 }
 
 /* Below 820 px: the menu goes above the content. */
@@ -138,7 +171,7 @@
   }
 
   .sidebar__footer {
-    display: none;
+    padding-top: var(--space-sm);
   }
 
   .app__main {

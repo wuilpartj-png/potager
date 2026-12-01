@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router';
 import { navItems } from './navigation.ts';
+import { SaveStatus } from './SaveStatus.tsx';
 
 export function Sidebar() {
   return (
@@ -23,7 +24,9 @@ export function Sidebar() {
           </li>
         ))}
       </ul>
-      <p className="sidebar__footer">Version {__APP_VERSION__}</p>
+      <div className="sidebar__footer">
+        <SaveStatus />
+      </div>
     </nav>
   );
 }

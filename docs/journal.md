@@ -78,3 +78,8 @@ Une entrée par décision, avec sa raison. Le cahier des charges et le DESIGN.md
 39. **Export** : « Exporter une copie » télécharge `potager-AAAA-MM-JJ.json`, au même format que `potager.json`.
 40. **Réglages des copies** (copie hebdomadaire, nombre gardé) : ce sont des préférences, enregistrées avec les données.
 41. **Vérifié dans le navigateur intégré** (dossier OPFS à la place de Drive) : une modification arrive dans `potager.json` 3 s plus tard, la copie hebdomadaire est créée, et la restaurer rend l'état d'avant, avec une copie « avant une restauration ».
+
+### État dans le menu et préférences (étape 1.5)
+
+42. **Bas du menu** : l'état de la sauvegarde remplace la version (décision 8). Il affiche « Sauvé sur Drive à 14:02 » ou « Enregistrement en cours… ». En cas de problème, c'est un lien encadré vers les réglages, avec une icône d'alerte : « Données dans ce navigateur seulement » (R17), « Accès au dossier à autoriser » ou « Enregistrement en échec ». La version passe dans la carte « Préférences ». Sous 820 px, cet état reste affiché (le bas du menu y était masqué).
+43. **Carte « Préférences » avancée du lot 6** (option 3.a validée par Julien le 1er décembre 2026) : unité proposée par défaut, et repère de fin des gelées (R16 : 15 mai par défaut, gardé sous la forme mois-jour, le même chaque année). Un lien mène au catalogue pour les délais. « Relancer l'assistant » attend le lot 6.

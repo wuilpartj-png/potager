@@ -189,3 +189,13 @@
   color: var(--color-text);
   font: var(--font-body-strong);
 }
+
+.input {
+  min-height: var(--control-height);
+  padding: 9px 10px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--font-body);
+}
