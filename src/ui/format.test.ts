@@ -14,12 +14,14 @@ describe('formatSavedTime', () => {
   it('gives the date otherwise, with the year when it differs', () => {
     expect(formatSavedTime(at('2026-11-23T14:02:00'), now)).toBe('le 23 novembre à 14:02');
     expect(formatSavedTime(at('2025-11-23T14:02:00'), now)).toBe('le 23 novembre 2025 à 14:02');
+    expect(formatSavedTime(at('2026-11-01T14:02:00'), now)).toBe('le 1er novembre à 14:02');
   });
 });
 
 describe('formatLongDate', () => {
   it('writes the weekday with a capital letter', () => {
     expect(formatLongDate(at('2026-11-23T10:00:00'))).toBe('Lundi 23 novembre 2026');
+    expect(formatLongDate(at('2026-12-01T10:00:00'))).toBe('Mardi 1er décembre 2026');
   });
 });
 

@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { chooseFolder, folderSync, giveFolderAccess, useSyncStatus, type SyncStatus } from '../../data/index.ts';
-import { CheckCircleIcon, InfoIcon, WarningIcon } from '../../ui/icons.tsx';
+import { Banner } from '../../ui/Banner.tsx';
 import { formatSavedTime, formatSize } from '../../ui/format.ts';
 
 const PICK_PROBLEM = "Ce dossier ne peut pas être utilisé. Choisis ou crée un dossier « Potager » dans Mon Drive.";
@@ -124,14 +124,4 @@ function StatusBanner({ status }: { status: SyncStatus }) {
         </Banner>
       );
   }
-}
-
-function Banner({ tone, children }: { tone: 'ok' | 'info' | 'warn' | 'alert'; children: ReactNode }) {
-  const Icon = tone === 'ok' ? CheckCircleIcon : tone === 'info' ? InfoIcon : WarningIcon;
-  return (
-    <div className={`banner banner--${tone}`} role={tone === 'alert' ? 'alert' : 'status'}>
-      <Icon className="banner__icon" size={22} />
-      <p>{children}</p>
-    </div>
-  );
 }

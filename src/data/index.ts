@@ -1,5 +1,9 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { liveQuery } from 'dexie';
+import type { Preferences } from '../domain/model.ts';
+import { listBackups, writeWeeklyBackup, type BackupCopy } from './backups.ts';
 import { PotagerDatabase } from './db.ts';
+import { MAX_FILE_BYTES, MESSAGES as FILE_MESSAGES, FileFormatError } from './fileFormat.ts';
 import {
   BrowserFolder,
   folderAccessAvailable,
@@ -7,7 +11,8 @@ import {
   isDirectoryHandle,
   pickFolder,
 } from './folder.ts';
-import { DataStore } from './store.ts';
+import { exportFileName, exportText, restoreCopy, type RestoreResult } from './restore.ts';
+import { DataStore, type PreferencesPatch } from './store.ts';
 import { FolderSync, type SyncStatus } from './sync.ts';
 
 /**
@@ -16,7 +21,14 @@ import { FolderSync, type SyncStatus } from './sync.ts';
  */
 
 export const dataStore = new DataStore(new PotagerDatabase());
-export const folderSync = new FolderSync(dataStore, { appVersion: __APP_VERSION__ });
+export const folderSync = new FolderSync(dataStore, {
+  appVersion: __APP_VERSION__,
+  // The first save of each week also goes to "sauvegardes".
+  async afterWrite(folder, text) {
+    const { weeklyBackup, backupsToKeep } = await dataStore.getPreferences();
+    if (weeklyBackup) await writeWeeklyBackup(folder, text, Date.now(), backupsToKeep);
+  },
+});
 
 /** The chosen folder, remembered by the browser (IndexedDB can keep folder handles). */
 const FOLDER_HANDLE_KEY = 'folderHandle';
@@ -65,3 +77,57 @@ export function useSyncStatus(): SyncStatus {
 }
 
 export type { SyncStatus } from './sync.ts';
+
+/** Current preferences, kept up to date; undefined while loading. */
+export function usePreferences(): Preferences | undefined {
+  const [value, setValue] = useState<Preferences>();
+  useEffect(() => {
+    const subscription = liveQuery(() => dataStore.getPreferences()).subscribe({ next: setValue });
+    return () => subscription.unsubscribe();
+  }, []);
+  return value;
+}
+
+export function updatePreferences(patch: PreferencesPatch): Promise<void> {
+  return dataStore.updatePreferences(patch);
+}
+
+/** Copies in the "sauvegardes" folder, most recent first (empty without a folder). */
+export async function backupCopies(): Promise<BackupCopy[]> {
+  const folder = folderSync.currentFolder();
+  return folder ? listBackups(folder) : [];
+}
+
+/** "Exporter une copie": downloads potager-<date>.json. */
+export async function exportCopy(): Promise<void> {
+  downloadText(exportFileName(Date.now()), await exportText(dataStore, __APP_VERSION__));
+}
+
+const restoreDeps = { store: dataStore, sync: folderSync, appVersion: __APP_VERSION__, download: downloadText };
+
+/** Restores a copy of the "sauvegardes" folder (R14: the current state is copied first). */
+export async function restoreBackup(copy: BackupCopy): Promise<RestoreResult> {
+  const text = await folderSync.currentFolder()?.read(copy.path);
+  if (!text) throw new FileFormatError(FILE_MESSAGES.damaged);
+  return restoreCopy(text, restoreDeps);
+}
+
+/** Restores a file chosen on the PC (R14). The size is checked before reading it. */
+export async function restoreFile(file: File): Promise<RestoreResult> {
+  if (file.size > MAX_FILE_BYTES) throw new FileFormatError(FILE_MESSAGES.tooBig);
+  return restoreCopy(await file.text(), restoreDeps);
+}
+
+function downloadText(fileName: string, text: string): void {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export type { BackupCopy } from './backups.ts';
+export type { RestoreResult } from './restore.ts';
+export { FileFormatError } from './fileFormat.ts';
+export { RestoreError } from './restore.ts';

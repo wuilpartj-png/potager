@@ -12,7 +12,7 @@ export function formatSavedTime(at: number, now: number = Date.now()): string {
   if (day === startOfDay(today - 12 * 3600 * 1000)) return `hier à ${time}`;
   const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
   if (date.getFullYear() !== new Date(now).getFullYear()) options.year = 'numeric';
-  return `le ${date.toLocaleDateString(LOCALE, options)} à ${time}`;
+  return `le ${firstOfMonth(date.toLocaleDateString(LOCALE, options))} à ${time}`;
 }
 
 /** "Lundi 23 novembre 2026". */
@@ -23,7 +23,12 @@ export function formatLongDate(at: number): string {
     month: 'long',
     year: 'numeric',
   });
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return firstOfMonth(text.charAt(0).toUpperCase() + text.slice(1));
+}
+
+/** French writes "1er décembre", not "1 décembre". */
+function firstOfMonth(text: string): string {
+  return text.replace(/(^|\s)1(\s)/, '$11er$2');
 }
 
 /** "186 Ko", "1,2 Mo". */

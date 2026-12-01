@@ -209,9 +209,10 @@ export class FolderSync {
       this.fail(error, MESSAGES.write);
       return;
     }
+    // Before announcing the save, so that screens listing the copies see the new one.
+    await this.options.afterWrite?.(folder, text).catch(() => {});
     await this.recordSaved(changedAt, byteLength(text));
     if (this.status.pending) this.schedule(this.delayMs); // changed during the write
-    await this.options.afterWrite?.(folder, text).catch(() => {});
   }
 
   private async keep(folder: Folder, kind: SafetyCopyKind, text: string): Promise<void> {
