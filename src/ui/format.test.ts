@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLongDate, formatSavedTime, formatSize } from './format.ts';
+import { formatLongDate, formatMeters, formatSavedTime, formatSize, parseDecimal } from './format.ts';
 
 const at = (text: string) => new Date(text).getTime();
 
@@ -30,5 +30,17 @@ describe('formatSize', () => {
     expect(formatSize(190_000)).toBe('186 Ko');
     expect(formatSize(300)).toBe('1 Ko');
     expect(formatSize(1.2 * 1024 * 1024)).toBe('1,2 Mo');
+  });
+});
+
+describe('formatMeters and parseDecimal', () => {
+  it('writes and reads lengths the French way', () => {
+    expect(formatMeters(6.4)).toBe('6,40');
+    expect(formatMeters(13.125, 1)).toBe('13,1');
+    expect(parseDecimal('6,40')).toBe(6.4);
+    expect(parseDecimal(' 6.4 ')).toBe(6.4);
+    expect(parseDecimal('12 500')).toBe(12500);
+    expect(parseDecimal('six')).toBeNull();
+    expect(parseDecimal('')).toBeNull();
   });
 });

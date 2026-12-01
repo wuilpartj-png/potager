@@ -3,6 +3,8 @@ import { liveQuery } from 'dexie';
 import { defaultCatalog } from '../domain/catalog.ts';
 import {
   TERRAIN_ID,
+  emptyTerrain,
+  type PlanBackground,
   type Bed,
   type DecorItem,
   type Family,
@@ -26,6 +28,7 @@ import {
   pickFolder,
 } from './folder.ts';
 import { exportFileName, exportText, restoreCopy, type RestoreResult } from './restore.ts';
+import { PictureStore, pictureFileName } from './pictures.ts';
 import { PlanHistory } from './planData.ts';
 import { DataStore, type PreferencesPatch } from './store.ts';
 import { FolderSync, type SyncStatus } from './sync.ts';
@@ -165,6 +168,66 @@ export function usePlan(): Plan | undefined {
   }, []);
   return value;
 }
+
+/** Changes the land (outline, background, north); can be undone. */
+export function changeTerrain(update: (terrain: Terrain) => Terrain): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    const current = (await db.terrain.get(TERRAIN_ID)) ?? emptyTerrain();
+    await db.terrain.put({ ...update(current), id: TERRAIN_ID, updatedAt: now });
+  });
+}
+
+const pictureStore = new PictureStore(dataStore, () => folderSync.currentFolder());
+
+/** Puts a new background picture under the plan. inFolder: false when it is only in this browser. */
+export async function importBackground(
+  picture: { blob: Blob; width: number; height: number },
+  placement: Omit<PlanBackground, 'file' | 'opacity' | 'visible' | 'reference'>,
+): Promise<{ inFolder: boolean }> {
+  const file = pictureFileName(Date.now());
+  const result = await pictureStore.save(file, picture.blob);
+  await changeTerrain((terrain) => ({
+    ...terrain,
+    background: { ...placement, file, opacity: 0.5, visible: true, reference: null },
+  }));
+  return result;
+}
+
+/** Address of the background picture to show (an object URL), or null. */
+export function useBackgroundPicture(file: string | undefined): string | null {
+  const [url, setUrl] = useState<string | null>(null);
+  const connected = useSyncStatus().mode === 'connected';
+  useEffect(() => {
+    if (!file) {
+      setUrl(null);
+      return;
+    }
+    let objectUrl: string | null = null;
+    let alive = true;
+    void pictureStore.load(file).then((blob) => {
+      if (!alive || !blob) return;
+      objectUrl = URL.createObjectURL(blob);
+      setUrl(objectUrl);
+    });
+    return () => {
+      alive = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [file, connected]); // once the folder is connected, a picture from another PC can be read
+  return url;
+}
+
+// A picture imported without a folder goes to the folder once one is connected (R17).
+let wasConnected = false;
+folderSync.subscribe(() => {
+  const connected = folderSync.getStatus().mode === 'connected';
+  if (connected && !wasConnected) {
+    void dataStore.db.terrain.get(TERRAIN_ID).then((terrain) => {
+      if (terrain?.background) return pictureStore.copyToFolder(terrain.background.file);
+    });
+  }
+  wasConnected = connected;
+});
 
 export function usePlanHistory(): { canUndo: boolean; canRedo: boolean } {
   return useSyncExternalStore(

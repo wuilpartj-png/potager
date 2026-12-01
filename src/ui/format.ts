@@ -43,3 +43,16 @@ function startOfDay(at: number): number {
   d.setHours(0, 0, 0, 0);
   return d.getTime();
 }
+
+/** "6,4" (French decimal comma, up to 2 decimals), for lengths in meters. */
+export function formatMeters(value: number, decimals = 2): string {
+  return value.toLocaleString('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+}
+
+/** A number typed the French way ("6,40", "6.4", "12 500"); null when it is not one. */
+export function parseDecimal(text: string): number | null {
+  const cleaned = text.replace(/[\s ]/g, '').replace(',', '.');
+  if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return null;
+  const value = Number(cleaned);
+  return Number.isFinite(value) ? value : null;
+}

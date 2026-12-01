@@ -93,6 +93,39 @@
   background: var(--color-surface);
 }
 
+/* Dimension lines (Dimension.tsx): set --dimension-color on a parent or a class. */
+.dimension {
+  --dimension-color: var(--color-text);
+  color: var(--dimension-color);
+}
+
+.dimension line {
+  stroke: var(--dimension-color);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.dimension .dimension__line {
+  stroke-width: 1.5;
+}
+
+.dimension .dimension__tick {
+  stroke-width: 2.5;
+}
+
+.dimension .dimension__hit {
+  stroke: transparent;
+  vector-effect: none;
+}
+
+.dimension text {
+  fill: var(--dimension-color);
+  font-family: var(--font-family);
+  font-weight: 800;
+  stroke: var(--color-surface);
+  paint-order: stroke;
+}
+
 .plan-canvas__zoom {
   position: absolute;
   left: var(--space-md);

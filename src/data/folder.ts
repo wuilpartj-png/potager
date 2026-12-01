@@ -9,6 +9,9 @@ export interface Folder {
   read(path: string): Promise<string | null>;
   /** Creates or replaces the file (and its subfolder). */
   write(path: string, text: string): Promise<void>;
+  /** A binary file (the background picture), or null if it does not exist. */
+  readFile(path: string): Promise<Blob | null>;
+  writeFile(path: string, content: Blob): Promise<void>;
   /** File names in a subfolder; empty if the subfolder does not exist. */
   list(subfolder: string): Promise<string[]>;
   remove(path: string): Promise<void>;
@@ -30,7 +33,16 @@ export class BrowserFolder implements Folder {
     return file ? (await file.getFile()).text() : null;
   }
 
-  async write(path: string, text: string): Promise<void> {
+  async readFile(path: string): Promise<Blob | null> {
+    const file = await this.fileHandle(path, false);
+    return file ? file.getFile() : null;
+  }
+
+  writeFile(path: string, content: Blob): Promise<void> {
+    return this.write(path, content);
+  }
+
+  async write(path: string, text: string | Blob): Promise<void> {
     const file = await this.fileHandle(path, true);
     if (!file) throw new Error(`Cannot create ${path}`);
     const stream = await file.createWritable();

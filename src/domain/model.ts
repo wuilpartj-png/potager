@@ -66,6 +66,11 @@ export interface Terrain extends Entity {
 
 export const TERRAIN_ID = 'terrain';
 
+/** The land before anything is drawn. */
+export function emptyTerrain(): Terrain {
+  return { id: TERRAIN_ID, updatedAt: 0, outline: [], background: null, northAngle: 0 };
+}
+
 export type DecorKind =
   | 'deciduous-tree'
   | 'fruit-tree'

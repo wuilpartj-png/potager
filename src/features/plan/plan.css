@@ -95,7 +95,7 @@
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) 280px;
   gap: var(--space-lg);
-  align-items: stretch;
+  align-items: start;
 }
 
 @media (max-width: 1100px) {
@@ -151,6 +151,11 @@
 }
 
 .plan-hint {
+  /* Always two lines high: the plan must not move under the pointer while the hint changes. */
+  min-height: calc(2 * 1.3em + 2 * var(--space-sm));
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-lg);
   background: var(--color-status-warn-surface);
@@ -159,7 +164,9 @@
 }
 
 .plan-center .plan-canvas {
-  flex: 1;
+  /* Fixed height: the panel next to it can grow without stretching the plan. */
+  flex: none;
+  height: max(420px, calc(100vh - 230px));
 }
 
 .plan-panel {
@@ -174,4 +181,61 @@
   stroke-width: 2.5;
   stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
+}
+
+.plan-panel {
+  gap: var(--space-xl);
+}
+
+.plan-panel__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.plan-panel__file {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font: var(--font-caption);
+  overflow-wrap: anywhere;
+}
+
+.plan-background--movable {
+  cursor: move;
+}
+
+/* Reference line of the scale: orange, with round handles to adjust it. */
+.plan-reference .dimension {
+  --dimension-color: var(--color-accent-strong);
+}
+
+.plan-handle {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: move;
+}
+
+.plan-handle--reference {
+  stroke: var(--color-accent-strong);
+}
+
+/* Line being drawn: dashed. */
+.plan-draft polyline {
+  fill: none;
+  stroke: var(--color-primary);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.plan-draft circle {
+  fill: var(--color-surface);
+  stroke: var(--color-primary);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
 }

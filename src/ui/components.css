@@ -207,6 +207,16 @@
   font: var(--font-label);
 }
 
+.field__with-unit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.field__with-unit .input {
+  flex: 1;
+}
+
 .field__error {
   color: var(--color-status-danger-text);
   font: var(--font-caption);

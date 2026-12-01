@@ -20,6 +20,19 @@ export class MemoryFolder implements Folder {
     this.files.set(path, text);
   }
 
+  /** Binary files (background picture), apart from the text files. */
+  readonly blobs = new Map<string, Blob>();
+
+  async readFile(path: string): Promise<Blob | null> {
+    this.check();
+    return this.blobs.get(path) ?? null;
+  }
+
+  async writeFile(path: string, content: Blob): Promise<void> {
+    this.check();
+    this.blobs.set(path, content);
+  }
+
   async list(subfolder: string): Promise<string[]> {
     this.check();
     const prefix = `${subfolder}/`;

@@ -1,14 +1,38 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { planHistory, usePlan, usePlanHistory, type Plan } from '../../data/index.ts';
+import {
+  changeTerrain,
+  importBackground,
+  planHistory,
+  useBackgroundPicture,
+  usePlan,
+  usePlanHistory,
+  type Plan,
+} from '../../data/index.ts';
+import type { PlanBackground } from '../../domain/model.ts';
+import { alignReference, calibrate, fitImage, worldToImage } from '../../plan-engine/background.ts';
 import { boundsOf, rectangleCorners, type Box, type Point } from '../../plan-engine/geometry.ts';
-import { PlanCanvas, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
+import { PlanCanvas, type DragHandler, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
+import { PictureError, readPicture } from '../../plan-engine/pictureImport.ts';
+import { Banner, type BannerTone } from '../../ui/Banner.tsx';
+import { formatMeters, parseDecimal } from '../../ui/format.ts';
+import { PromptDialog } from '../../ui/PromptDialog.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import { PlanDrawing } from './PlanDrawing.tsx';
+import { TerrainPanel } from './TerrainPanel.tsx';
 import './plan.css';
 
 type Mode = 'amenager' | 'cultiver';
 type Step = 'terrain' | 'decor';
+type Tool = 'select' | 'reference';
+
+const HINTS: Record<Tool, string[]> = {
+  select: ['Glisse le plan pour te déplacer. Molette, pincement ou boutons + et − pour zoomer.'],
+  reference: [
+    "Clique le premier bout d'une longueur que tu connais sur la capture : le bord d'un potager, une façade.",
+    'Clique le second bout. Tu taperas ensuite sa vraie longueur.',
+  ],
+};
 
 /** "Mon jardin" (mockup: Terrain, Amenager). Mode and step are in the address: #/plan?etape=decor. */
 export function PlanPage() {
@@ -18,9 +42,36 @@ export function PlanPage() {
   const [params, setParams] = useSearchParams();
   const canvas = useRef<PlanCanvasHandle>(null);
 
+  const [tool, setTool] = useState<Tool>('select');
+  const [draft, setDraft] = useState<Point[]>([]);
+  const [hover, setHover] = useState<Point | null>(null);
+  const [preview, setPreview] = useState<PlanBackground | null>(null);
+  const [moveBackground, setMoveBackground] = useState(false);
+  const [askLength, setAskLength] = useState<{ a: Point; b: Point } | null>(null);
+  const [editLength, setEditLength] = useState(false);
+  const [askPage, setAskPage] = useState<{ count: number; resolve: (page: number | null) => void } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: BannerTone; text: string } | null>(null);
+
   const mode: Mode = params.get('mode') === 'cultiver' ? 'cultiver' : 'amenager';
   const step: Step = params.get('etape') === 'decor' ? 'decor' : 'terrain';
   const box = useMemo(() => (plan ? planBounds(plan) : null), [plan]);
+  const stored = plan?.terrain?.background ?? null;
+  const background = preview ?? stored;
+  const backgroundUrl = useBackgroundPicture(stored?.file);
+
+  // Escape leaves the drawing tool.
+  useEffect(() => {
+    if (tool === 'select') return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setTool('select');
+        setDraft([]);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [tool]);
 
   function go(next: { mode?: Mode; step?: Step }) {
     const m = next.mode ?? mode;
@@ -29,7 +80,94 @@ export function PlanPage() {
     if (m === 'cultiver') search.mode = m;
     if (s === 'decor') search.etape = s;
     setParams(search, { replace: true });
+    choose('select');
   }
+
+  function choose(next: Tool) {
+    setTool(next);
+    setDraft([]);
+    setHover(null);
+  }
+
+  const changeBackground = (update: (b: PlanBackground) => PlanBackground) =>
+    changeTerrain((t) => (t.background ? { ...t, background: update(t.background) } : t)).finally(() => setPreview(null));
+
+  async function onImport(file: File) {
+    setMessage(null);
+    setBusy(true);
+    try {
+      const picture = await readPicture(file, (count) => new Promise((resolve) => setAskPage({ count, resolve })));
+      if (!picture) return;
+      const view = canvas.current?.view() ?? { x: 0, y: 0, w: 50, h: 35 };
+      const { inFolder } = await importBackground(picture, fitImage(picture.width, picture.height, view));
+      setMessage({
+        tone: inFolder ? 'ok' : 'warn',
+        text: inFolder
+          ? 'Capture importée. Trace maintenant la ligne de référence.'
+          : "Capture importée, gardée dans ce navigateur. Elle ira dans le dossier Potager quand tu l'auras choisi.",
+      });
+      choose('reference');
+    } catch (error) {
+      setMessage({ tone: 'alert', text: error instanceof PictureError ? error.message : "Cette capture n'a pas pu être importée." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function onPress(p: Point, event: React.PointerEvent<SVGSVGElement>): DragHandler | null {
+    if (tool !== 'select' || !stored) return null;
+    const handle = (event.target as Element).closest('[data-handle]')?.getAttribute('data-handle');
+    const reference = stored.reference;
+    if (reference && (handle === 'ref-a' || handle === 'ref-b')) {
+      const key = handle === 'ref-a' ? 'a' : 'b';
+      const moved = (q: Point) => ({ ...reference, [key]: worldToImage(stored, q) });
+      return {
+        move: (q) => setPreview({ ...stored, reference: moved(q) }),
+        end: (q, didMove) => {
+          if (!didMove) return setPreview(null);
+          void changeBackground((b) => calibrate({ ...b, reference: moved(q) }, moved(q)));
+        },
+      };
+    }
+    if (moveBackground && handle === 'background') {
+      const shift = (q: Point) => ({ x: stored.x + q.x - p.x, y: stored.y + q.y - p.y });
+      return {
+        move: (q) => setPreview({ ...stored, ...shift(q) }),
+        end: (q, didMove) => {
+          if (!didMove) return setPreview(null);
+          void changeBackground((b) => ({ ...b, ...shift(q) }));
+        },
+      };
+    }
+    return null;
+  }
+
+  function onClickPoint(p: Point) {
+    if (tool !== 'reference') return;
+    const next = [...draft, p];
+    if (next.length < 2) return setDraft(next);
+    setDraft([]);
+    setAskLength({ a: next[0]!, b: next[1]! });
+  }
+
+  function submitLength(text: string): string | null {
+    const length = parseDecimal(text);
+    if (!length || length <= 0) return 'Tape une longueur en mètres, par exemple 6,40.';
+    if (askLength && stored) {
+      const reference = { a: worldToImage(stored, askLength.a), b: worldToImage(stored, askLength.b), length };
+      void changeBackground((b) => calibrate({ ...b, reference }, reference));
+    } else if (editLength && stored?.reference) {
+      const reference = { ...stored.reference, length };
+      void changeBackground((b) => calibrate({ ...b, reference }, reference));
+    }
+    setAskLength(null);
+    setEditLength(false);
+    choose('select');
+    return null;
+  }
+
+  const hints = HINTS[tool];
+  const hint = hints[Math.min(draft.length, hints.length - 1)]!;
 
   return (
     <div className="plan-page">
@@ -66,9 +204,21 @@ export function PlanPage() {
       ) : (
         <div className="plan-layout">
           <div className="plan-tools" role="toolbar" aria-label="Outils du plan" aria-orientation="vertical">
-            <button type="button" className="plan-tool" aria-pressed="true">
+            <button type="button" className="plan-tool" aria-pressed={tool === 'select'} onClick={() => choose('select')}>
               Sélection
             </button>
+            {step === 'terrain' && (
+              <button
+                type="button"
+                className="plan-tool"
+                aria-pressed={tool === 'reference'}
+                disabled={!stored}
+                title={stored ? undefined : "Importe d'abord une capture"}
+                onClick={() => choose('reference')}
+              >
+                Référence
+              </button>
+            )}
             <hr />
             <button type="button" className="plan-tool" disabled={!history.canUndo} onClick={() => void planHistory.undo()}>
               Annuler
@@ -82,26 +232,52 @@ export function PlanPage() {
           </div>
 
           <div className="plan-center">
-            <p className="plan-hint">Glisse le plan pour te déplacer. Molette, pincement ou boutons + et − pour zoomer.</p>
+            <p className="plan-hint" role="status">
+              {hint}
+              {tool !== 'select' && ' Échap pour arrêter.'}
+            </p>
             <PlanCanvas
               handle={canvas}
               label="Plan du jardin"
               initialBox={box}
               northAngle={plan.terrain?.northAngle ?? 0}
+              cursor={tool === 'select' ? undefined : 'crosshair'}
+              onPress={onPress}
+              onClickPoint={onClickPoint}
+              onHover={tool === 'select' ? undefined : setHover}
             >
-              {(ctx) => <PlanDrawing plan={plan} ctx={ctx} />}
+              {(ctx) => (
+                <PlanDrawing
+                  plan={plan}
+                  ctx={ctx}
+                  background={background}
+                  backgroundUrl={backgroundUrl}
+                  backgroundMovable={tool === 'select' && moveBackground}
+                  draft={draft}
+                  hover={hover}
+                  editable={tool === 'select' && step === 'terrain'}
+                />
+              )}
             </PlanCanvas>
           </div>
 
           <aside className="plan-panel card" aria-label="Réglages de l'étape">
+            {message && <Banner tone={message.tone}>{message.text}</Banner>}
             {step === 'terrain' ? (
-              <>
-                <h2>Terrain</h2>
-                <p className="hint">
-                  Ici, tu importeras la capture de ton terrain, tu la mettras à l'échelle avec une mesure connue, puis tu
-                  traceras le contour.
-                </p>
-              </>
+              <TerrainPanel
+                terrain={plan.terrain}
+                busy={busy}
+                moveBackground={moveBackground}
+                onMoveBackground={setMoveBackground}
+                onImport={(file) => void onImport(file)}
+                onPreview={setPreview}
+                onChange={(update) => void changeBackground(update)}
+                onTraceReference={() => choose('reference')}
+                onEditReferenceLength={() => setEditLength(true)}
+                onAlignReference={(vertical) =>
+                  void changeBackground((b) => (b.reference ? alignReference(b, b.reference, vertical) : b))
+                }
+              />
             ) : (
               <>
                 <h2>Potagers, arbres et décor</h2>
@@ -111,6 +287,36 @@ export function PlanPage() {
           </aside>
         </div>
       )}
+
+      <PromptDialog
+        open={askLength !== null || editLength}
+        title="Longueur de la référence"
+        label="Vraie longueur de cette ligne"
+        unit="m"
+        initial={editLength && stored?.reference ? formatMeters(stored.reference.length) : ''}
+        onSubmit={submitLength}
+        onCancel={() => {
+          setAskLength(null);
+          setEditLength(false);
+        }}
+      />
+      <PromptDialog
+        open={askPage !== null}
+        title="Page du PDF"
+        label={`Ce PDF a ${askPage?.count ?? 0} pages. Laquelle mettre sous le plan ?`}
+        initial="1"
+        onSubmit={(text) => {
+          const page = parseDecimal(text);
+          if (!page || page < 1 || page > (askPage?.count ?? 1)) return `Tape un numéro entre 1 et ${askPage?.count ?? 1}.`;
+          askPage?.resolve(Math.round(page));
+          setAskPage(null);
+          return null;
+        }}
+        onCancel={() => {
+          askPage?.resolve(null);
+          setAskPage(null);
+        }}
+      />
     </div>
   );
 }
@@ -120,5 +326,11 @@ function planBounds(plan: Plan): Box | null {
   const points: Point[] = [...(plan.terrain?.outline ?? [])];
   for (const g of plan.gardens) points.push(...rectangleCorners(g.position, g.width, g.length, g.rotation));
   for (const d of plan.decor) points.push(d.position);
+  const background = plan.terrain?.background;
+  if (!points.length && background) {
+    const w = background.width / background.pixelsPerMeter;
+    const h = background.height / background.pixelsPerMeter;
+    points.push(...rectangleCorners({ x: background.x + w / 2, y: background.y + h / 2 }, w, h, 0));
+  }
   return boundsOf(points);
 }

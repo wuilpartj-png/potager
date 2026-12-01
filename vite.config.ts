@@ -39,7 +39,8 @@ export default defineConfig({
       },
       workbox: {
         // Everything the app needs offline. Chrome and Edge only need the woff2 fonts.
-        globPatterns: ['**/*.{html,js,css,svg,png,woff2}'],
+        // .mjs: the pdf.js worker, to read a PDF capture offline.
+        globPatterns: ['**/*.{html,js,mjs,css,svg,png,woff2}'],
         cleanupOutdatedCaches: true,
         // Take control on the first visit, so the app works offline right after it was opened once.
         // No skipWaiting: an update waits for the "Mettre à jour" click (src/app/UpdateBanner.tsx).

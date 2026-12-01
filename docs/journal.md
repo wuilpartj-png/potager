@@ -152,3 +152,15 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 74. **Moteur de plan** : géométrie (surface, périmètre, rectangles tournés, cotes), vue en mètres, et canevas SVG. Le canevas zoome à la molette, au pincement, avec les boutons et avec les touches + et −. Il se déplace en glissant ou avec les flèches, et affiche une grille, une échelle graphique et le nord. Le moteur ne connaît rien du potager. Règle « les coins suivent » : donner sa mesure à un côté déplace les coins suivants, et le côté de fermeture absorbe l'écart.
 75. **Annuler et Rétablir** (`PlanHistory`) : avant chaque modification du plan, l'appli garde l'état des tables du plan, en mémoire et jusqu'à 50 pas. Annuler est une modification comme une autre : elle est enregistrée dans le fichier. L'historique est vidé quand les données sont remplacées (fichier plus récent, restauration).
 76. **Écran Plan** : le mode (Aménager, Cultiver) et l'étape (1 Terrain, 2 Potagers, arbres et décor) sont notés dans l'adresse. « Cultiver » arrive au lot 4.
+
+### Fond de plan et calage de l'échelle (étape 3.2)
+
+77. **pdfjs-dist 6.5.438** (Apache 2.0, version figée) pour lire une capture en PDF. Il n'est chargé qu'à l'ouverture d'un PDF, et son fichier de travail est mis en cache pour le hors ligne. pdf.js demande Node 22.13 au minimum (au lieu de 22.12).
+78. **Toute capture devient un JPEG** d'au plus 4 000 pixels de côté : image (JPG, PNG…) ou page d'un PDF. Si le PDF a plusieurs pages, l'appli demande laquelle utiliser.
+79. **Stockage du fond** : fichier `fond-de-plan-AAAA-MM-JJ-HHMM.jpg` dans le dossier Potager, à côté de `potager.json` (qui n'en garde que le nom), plus une copie dans le navigateur. Chaque import porte un nouveau nom, pour qu'un navigateur ne montre jamais une ancienne image sous le même nom. Les anciennes images restent dans le dossier, pour qu'« Annuler » puisse les rappeler. Sans dossier (R17), l'image reste dans le navigateur et part dans le dossier dès qu'il est connecté. Le `.gitignore` bloque `fond-de-plan.*`.
+80. **Calage** :
+    - **ligne de référence** : deux clics, puis la vraie longueur ;
+    - **poignées** : les déplacer recale l'échelle ;
+    - **réglages** : « Changer la longueur », référence horizontale ou verticale (le fond tourne), rotation, visibilité ;
+    - **déplacer le fond** : seulement si la case est cochée, pour ne pas le bouger par erreur.
+81. **Défaut corrigé pendant le test** : quand le texte d'aide passait de deux lignes à une, le plan glissait sous la souris entre les deux clics de la référence. Le texte d'aide garde désormais toujours deux lignes de haut. Le plan a une hauteur fixe : le panneau peut grandir sans l'étirer.

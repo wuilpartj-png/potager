@@ -36,6 +36,8 @@ export interface PlanCanvasHandle {
   /** Shows the whole box (or an empty field). */
   fit(box: Box | null): void;
   zoom(factor: number): void;
+  /** What is shown now, in meters. */
+  view(): View;
 }
 
 export interface DrawContext {
@@ -132,8 +134,9 @@ export function PlanCanvas({
     () => ({
       fit: (box) => setView(fitBox(box, screen)),
       zoom: (factor) => setView((v) => zoomAt(v, { x: v.x + v.w / 2, y: v.y + v.h / 2 }, factor)),
+      view: () => view,
     }),
-    [screen],
+    [screen, view],
   );
 
   // Wheel zoom: a native listener, because React's is passive and cannot stop the page scroll.
