@@ -1,0 +1,88 @@
+# CLAUDE.md – Mon potager
+
+Instructions pour Claude Code sur ce dépôt. À lire avant toute modification.
+
+## Le projet
+
+Appli de gestion de potager pour un ami de Julien (le développeur) : semis, repiquages, plan du terrain avec historique pour les rotations, récoltes. Une seule personne l'utilise, sur son PC, le soir, dans Chrome ou Edge.
+
+- Appli web statique et installable (PWA), **sans serveur**, publiée sur GitHub Pages : https://wuilpartj-png.github.io/potager/
+- Données : IndexedDB (Dexie) plus un fichier `potager.json` dans un dossier « Potager » de Google Drive pour ordinateur (API File System Access). Arrive au lot 1.
+- Dépôt **public** : le code est public, les données restent chez l'ami.
+
+## Documents de référence (dans l'ordre d'autorité)
+
+1. `docs/cahier-des-charges.md` : fonctions, règles R1 à R17, modèle de données, architecture, lots. Il fait foi. L'original est en ligne : https://claude.ai/artifact/BKzti3hmBr99wknPgzpf2q
+2. `docs/DESIGN.md` : il fait foi pour le visuel (couleurs, typographie, composants, contrastes, ton des textes).
+3. La maquette (14 écrans, style C « Potager illustré ») : modèle pour la disposition et les textes. Si elle diffère du DESIGN.md, le DESIGN.md gagne. Des captures et le HTML de chaque écran sont dans le pack de reprise (`maquette/`), et en ligne : https://claude.ai/artifact/XnLA4hEvdEwPFELwFJCef4
+4. `docs/journal.md` : les décisions déjà prises. **Ajoute une entrée pour chaque nouvelle décision.**
+
+## Commandes
+
+```bash
+npm install
+npm run dev        # serveur de développement (le service worker n'y est pas actif)
+npm run check      # contrôle TypeScript + tests : doit passer avant chaque commit
+npm run build      # version publiable dans dist/
+npm run preview    # sert dist/ : à utiliser pour tester le hors ligne et l'installation
+```
+
+Node 22.12 minimum. Un envoi sur `main` publie automatiquement (`.github/workflows/deploy.yml` : typecheck, tests, build, GitHub Pages).
+
+## Pile technique (versions figées, sans `^`)
+
+React 19.3, React Router 8.5 (mode hash), TypeScript 7.0, Vite 8.4, vite-plugin-pwa 2.0, Vitest 5.1, @fontsource/nunito 5.3. CSS avec variables, **pas de Tailwind**. Toutes les bibliothèques et la police sont intégrées au build : **aucun CDN**, aucun appel réseau à l'exécution.
+
+À ajouter quand leur lot arrive : Dexie (lot 1), jsPDF + svg2pdf.js et pdf.js (lot 3), ExcelJS (lot 5). Toute nouvelle dépendance : version figée, licence libre, notée dans le journal.
+
+## Architecture
+
+```
+src/
+├─ app/          démarrage, navigation (router.tsx, navigation.ts), mise en page, service worker
+├─ domain/       objets et règles métier (R1 à R17) + leurs tests ; aucune dépendance à React ni à Dexie
+├─ data/         base Dexie, schéma, migrations, fichier du dossier Drive, copies
+├─ plan-engine/  moteur de plan repris de l'appli « Plan du verger » ; ne connaît rien du potager
+├─ features/     un dossier par écran : home, plan, sowing, harvests, rotations, timeline, crops, settings, onboarding
+├─ ui/           composants communs, tokens.css, base.css, icônes, test de contraste
+└─ assets/       symboles vus du dessus, icônes des légumes
+```
+
+Chaque couche n'utilise que celles du dessous : les écrans ne touchent jamais directement la base ; le moteur de plan ne connaît pas le potager.
+
+Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise`, `#/catalogue`, `#/reglages`. Elles sont définies dans `src/app/router.tsx` et `src/app/navigation.ts`, qui doivent rester alignés.
+
+## Règles de travail
+
+1. **Avance étape par étape.** Quand tu présentes des choix à Julien, numérote les points et les options (1.a, 1.b…) pour qu'il réponde vite. Présente le plan d'un lot (fichiers, dépendances, versions) et attends son accord avant de coder.
+2. **Reprends Julien** s'il se trompe ou s'il est flou.
+3. **Ne pas anticiper les lots suivants** sans accord.
+4. **Un commit par étape terminée**, message clair en anglais, préfixé `Lot N · `. `npm run check` doit passer. Envoie sur GitHub à la fin de chaque étape.
+5. **Aucune donnée personnelle dans le dépôt** : ni adresse, ni plan du terrain, ni capture Google Maps, ni nom de l'ami, y compris dans les exemples et les tests. Les données d'exemple sont inventées. Le `.gitignore` bloque `potager.json`, `fond-de-plan.*` et `sauvegardes/`.
+6. **Auteur des commits** : `wuilpartj-png <wuilpartj-png@users.noreply.github.com>` (pas d'e-mail personnel dans l'historique public).
+7. **Code et noms de fichiers en anglais ; interface et documents en français**, au tutoiement, sans emoji, sans point d'exclamation dans les messages système.
+8. **À la fin de chaque lot** : bilan court, mise à jour de `docs/journal.md`, version publiée et vérifiée.
+
+## Règles d'interface (résumé du DESIGN.md)
+
+- Utilise toujours les variables de `src/ui/tokens.css` (`var(--color-primary)`, `font: var(--font-h2)`…), jamais de couleur en dur. Si un token manque : modifie d'abord `docs/DESIGN.md`, puis `tokens.css`.
+- **Contraste ≥ 4,5:1** pour tout texte. Tout nouveau couple texte/fond est ajouté à `src/ui/contrast.test.ts`. Pas de texte blanc sur `#E8742A` ni sur `#2E9C46` (utiliser `accent-strong` et `status-ok-strong`).
+- Une seule action orange (`button-accent`) par écran. Boutons et zones cliquables d'au moins 44 px de haut. Rien sous 12 px.
+- Un état ne repose jamais sur la couleur seule (hachures, icône ou mot en plus).
+- Interface plate : pas d'ombre, pas de dégradé, pas de carte à bordure gauche colorée.
+- Chaque famille botanique a sa couleur, la même partout (catalogue, plan, rotations, frise).
+- Textes : phrases courtes (moins de 20 mots), boutons à l'infinitif (« Ajouter une récolte »), majuscule au premier mot seulement, nombres à la française (« 1,8 kg »). L'appli prévient, elle n'interdit jamais (règle R3).
+- Accessibilité : vrais `<button>`, `<a>`, `<label>` ; focus visible ; `prefers-reduced-motion` respecté.
+
+## Points d'attention connus
+
+- **Mise à jour automatique** (`registerType: 'autoUpdate'`) : la page se recharge seule quand une nouvelle version arrive. À changer au lot 1, avant toute saisie de données (mode « prompt » avec un bandeau « Nouvelle version prête », ou rechargement seulement sans saisie en cours).
+- **vite-plugin-pwa 2** n'active plus `clientsClaim`/`skipWaiting` par défaut ; ils sont mis explicitement dans `vite.config.ts`. Ne pas les retirer, sinon l'appli ne s'ouvre plus hors ligne après la première visite.
+- **Écriture dans le dossier Drive** (lot 1) : risque que Google Drive pour ordinateur accepte mal l'écriture directe. À tester sur un vrai PC dès le lot 1 ; replis prévus dans le cahier des charges (mode « miroir » de Drive, ou export manuel).
+- **Moteur de plan** (lot 3) : il vient de l'appli « Plan du verger » de Julien. Son code n'est pas dans ce dépôt : demande à Julien où il se trouve avant de commencer le lot 3.
+- Le service worker n'est pas actif avec `npm run dev` : tester l'installation et le hors ligne avec `npm run build && npm run preview`.
+
+## État
+
+- **Lot 0 · Socle** : terminé et publié le 30 novembre 2026 (voir `docs/journal.md`).
+- **Prochain** : lot 1 · Données et sauvegarde. Voir le cahier des charges, section « Découpage en lots ».

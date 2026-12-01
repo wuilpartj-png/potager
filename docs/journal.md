@@ -44,3 +44,4 @@ Une entrée par décision, avec sa raison. Le cahier des charges et le DESIGN.md
 19. **Auteur des commits** : `wuilpartj-png` avec l'adresse « noreply » de GitHub, pour qu'aucune adresse e-mail personnelle n'apparaisse dans l'historique public.
 20. **Garde-fou données** : le `.gitignore` bloque `potager.json`, `fond-de-plan.*` et `sauvegardes/`.
 21. **docs/cahier-des-charges.md** : copie convertie du document en ligne ; les deux schémas sont redessinés en Mermaid. Le prénom du développeur y reste (ce n'est pas le nom de l'ami).
+22. **Suite du développement dans Claude Code** (décidé le 1er décembre 2026), et non plus dans le chat. `CLAUDE.md` à la racine donne les règles de travail ; un pack de reprise (maquette, captures, rapport, feuille de route) a été remis à Julien.
