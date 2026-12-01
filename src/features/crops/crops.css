@@ -1,0 +1,162 @@
+/* Catalogue screen and plant page (mockup: Catalogue, FichePlante). Tokens only. */
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.catalog__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.catalog__search {
+  flex: 1 1 220px;
+  max-width: 360px;
+}
+
+.catalog__head .button--accent {
+  margin-left: auto;
+}
+
+.catalog__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.catalog__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.catalog__selects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-left: auto;
+}
+
+.catalog__empty {
+  padding: var(--space-xl);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* Family chips: the pressed one gets a border and a bold label, not only a color. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.chip {
+  min-height: var(--control-height);
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--family-surface, var(--color-surface-muted));
+  color: var(--family-text, var(--color-text));
+  font: var(--font-caption);
+  cursor: pointer;
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--family-text, var(--color-primary));
+  font: var(--font-label-strong);
+}
+
+.chip--all[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.chip__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--family-text);
+}
+
+/* Species cards */
+.species-grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-md);
+}
+
+.species-card {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+/* R4: a perennial crop stays out of rotation (dashed border and the words "Hors rotation"). */
+.species-card--perennial {
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}
+
+.species-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.species-card__name {
+  font: var(--font-h3);
+  color: var(--color-text);
+}
+
+.species-card__summary {
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+.species-card__foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+.species-card__foot strong {
+  color: var(--color-text);
+}
+
+/* Families tab */
+.families__botanical {
+  display: block;
+  margin-top: var(--space-xxs);
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+.families__source {
+  max-width: 38ch;
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}

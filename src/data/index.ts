@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
 import { defaultCatalog } from '../domain/catalog.ts';
-import type { Preferences } from '../domain/model.ts';
+import type { Family, Id, Preferences, Species, Variety } from '../domain/model.ts';
 import { listBackups, writeWeeklyBackup, type BackupCopy } from './backups.ts';
 import { PotagerDatabase } from './db.ts';
 import { MAX_FILE_BYTES, MESSAGES as FILE_MESSAGES, FileFormatError } from './fileFormat.ts';
@@ -92,6 +92,36 @@ export function usePreferences(): Preferences | undefined {
 
 export function updatePreferences(patch: PreferencesPatch): Promise<void> {
   return dataStore.updatePreferences(patch);
+}
+
+export interface Catalog {
+  families: Family[];
+  species: Species[];
+  varieties: Variety[];
+}
+
+/** Families, species and varieties, kept up to date; undefined while loading. */
+export function useCatalog(): Catalog | undefined {
+  const [value, setValue] = useState<Catalog>();
+  useEffect(() => {
+    const { db } = dataStore;
+    const subscription = liveQuery(async () => ({
+      families: await db.families.toArray(),
+      species: await db.species.toArray(),
+      varieties: await db.varieties.toArray(),
+    })).subscribe({ next: setValue });
+    return () => subscription.unsubscribe();
+  }, []);
+  return value;
+}
+
+/** R6: the return delay of a family is editable (null = out of rotation). */
+export function updateFamily(id: Id, patch: Partial<Pick<Family, 'returnYears'>>): Promise<void> {
+  const { db } = dataStore;
+  return dataStore.commit([db.families], async (now) => {
+    const family = await db.families.get(id);
+    if (family) await db.families.put({ ...family, ...patch, updatedAt: now });
+  });
 }
 
 /** Copies in the "sauvegardes" folder, most recent first (empty without a folder). */

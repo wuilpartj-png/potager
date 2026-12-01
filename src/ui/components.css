@@ -190,6 +190,61 @@
   font: var(--font-body-strong);
 }
 
+/* Round behind a vegetable pictogram (src/assets/vegetables.tsx) */
+.veg-icon {
+  flex: none;
+  display: inline-flex;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+/* Tabs (role="tablist"): the current one is underlined and bold, not only colored. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.tabs__tab {
+  min-height: var(--control-height);
+  margin-bottom: calc(-1 * var(--border-width));
+  padding: 0 var(--space-md);
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.tabs__tab[aria-selected='true'] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+  font: var(--font-label-strong);
+}
+
+/* Tables */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--font-body);
+}
+
+.data-table th {
+  padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+  border-bottom: var(--border-width) solid var(--color-border);
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+  text-align: left;
+}
+
+.data-table td {
+  padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
 .input {
   min-height: var(--control-height);
   padding: 9px 10px;

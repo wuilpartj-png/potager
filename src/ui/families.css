@@ -1,0 +1,77 @@
+/*
+ * Colors of the botanical families (DESIGN.md › colors.family): the same on every screen.
+ * Put `family--<colorKey>` on an element, then use --family-surface, --family-text, --family-bar.
+ * An unknown key falls back to neutral colors.
+ */
+
+.family {
+  --family-surface: var(--color-surface-muted);
+  --family-text: var(--color-text-muted);
+  --family-bar: var(--color-border-strong);
+}
+
+.family--solanaceae {
+  --family-surface: var(--color-family-solanaceae-surface);
+  --family-text: var(--color-family-solanaceae-text);
+  --family-bar: var(--color-family-solanaceae-bar);
+}
+.family--brassicaceae {
+  --family-surface: var(--color-family-brassicaceae-surface);
+  --family-text: var(--color-family-brassicaceae-text);
+  --family-bar: var(--color-family-brassicaceae-bar);
+}
+.family--fabaceae {
+  --family-surface: var(--color-family-fabaceae-surface);
+  --family-text: var(--color-family-fabaceae-text);
+  --family-bar: var(--color-family-fabaceae-bar);
+}
+.family--alliaceae {
+  --family-surface: var(--color-family-alliaceae-surface);
+  --family-text: var(--color-family-alliaceae-text);
+  --family-bar: var(--color-family-alliaceae-bar);
+}
+.family--apiaceae {
+  --family-surface: var(--color-family-apiaceae-surface);
+  --family-text: var(--color-family-apiaceae-text);
+  --family-bar: var(--color-family-apiaceae-bar);
+}
+.family--cucurbitaceae {
+  --family-surface: var(--color-family-cucurbitaceae-surface);
+  --family-text: var(--color-family-cucurbitaceae-text);
+  --family-bar: var(--color-family-cucurbitaceae-bar);
+}
+.family--chenopodiaceae {
+  --family-surface: var(--color-family-chenopodiaceae-surface);
+  --family-text: var(--color-family-chenopodiaceae-text);
+  --family-bar: var(--color-family-chenopodiaceae-bar);
+}
+.family--asteraceae {
+  --family-surface: var(--color-family-asteraceae-surface);
+  --family-text: var(--color-family-asteraceae-text);
+  --family-bar: var(--color-family-asteraceae-bar);
+}
+.family--valerianaceae {
+  --family-surface: var(--color-family-valerianaceae-surface);
+  --family-text: var(--color-family-valerianaceae-text);
+  --family-bar: var(--color-family-valerianaceae-bar);
+}
+.family--poaceae {
+  --family-surface: var(--color-family-poaceae-surface);
+  --family-text: var(--color-family-poaceae-text);
+  --family-bar: var(--color-family-poaceae-bar);
+}
+.family--rosaceae {
+  --family-surface: var(--color-family-rosaceae-surface);
+  --family-text: var(--color-family-rosaceae-text);
+  --family-bar: var(--color-family-rosaceae-bar);
+}
+
+/* Family tag ("pastille de famille"): DESIGN.md › Components. */
+.family-tag {
+  display: inline-block;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--family-surface);
+  color: var(--family-text);
+  font: var(--font-micro);
+}
