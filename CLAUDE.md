@@ -89,5 +89,5 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 
 - **Lot 0 · Socle** : terminé et publié le 30 novembre 2026 (voir `docs/journal.md`).
 - **Lot 1 · Données et sauvegarde** : terminé et publié le 1er décembre 2026 (version 0.2.0). Critère de fin vérifié sur le PC de Julien avec Google Drive.
-- **Lot 2 · Catalogue** : code terminé le 1er décembre 2026 (version 0.3.1). Il comprend le catalogue de départ (11 familles, 51 espèces), l'écran Catalogue, la fiche plante, et l'ajout et la modification d'espèces et de variétés. Critère de fin à confirmer par Julien : les espèces du potager de l'ami. Les 51 espèces viennent d'un calendrier de saison wallon ; asperge, pourpiers et patate douce sont en attente (familles sans délai sourcé).
+- **Lot 2 · Catalogue** : terminé et publié le 1er décembre 2026 (version 0.3.1). Il comprend le catalogue de départ (11 familles, 51 espèces), l'écran Catalogue, la fiche plante, et l'ajout et la modification d'espèces et de variétés. Critère vérifié : l'ami confirme que toutes ses espèces sont dans le catalogue. Asperge, pourpiers et patate douce sont laissés de côté (familles sans délai sourcé).
 - **Prochain** : lot 3 · Plan, mode Aménager, avec l'accord de Julien. Préalable : le code de « Plan du verger ».
