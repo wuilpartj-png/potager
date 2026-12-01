@@ -79,12 +79,12 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 - **Mise à jour en mode « prompt »** (lot 1) : une nouvelle version attend ; le bandeau « Une nouvelle version de l'appli est prête » la lance au clic (`src/app/UpdateBanner.tsx`). `clientsClaim: true` est mis explicitement dans `vite.config.ts` : ne pas le retirer, sinon l'appli ne s'ouvre plus hors ligne après la première visite. Ne pas remettre `skipWaiting: true` : la page se rechargerait au milieu d'une saisie.
 - **Toute écriture de données passe par `DataStore.commit()`** (`src/data/store.ts`) : c'est ce qui note la date du changement et déclenche l'écriture de `potager.json` 3 s plus tard. Les écrans utilisent `src/data/index.ts`, jamais la base directement.
 - **Format de `potager.json` versionné** (`src/data/fileFormat.ts`) : tout changement de forme des données = nouvelle version, migration dans `MIGRATIONS` et test. Au démarrage, la date `changedAt` du fichier est comparée à celle du navigateur : la plus récente gagne, et ce qui est remplacé est d'abord copié dans `sauvegardes/`.
-- **Écriture dans le dossier Drive** : le code est en place et testé (navigateur intégré, dossier privé du navigateur). Reste le test sur un vrai PC avec Google Drive pour ordinateur (critère du lot 1). Replis prévus si Drive refuse : mode « miroir » de Drive, ou export manuel (« Exporter une copie » existe déjà).
+- **Écriture dans le dossier Drive** : vérifiée le 1er décembre 2026 sur le PC de Julien avec Google Drive pour ordinateur (mode « streaming », dossier dans « Mon Drive »). Les écritures, les copies et la restauration marchent, et Drive les envoie en ligne. Si un autre PC pose problème : mode « miroir » de Drive, ou export manuel (« Exporter une copie »).
 - **Moteur de plan** (lot 3) : il vient de l'appli « Plan du verger » de Julien. Son code n'est pas dans ce dépôt : demande à Julien où il se trouve avant de commencer le lot 3.
 - Le service worker n'est pas actif avec `npm run dev` : tester l'installation et le hors ligne avec `npm run build && npm run preview`.
 
 ## État
 
 - **Lot 0 · Socle** : terminé et publié le 30 novembre 2026 (voir `docs/journal.md`).
-- **Lot 1 · Données et sauvegarde** : code terminé le 1er décembre 2026 (version 0.2.0) ; critère de fin à vérifier par Julien sur son PC avec Google Drive.
-- **Prochain** : lot 2 · Catalogue (ou P2 de la voie rapide), après validation du lot 1 par Julien.
+- **Lot 1 · Données et sauvegarde** : terminé et publié le 1er décembre 2026 (version 0.2.0). Critère de fin vérifié sur le PC de Julien avec Google Drive.
+- **Prochain** : lot 2 · Catalogue (ou P2 de la voie rapide), à lancer avec l'accord de Julien.
