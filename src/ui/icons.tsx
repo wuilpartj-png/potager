@@ -103,3 +103,31 @@ export function SettingsIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** Status icons: always next to a word, never alone (DESIGN.md). */
+export function CheckCircleIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="10" cy="10" r="7.5" />
+      <path d="m6.8 10.2 2.2 2.2 4.2-4.6" />
+    </Icon>
+  );
+}
+
+export function WarningIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M10 3 2.5 16.5h15z" />
+      <path d="M10 8.2v3.6M10 14.2v.1" />
+    </Icon>
+  );
+}
+
+export function InfoIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="10" cy="10" r="7.5" />
+      <path d="M10 9v4.8M10 6.3v.1" />
+    </Icon>
+  );
+}

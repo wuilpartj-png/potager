@@ -10,13 +10,13 @@ import {
 import { DATA_TABLES, emptySnapshot } from './schema.ts';
 import { sampleSnapshot } from './testData.ts';
 
-const savedAt = Date.parse('2026-12-01T14:02:00.000Z');
+const changedAt = Date.parse('2026-12-01T14:02:00.000Z');
 
 function fileText(overrides: Record<string, unknown>): string {
   return JSON.stringify({
     app: 'mon-potager',
     formatVersion: CURRENT_FORMAT_VERSION,
-    savedAt: '2026-12-01T14:02:00.000Z',
+    changedAt: '2026-12-01T14:02:00.000Z',
     appVersion: '0.2.0',
     data: emptySnapshot(),
     ...overrides,
@@ -36,15 +36,15 @@ function refusal(text: string): string {
 describe('potager.json format', () => {
   it('reads back what it writes', () => {
     const data = sampleSnapshot();
-    const parsed = parse(serialize(data, savedAt, '0.2.0'));
-    expect(parsed).toEqual({ savedAt, formatVersion: CURRENT_FORMAT_VERSION, data });
+    const parsed = parse(serialize(data, changedAt, '0.2.0'));
+    expect(parsed).toEqual({ changedAt, formatVersion: CURRENT_FORMAT_VERSION, data });
   });
 
   it('writes the app name, the format version and every table', () => {
-    const file = JSON.parse(serialize(emptySnapshot(), savedAt, '0.2.0'));
+    const file = JSON.parse(serialize(emptySnapshot(), changedAt, '0.2.0'));
     expect(file.app).toBe('mon-potager');
     expect(file.formatVersion).toBe(1);
-    expect(file.savedAt).toBe('2026-12-01T14:02:00.000Z');
+    expect(file.changedAt).toBe('2026-12-01T14:02:00.000Z');
     expect(Object.keys(file.data)).toEqual([...DATA_TABLES]);
   });
 
@@ -64,7 +64,7 @@ describe('potager.json format', () => {
 
   it('refuses damaged files', () => {
     expect(refusal(fileText({ formatVersion: 'one' }))).toBe(MESSAGES.damaged);
-    expect(refusal(fileText({ savedAt: 'yesterday' }))).toBe(MESSAGES.damaged);
+    expect(refusal(fileText({ changedAt: 'yesterday' }))).toBe(MESSAGES.damaged);
     expect(refusal(fileText({ data: [] }))).toBe(MESSAGES.damaged);
     expect(refusal(fileText({ data: { beds: 'A1' } }))).toBe(MESSAGES.damaged);
     expect(refusal(fileText({ data: { beds: [{ code: 'A1', updatedAt: 1 }] } }))).toBe(MESSAGES.damaged);

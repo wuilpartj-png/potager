@@ -6,7 +6,7 @@ import { DATA_TABLES, emptySnapshot, type Snapshot } from './schema.ts';
  * {
  *   "app": "mon-potager",
  *   "formatVersion": 1,
- *   "savedAt": "2026-12-01T14:02:00.000Z",
+ *   "changedAt": "2026-12-01T14:02:00.000Z",
  *   "appVersion": "0.2.0",
  *   "data": { "terrain": [...], "decor": [...], ..., "settings": [...] }
  * }
@@ -23,14 +23,15 @@ export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export interface PotagerFile {
   app: typeof FILE_APP_ID;
   formatVersion: number;
-  savedAt: string;
+  /** Date of the last change contained in the file (not of the writing): compared at startup. */
+  changedAt: string;
   appVersion: string;
   data: Snapshot;
 }
 
 export interface ParsedFile {
-  /** Date the file was written, in milliseconds. */
-  savedAt: number;
+  /** Date of the last change contained in the file, in milliseconds. */
+  changedAt: number;
   /** Version the file was written with, before migration. */
   formatVersion: number;
   data: Snapshot;
@@ -54,11 +55,11 @@ export const MESSAGES = {
   damaged: 'Cette copie est abîmée : une partie des données est illisible.',
 } as const;
 
-export function serialize(data: Snapshot, savedAt: number, appVersion: string): string {
+export function serialize(data: Snapshot, changedAt: number, appVersion: string): string {
   const file: PotagerFile = {
     app: FILE_APP_ID,
     formatVersion: CURRENT_FORMAT_VERSION,
-    savedAt: new Date(savedAt).toISOString(),
+    changedAt: new Date(changedAt).toISOString(),
     appVersion,
     data,
   };
@@ -85,14 +86,14 @@ export function parse(text: string, options: ParseOptions = {}): ParsedFile {
   }
   if (!isObject(file) || file.app !== FILE_APP_ID) throw new FileFormatError(MESSAGES.notOurs);
 
-  const { formatVersion, savedAt } = file;
+  const { formatVersion, changedAt } = file;
   if (typeof formatVersion !== 'number' || !Number.isInteger(formatVersion) || formatVersion < 1) {
     throw new FileFormatError(MESSAGES.damaged);
   }
   if (formatVersion > currentVersion) throw new FileFormatError(MESSAGES.newer);
 
-  const savedAtMs = typeof savedAt === 'string' ? Date.parse(savedAt) : NaN;
-  if (!Number.isFinite(savedAtMs)) throw new FileFormatError(MESSAGES.damaged);
+  const changedAtMs = typeof changedAt === 'string' ? Date.parse(changedAt) : NaN;
+  if (!Number.isFinite(changedAtMs)) throw new FileFormatError(MESSAGES.damaged);
 
   if (!isObject(file.data)) throw new FileFormatError(MESSAGES.damaged);
   let data = file.data;
@@ -102,7 +103,7 @@ export function parse(text: string, options: ParseOptions = {}): ParsedFile {
     data = migrate(data);
   }
 
-  return { savedAt: savedAtMs, formatVersion, data: checkTables(data) };
+  return { changedAt: changedAtMs, formatVersion, data: checkTables(data) };
 }
 
 /** Keeps the known tables (missing ones are empty), and checks each record has an id and a date. */

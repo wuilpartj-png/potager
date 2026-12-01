@@ -42,6 +42,14 @@ export class DataStore {
     });
   }
 
+  /** All the garden data and the date of its last change, read together. */
+  async snapshotWithDate(): Promise<{ data: Snapshot; changedAt: number }> {
+    return this.db.transaction('r', [...this.db.dataTables(), this.db.local], async () => ({
+      data: await this.snapshot(),
+      changedAt: await this.lastChangeAt(),
+    }));
+  }
+
   /**
    * Replaces all the garden data, with the content of potager.json or of a backup.
    * changedAt becomes the date of the last change; notify tells the listeners.

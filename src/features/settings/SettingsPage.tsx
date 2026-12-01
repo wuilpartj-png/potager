@@ -1,11 +1,16 @@
-import { PlaceholderPage } from '../../ui/PlaceholderPage.tsx';
+import { usePageTitle } from '../../ui/usePageTitle.ts';
+import { StorageCard } from './StorageCard.tsx';
+import './settings.css';
 
 export function SettingsPage() {
+  usePageTitle('Réglages');
   return (
-    <PlaceholderPage
-      title="Réglages"
-      description="Ici, tu choisiras le dossier Drive, tu géreras les copies de sécurité et tu ouvriras une nouvelle saison."
-      delivery="aux lots 1 et 6"
-    />
+    <>
+      <h1 tabIndex={-1}>Réglages</h1>
+      <div className="card-grid">
+        <StorageCard />
+      </div>
+      <p className="hint">L'ouverture d'une saison et l'assistant de démarrage arrivent au lot 6.</p>
+    </>
   );
 }
