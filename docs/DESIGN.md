@@ -94,6 +94,10 @@ colors:
       surface: "#EEF3E6"
       text: "#3E5A30"
       bar: "#A9C98F"
+    poaceae:
+      surface: "#EFE8DC"
+      text: "#5E4B32"
+      bar: "#C8B08A"
     rosaceae:
       surface: "#FBE3E8"
       text: "#93304A"

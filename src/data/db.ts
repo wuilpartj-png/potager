@@ -9,7 +9,7 @@ export interface LocalRecord {
 }
 
 /**
- * IndexedDB database (Dexie). Version 1 of the browser schema.
+ * IndexedDB database (Dexie). Version 2 of the browser schema.
  * The browser schema version is independent from the file format version (fileFormat.ts).
  * Screens never use it directly: they go through DataStore (store.ts).
  */
@@ -44,6 +44,17 @@ export class PotagerDatabase extends Dexie {
       settings: 'id',
       local: 'key',
     });
+    // Version 2 (file format 2): species get notes. Same tables and indexes.
+    this.version(2)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table('species')
+          .toCollection()
+          .modify((species: { notes?: unknown }) => {
+            if (typeof species.notes !== 'string') species.notes = '';
+          }),
+      );
   }
 
   dataTables(): Table[] {

@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { defaultCatalog } from '../domain/catalog.ts';
 import { PotagerDatabase } from './db.ts';
 import { parse, serialize } from './fileFormat.ts';
 import { DATA_FILE } from './folder.ts';
@@ -74,6 +75,20 @@ describe('FolderSync', () => {
     expect(await store.lastChangeAt()).toBe(9_000);
     expect(folder.writes).toBe(0);
     expect(backups()).toEqual([]);
+  });
+
+  it('lets the file of the folder win over the starting catalogue of a new browser', async () => {
+    const newStore = new DataStore(db, Date.now, defaultCatalog());
+    const newSync = new FolderSync(newStore, { appVersion: 'test', delayMs: DELAY, retryMs: DELAY });
+    await newStore.ensureDefaults();
+    folder.files.set(DATA_FILE, serialize(sampleSnapshot(), 9_000, 'other-pc'));
+
+    await newSync.connect(folder);
+
+    expect(await newStore.snapshot()).toEqual(sampleSnapshot());
+    expect(folder.writes).toBe(0);
+    expect(backups()).toEqual([]);
+    await newSync.setDisconnected('no-folder');
   });
 
   it('keeps unsaved browser changes aside before loading a newer file', async () => {

@@ -43,7 +43,7 @@ describe('potager.json format', () => {
   it('writes the app name, the format version and every table', () => {
     const file = JSON.parse(serialize(emptySnapshot(), changedAt, '0.2.0'));
     expect(file.app).toBe('mon-potager');
-    expect(file.formatVersion).toBe(1);
+    expect(file.formatVersion).toBe(2);
     expect(file.changedAt).toBe('2026-12-01T14:02:00.000Z');
     expect(Object.keys(file.data)).toEqual([...DATA_TABLES]);
   });
@@ -95,6 +95,14 @@ describe('potager.json format', () => {
     const parsed = parse(text, { migrations, currentVersion: 2 });
     expect(parsed.formatVersion).toBe(1);
     expect(parsed.data.beds).toEqual([{ id: 'b', updatedAt: 1 }]);
+  });
+
+  it('reads a version 1 file: species get empty notes', () => {
+    const { notes: _notes, ...tomato } = sampleSnapshot().species[0]!;
+    const text = fileText({ formatVersion: 1, data: { species: [tomato] } });
+    const parsed = parse(text);
+    expect(parsed.formatVersion).toBe(1);
+    expect(parsed.data.species).toEqual([{ ...tomato, notes: '' }]);
   });
 
   it('refuses an older file when a migration step is missing', () => {

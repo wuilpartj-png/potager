@@ -1,5 +1,5 @@
 /**
- * Data model, version 1 (docs/cahier-des-charges.md › Modèle de données).
+ * Data model (docs/cahier-des-charges.md › Modèle de données), file format 2 (src/data/fileFormat.ts).
  * Pure types and defaults: no React, no Dexie.
  *
  * Every object has a unique id and a modification date, to prepare the PC/phone sync of V2.
@@ -107,7 +107,10 @@ export interface Species extends Entity {
   demand: Demand;
   /** R4: perennial crops stay out of rotation. */
   perennial: boolean;
+  /** Key of the pictogram (src/assets), e.g. "tomato". */
   icon: string;
+  /** "Mes notes" of the plant page (file format 2). */
+  notes: string;
 }
 
 export interface Variety extends Entity {

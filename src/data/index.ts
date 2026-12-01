@@ -1,5 +1,6 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
+import { defaultCatalog } from '../domain/catalog.ts';
 import type { Preferences } from '../domain/model.ts';
 import { listBackups, writeWeeklyBackup, type BackupCopy } from './backups.ts';
 import { PotagerDatabase } from './db.ts';
@@ -20,7 +21,7 @@ import { FolderSync, type SyncStatus } from './sync.ts';
  * Screens use what this file exports, never the database directly.
  */
 
-export const dataStore = new DataStore(new PotagerDatabase());
+export const dataStore = new DataStore(new PotagerDatabase(), Date.now, defaultCatalog());
 export const folderSync = new FolderSync(dataStore, {
   appVersion: __APP_VERSION__,
   // The first save of each week also goes to "sauvegardes".
@@ -37,6 +38,7 @@ const FOLDER_HANDLE_KEY = 'folderHandle';
 export async function startData(): Promise<void> {
   // Ask the browser not to clear the data when the disk is full (granted silently to installed apps).
   void navigator.storage?.persist?.().catch(() => false);
+  await dataStore.ensureDefaults();
 
   // Leaving or hiding the app: write what is waiting, without the delay.
   document.addEventListener('visibilitychange', () => {

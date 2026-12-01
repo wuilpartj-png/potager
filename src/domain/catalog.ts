@@ -1,0 +1,126 @@
+import type { Demand, Family, Species, SpeciesKind } from './model.ts';
+
+/**
+ * Starting catalogue (docs/cahier-des-charges.md › Délais de rotation par famille).
+ *
+ * - The 11 families of the table, with the default delay (median of the sources, R6) and
+ *   what the sources say. Everything stays editable in the catalogue.
+ * - Common species. Type and demand are usual garden guides, also editable.
+ * - No variety: they belong to the gardener.
+ *
+ * Ids are fixed ("family-…", "species-…"): every browser adds the same catalogue, so it
+ * can be added again at any time without creating duplicates.
+ */
+
+/** Sources of the rotation delays, cited on the plant pages. */
+export const ROTATION_SOURCES = [
+  {
+    name: 'Bruxelles Environnement',
+    url: 'https://document.environnement.brussels/opac_css/elecfile/IF%20Potager%2002%20Rotation%20cultures%20FR',
+  },
+  { name: 'écoconso', url: 'https://www.ecoconso.be/fr/node/4247/printable/pdf' },
+  { name: 'Le potager permacole', url: 'https://lepotagerpermacole.fr/revue/2224' },
+] as const;
+
+type FamilyKey =
+  | 'solanaceae'
+  | 'brassicaceae'
+  | 'fabaceae'
+  | 'alliaceae'
+  | 'apiaceae'
+  | 'cucurbitaceae'
+  | 'chenopodiaceae'
+  | 'asteraceae'
+  | 'valerianaceae'
+  | 'poaceae'
+  | 'rosaceae';
+
+export function familyId(key: FamilyKey): string {
+  return `family-${key}`;
+}
+
+const FAMILIES: Array<[FamilyKey, string, string, number | null, string]> = [
+  ['solanaceae', 'Solanacées', 'Solanacées', 4, '3 à 4 ans, 4 pour la tomate.'],
+  [
+    'brassicaceae',
+    'Brassicacées',
+    'Brassicacées',
+    4,
+    "2 à 4 ans selon le légume ; 6 ans selon Bruxelles Environnement (hernie du chou). Passe à 6 ans si la hernie du chou est constatée.",
+  ],
+  ['fabaceae', 'Fabacées', 'Fabacées', 4, '2 à 4 ans ; 6 ans selon Bruxelles Environnement.'],
+  ['alliaceae', 'Alliacées', 'Amaryllidacées', 4, '3 à 6 ans.'],
+  ['apiaceae', 'Apiacées', 'Apiacées', 4, '3 à 4 ans, plus long en cas de nématodes.'],
+  ['cucurbitaceae', 'Cucurbitacées', 'Cucurbitacées', 3, '2 à 4 ans.'],
+  ['chenopodiaceae', 'Chénopodiacées', 'Amaranthacées', 3, '3 à 4 ans.'],
+  ['asteraceae', 'Astéracées', 'Astéracées', 2, '2 à 3 ans.'],
+  ['valerianaceae', 'Valérianacées', 'Caprifoliacées', 2, '2 à 3 ans.'],
+  ['poaceae', 'Poacées', 'Poacées', 4, '4 ans.'],
+  ['rosaceae', 'Rosacées', 'Rosacées', null, 'Vivace, à garder hors rotation.'],
+];
+
+/** [key, name, latin name, family, type, demand, perennial]. The key is also the icon. */
+const SPECIES: Array<[string, string, string, FamilyKey, SpeciesKind, Demand, boolean]> = [
+  ['tomato', 'Tomate', 'Solanum lycopersicum', 'solanaceae', 'fruit', 'high', false],
+  ['potato', 'Pomme de terre', 'Solanum tuberosum', 'solanaceae', 'root', 'high', false],
+  ['pepper', 'Poivron', 'Capsicum annuum', 'solanaceae', 'fruit', 'high', false],
+  ['eggplant', 'Aubergine', 'Solanum melongena', 'solanaceae', 'fruit', 'high', false],
+  ['cabbage', 'Chou pommé', 'Brassica oleracea var. capitata', 'brassicaceae', 'leaf', 'high', false],
+  ['cauliflower', 'Chou-fleur', 'Brassica oleracea var. botrytis', 'brassicaceae', 'flower', 'high', false],
+  ['broccoli', 'Brocoli', 'Brassica oleracea var. italica', 'brassicaceae', 'flower', 'high', false],
+  ['brussels-sprouts', 'Chou de Bruxelles', 'Brassica oleracea var. gemmifera', 'brassicaceae', 'leaf', 'high', false],
+  ['radish', 'Radis', 'Raphanus sativus', 'brassicaceae', 'root', 'low', false],
+  ['turnip', 'Navet', 'Brassica rapa subsp. rapa', 'brassicaceae', 'root', 'medium', false],
+  ['rocket', 'Roquette', 'Eruca vesicaria', 'brassicaceae', 'leaf', 'low', false],
+  ['bush-bean', 'Haricot nain', 'Phaseolus vulgaris', 'fabaceae', 'legume', 'low', false],
+  ['pole-bean', 'Haricot à rames', 'Phaseolus vulgaris', 'fabaceae', 'legume', 'low', false],
+  ['pea', 'Pois', 'Pisum sativum', 'fabaceae', 'legume', 'low', false],
+  ['broad-bean', 'Fève', 'Vicia faba', 'fabaceae', 'legume', 'low', false],
+  ['garlic', 'Ail', 'Allium sativum', 'alliaceae', 'root', 'low', false],
+  ['onion', 'Oignon', 'Allium cepa', 'alliaceae', 'root', 'low', false],
+  ['shallot', 'Échalote', 'Allium cepa var. aggregatum', 'alliaceae', 'root', 'low', false],
+  ['leek', 'Poireau', 'Allium porrum', 'alliaceae', 'leaf', 'medium', false],
+  ['carrot', 'Carotte', 'Daucus carota', 'apiaceae', 'root', 'medium', false],
+  ['parsnip', 'Panais', 'Pastinaca sativa', 'apiaceae', 'root', 'medium', false],
+  ['celery', 'Céleri', 'Apium graveolens', 'apiaceae', 'leaf', 'high', false],
+  ['fennel', 'Fenouil', 'Foeniculum vulgare', 'apiaceae', 'leaf', 'medium', false],
+  ['parsley', 'Persil', 'Petroselinum crispum', 'apiaceae', 'leaf', 'medium', false],
+  ['zucchini', 'Courgette', 'Cucurbita pepo', 'cucurbitaceae', 'fruit', 'high', false],
+  ['squash', 'Courge', 'Cucurbita maxima', 'cucurbitaceae', 'fruit', 'high', false],
+  ['cucumber', 'Concombre', 'Cucumis sativus', 'cucurbitaceae', 'fruit', 'high', false],
+  ['beetroot', 'Betterave', 'Beta vulgaris', 'chenopodiaceae', 'root', 'medium', false],
+  ['chard', 'Blette', 'Beta vulgaris var. cicla', 'chenopodiaceae', 'leaf', 'medium', false],
+  ['spinach', 'Épinard', 'Spinacia oleracea', 'chenopodiaceae', 'leaf', 'medium', false],
+  ['lettuce', 'Laitue', 'Lactuca sativa', 'asteraceae', 'leaf', 'low', false],
+  ['chicory', 'Chicorée', 'Cichorium endivia', 'asteraceae', 'leaf', 'low', false],
+  ['lambs-lettuce', 'Mâche', 'Valerianella locusta', 'valerianaceae', 'leaf', 'low', false],
+  ['sweet-corn', 'Maïs doux', 'Zea mays', 'poaceae', 'fruit', 'high', false],
+  ['strawberry', 'Fraisier', 'Fragaria × ananassa', 'rosaceae', 'fruit', 'medium', true],
+];
+
+/** The starting catalogue, as stored (updatedAt 0: never changed by the user). */
+export function defaultCatalog(): { families: Family[]; species: Species[] } {
+  return {
+    families: FAMILIES.map(([key, commonName, botanicalName, returnYears, returnSource]) => ({
+      id: familyId(key),
+      updatedAt: 0,
+      commonName,
+      botanicalName,
+      returnYears,
+      returnSource,
+      colorKey: key,
+    })),
+    species: SPECIES.map(([key, name, latinName, family, kind, demand, perennial]) => ({
+      id: `species-${key}`,
+      updatedAt: 0,
+      name,
+      latinName,
+      familyId: familyId(family),
+      kind,
+      demand,
+      perennial,
+      icon: key,
+      notes: '',
+    })),
+  };
+}

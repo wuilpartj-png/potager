@@ -89,3 +89,15 @@ Une entrée par décision, avec sa raison. Le cahier des charges et le DESIGN.md
 44. **Précision de la décision 34** : la copie `…-avant-remplacement.json` n'est faite que si le fichier du dossier n'a pas été écrit par ce navigateur. Un fichier écrit ici, auquel il manque seulement les dernières modifications (appli fermée avant l'écriture), est simplement mis à jour.
 45. **Version 0.2.0.** 80 tests, dont 30 sur les données (base, format, dossier, copies, restauration). Critère de fin vérifié dans le navigateur intégré avec un dossier privé du navigateur ; il reste à le vérifier sur PC avec Google Drive pour ordinateur.
 46. **Critère de fin vérifié sur le PC de Julien avec Google Drive pour ordinateur** (1er décembre 2026, version 0.2.0 servie en local) : le dossier choisi dans « Mon Drive » reçoit `potager.json` et la copie de la semaine. Un changement d'unité arrive dans le fichier, puis Drive l'envoie en ligne : l'historique des versions de Drive montre les écritures successives. La restauration remet l'état d'avant et garde `…-avant-restauration.json`, qui contient bien l'unité modifiée. Les replis (mode « miroir », export manuel) ne sont pas nécessaires. **Lot 1 terminé.**
+
+## Lot 2 · Catalogue
+
+Plan validé par Julien le 1er décembre 2026, avec les options recommandées : notes sur l'espèce (2.a), couleur des Poacées (3.a), aucune variété de départ (4.a).
+
+### Catalogue de départ et format 2 (étape 2.1)
+
+47. **Catalogue de départ** (`src/domain/catalog.ts`) : les 11 familles du tableau des délais, avec le délai par défaut, le nom botanique actuel et ce que disent les sources. S'y ajoutent 35 espèces courantes. Le type et l'exigence de chaque espèce sont des repères courants, modifiables. Il n'y a aucune variété : ce sont celles du jardinier.
+48. **Identifiants fixes** (`family-solanaceae`, `species-tomato`…) : chaque navigateur ajoute le même catalogue. Il peut donc être ajouté de nouveau sans doublon.
+49. **Le catalogue de départ ne compte pas comme une modification.** Il est ajouté quand il n'y a aucune famille : au démarrage, et après le chargement d'un fichier ou d'une copie qui n'en a pas (lot 1). La date de dernière modification ne change pas. Un navigateur neuf ne paraît donc jamais plus récent que le `potager.json` du dossier, et ne peut pas l'écraser. Le catalogue arrive dans le fichier avec la modification suivante.
+50. **Format de fichier 2** : l'espèce reçoit des notes (« Mes notes » de la fiche plante, option 2.a). Un fichier en version 1 est migré : les espèces reçoivent des notes vides. La base du navigateur passe aussi en version 2, avec la même migration. L'appli 0.2.0 refuse un fichier en version 2 et demande la mise à jour (décision 30).
+51. **Couleur des Poacées** (maïs), qui manquait : teinte sable, `surface` #EFE8DC, `text` #5E4B32, `bar` #C8B08A. Elle est ajoutée au DESIGN.md puis à `tokens.css`. Le test de contraste lit désormais la liste des familles dans le catalogue de départ : une famille sans couleur fait échouer le test.

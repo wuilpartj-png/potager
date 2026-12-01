@@ -1,5 +1,7 @@
 import 'fake-indexeddb/auto';
+import { Dexie } from 'dexie';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { defaultCatalog } from '../domain/catalog.ts';
 import { PotagerDatabase } from './db.ts';
 import { DATA_TABLES, countRows, emptySnapshot } from './schema.ts';
 import { DataStore } from './store.ts';
@@ -22,6 +24,18 @@ afterEach(async () => {
 describe('PotagerDatabase', () => {
   it('has one table per object of the data model, plus browser-only values', () => {
     expect(db.tables.map((t) => t.name).sort()).toEqual([...DATA_TABLES, 'local'].sort());
+  });
+
+  it('gives empty notes to the species of a version 1 browser', async () => {
+    const name = `test-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(1).stores({ species: 'id, familyId' });
+    await old.table('species').put({ id: 'sp-1', updatedAt: 1, name: 'Tomate', familyId: 'f' });
+    old.close();
+
+    const upgraded = new PotagerDatabase(name);
+    expect(await upgraded.species.get('sp-1')).toMatchObject({ name: 'Tomate', notes: '' });
+    await upgraded.delete();
   });
 });
 
@@ -75,6 +89,33 @@ describe('DataStore', () => {
     expect(Object.keys(await store.snapshot())).not.toContain('local');
     await store.deleteLocal('folderName');
     expect(await store.getLocal('folderName')).toBeUndefined();
+  });
+
+  it('adds the starting catalogue without counting it as a change', async () => {
+    const catalog = defaultCatalog();
+    const withDefaults = new DataStore(db, () => clock, catalog);
+    let calls = 0;
+    withDefaults.onChange(() => calls++);
+
+    await withDefaults.ensureDefaults();
+    await withDefaults.ensureDefaults(); // no duplicate
+    const snapshot = await withDefaults.snapshot();
+    expect(snapshot.families).toHaveLength(catalog.families.length);
+    expect(snapshot.species).toHaveLength(catalog.species.length);
+    expect(await withDefaults.lastChangeAt()).toBe(0);
+    expect(calls).toBe(0);
+  });
+
+  it('keeps the catalogue of the user, and adds the starting one to data that has none', async () => {
+    const withDefaults = new DataStore(db, () => clock, defaultCatalog());
+
+    await withDefaults.replaceAll(sampleSnapshot(), { changedAt: 1_000, notify: false });
+    expect(await withDefaults.snapshot()).toEqual(sampleSnapshot());
+
+    // A potager.json or a copy written by lot 1: no family yet.
+    await withDefaults.replaceAll(emptySnapshot(), { changedAt: 2_000, notify: false });
+    expect(await db.families.count()).toBe(11);
+    expect(await withDefaults.lastChangeAt()).toBe(2_000);
   });
 
   it('does not record a change when the transaction fails', async () => {

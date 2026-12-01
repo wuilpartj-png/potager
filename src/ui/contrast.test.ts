@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { defaultCatalog } from '../domain/catalog.ts';
 import { contrastRatio, parseHex, readColorTokens } from './contrast.ts';
 
 describe('contrastRatio', () => {
@@ -19,18 +20,8 @@ describe('contrastRatio', () => {
   });
 });
 
-const families = [
-  'solanaceae',
-  'brassicaceae',
-  'fabaceae',
-  'alliaceae',
-  'apiaceae',
-  'cucurbitaceae',
-  'chenopodiaceae',
-  'asteraceae',
-  'valerianaceae',
-  'rosaceae',
-];
+/** Every family of the starting catalogue has its colors. */
+const families = defaultCatalog().families.map((family) => family.colorKey);
 
 /** Every text color / background color pair used, or planned, in the interface. */
 const textPairs: Array<[text: string, background: string]> = [

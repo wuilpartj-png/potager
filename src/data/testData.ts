@@ -22,6 +22,7 @@ export function sampleSnapshot(updatedAt = 1_000): Snapshot {
     demand: 'high',
     perennial: false,
     icon: 'tomato',
+    notes: '',
   });
   snapshot.varieties.push({ id: 'var-1', updatedAt, speciesId: 'sp-tomato', name: 'Variété test', notes: '' });
   snapshot.gardens.push({ id: 'garden-a', updatedAt, name: 'Potager A', outline: [] });
