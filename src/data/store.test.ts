@@ -1,0 +1,88 @@
+import 'fake-indexeddb/auto';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { PotagerDatabase } from './db.ts';
+import { DATA_TABLES, countRows, emptySnapshot } from './schema.ts';
+import { DataStore } from './store.ts';
+import { sampleSnapshot } from './testData.ts';
+
+let db: PotagerDatabase;
+let clock: number;
+let store: DataStore;
+
+beforeEach(() => {
+  db = new PotagerDatabase(`test-${crypto.randomUUID()}`);
+  clock = 5_000;
+  store = new DataStore(db, () => clock);
+});
+
+afterEach(async () => {
+  await db.delete();
+});
+
+describe('PotagerDatabase', () => {
+  it('has one table per object of the data model, plus browser-only values', () => {
+    expect(db.tables.map((t) => t.name).sort()).toEqual([...DATA_TABLES, 'local'].sort());
+  });
+});
+
+describe('DataStore', () => {
+  it('starts empty, with no change recorded', async () => {
+    expect(countRows(await store.snapshot())).toBe(0);
+    expect(await store.lastChangeAt()).toBe(0);
+  });
+
+  it('replaces all the data and reads it back', async () => {
+    const sample = sampleSnapshot();
+    await store.replaceAll(sample, { changedAt: 1_234, notify: false });
+    expect(await store.snapshot()).toEqual(sample);
+    expect(await store.lastChangeAt()).toBe(1_234);
+
+    await store.replaceAll(emptySnapshot(), { changedAt: 2_000, notify: false });
+    expect(countRows(await store.snapshot())).toBe(0);
+  });
+
+  it('records the date of each change and tells the listeners', async () => {
+    let calls = 0;
+    const unsubscribe = store.onChange(() => calls++);
+
+    clock = 7_000;
+    await store.updatePreferences({ defaultUnit: 'pieces' });
+    expect(await store.lastChangeAt()).toBe(7_000);
+    expect(calls).toBe(1);
+
+    const prefs = await store.getPreferences();
+    expect(prefs.defaultUnit).toBe('pieces');
+    expect(prefs.frostEnd).toBe('05-15');
+    expect(prefs.updatedAt).toBe(7_000);
+
+    unsubscribe();
+    await store.updatePreferences({ defaultUnit: 'kg' });
+    expect(calls).toBe(1);
+  });
+
+  it('only tells the listeners about a replacement when asked', async () => {
+    let calls = 0;
+    store.onChange(() => calls++);
+    await store.replaceAll(sampleSnapshot(), { changedAt: 1, notify: false });
+    expect(calls).toBe(0);
+    await store.replaceAll(sampleSnapshot(), { changedAt: 2, notify: true });
+    expect(calls).toBe(1);
+  });
+
+  it('keeps browser-only values out of the garden data', async () => {
+    await store.setLocal('folderName', 'Potager');
+    expect(await store.getLocal('folderName')).toBe('Potager');
+    expect(Object.keys(await store.snapshot())).not.toContain('local');
+    await store.deleteLocal('folderName');
+    expect(await store.getLocal('folderName')).toBeUndefined();
+  });
+
+  it('does not record a change when the transaction fails', async () => {
+    await expect(
+      store.commit([db.settings], async () => {
+        throw new Error('boom');
+      }),
+    ).rejects.toThrow('boom');
+    expect(await store.lastChangeAt()).toBe(0);
+  });
+});

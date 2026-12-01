@@ -1,0 +1,100 @@
+import type { Table } from 'dexie';
+import { PREFERENCES_ID, defaultPreferences, type Preferences } from '../domain/model.ts';
+import type { PotagerDatabase } from './db.ts';
+import { DATA_TABLES, type Snapshot } from './schema.ts';
+
+const LAST_CHANGE_KEY = 'lastChangeAt';
+
+export type PreferencesPatch = Partial<Omit<Preferences, 'id' | 'updatedAt'>>;
+
+/**
+ * The only way in and out of the garden data for the rest of the app.
+ * Every change goes through commit(): one transaction, then the date of the last change
+ * is recorded and the listeners (the Drive folder sync) are told.
+ */
+export class DataStore {
+  private readonly listeners = new Set<() => void>();
+
+  constructor(
+    readonly db: PotagerDatabase,
+    private readonly now: () => number = Date.now,
+  ) {}
+
+  /** Called after every committed change of the garden data. Returns the unsubscribe function. */
+  onChange(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  /** Date of the last change of the garden data in this browser, 0 if none yet. */
+  async lastChangeAt(): Promise<number> {
+    const value = await this.getLocal(LAST_CHANGE_KEY);
+    return typeof value === 'number' ? value : 0;
+  }
+
+  /** All the garden data, read in one transaction. */
+  async snapshot(): Promise<Snapshot> {
+    return this.db.transaction('r', this.db.dataTables(), async () => {
+      const entries = await Promise.all(
+        DATA_TABLES.map(async (name) => [name, await this.db.table(name).toArray()] as const),
+      );
+      return Object.fromEntries(entries) as unknown as Snapshot;
+    });
+  }
+
+  /**
+   * Replaces all the garden data, with the content of potager.json or of a backup.
+   * changedAt becomes the date of the last change; notify tells the listeners.
+   */
+  async replaceAll(snapshot: Snapshot, options: { changedAt: number; notify: boolean }): Promise<void> {
+    await this.db.transaction('rw', [...this.db.dataTables(), this.db.local], async () => {
+      for (const name of DATA_TABLES) {
+        const table = this.db.table(name);
+        await table.clear();
+        await table.bulkPut(snapshot[name]);
+      }
+      await this.db.local.put({ key: LAST_CHANGE_KEY, value: options.changedAt });
+    });
+    if (options.notify) this.emit();
+  }
+
+  /** Runs a change of the garden data in one transaction, then records and announces it. */
+  async commit<T>(tables: Table[], change: (now: number) => Promise<T>): Promise<T> {
+    const now = this.now();
+    const result = await this.db.transaction('rw', [...tables, this.db.local], async () => {
+      const value = await change(now);
+      await this.db.local.put({ key: LAST_CHANGE_KEY, value: now });
+      return value;
+    });
+    this.emit();
+    return result;
+  }
+
+  async getPreferences(): Promise<Preferences> {
+    return (await this.db.settings.get(PREFERENCES_ID)) ?? defaultPreferences();
+  }
+
+  async updatePreferences(patch: PreferencesPatch): Promise<void> {
+    await this.commit([this.db.settings], async (now) => {
+      const current = (await this.db.settings.get(PREFERENCES_ID)) ?? defaultPreferences();
+      await this.db.settings.put({ ...current, ...patch, id: PREFERENCES_ID, updatedAt: now });
+    });
+  }
+
+  /** Browser-only values (folder handle, save dates). Not part of the garden data. */
+  async getLocal(key: string): Promise<unknown> {
+    return (await this.db.local.get(key))?.value;
+  }
+
+  async setLocal(key: string, value: unknown): Promise<void> {
+    await this.db.local.put({ key, value });
+  }
+
+  async deleteLocal(key: string): Promise<void> {
+    await this.db.local.delete(key);
+  }
+
+  private emit(): void {
+    this.listeners.forEach((listener) => listener());
+  }
+}
