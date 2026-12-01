@@ -25,9 +25,12 @@ export class DataStore {
   ) {}
 
   /**
-   * Adds the starting catalogue when there is no family yet. It does not count as a change:
-   * a new browser never looks newer than the potager.json of the folder, and the catalogue
-   * (always the same, fixed ids) reaches the file with the next real change.
+   * Adds what is missing from the starting catalogue (fixed ids), without touching what exists:
+   * a newer app version can bring new species. It does not count as a change: a new browser
+   * never looks newer than the potager.json of the folder, and the catalogue (always the same)
+   * reaches the file with the next real change.
+   * Note: if species can be deleted one day, the deleted default ones must be remembered,
+   * or they would come back here.
    */
   async ensureDefaults(): Promise<void> {
     await this.db.transaction('rw', [this.db.families, this.db.species], () => this.fillDefaults());
@@ -74,7 +77,7 @@ export class DataStore {
         await table.clear();
         await table.bulkPut(snapshot[name]);
       }
-      await this.fillDefaults(); // a file or a copy from lot 1 has no catalogue
+      await this.fillDefaults(); // a file or a copy from an older version lacks part of the catalogue
       await this.db.local.put({ key: LAST_CHANGE_KEY, value: options.changedAt });
     });
     if (options.notify) this.emit();
@@ -118,10 +121,11 @@ export class DataStore {
 
   /** Inside a transaction on families and species. */
   private async fillDefaults(): Promise<void> {
-    if (!this.defaults || (await this.db.families.count()) > 0) return;
-    await this.db.families.bulkPut(this.defaults.families);
-    const existing = new Set(await this.db.species.toCollection().primaryKeys());
-    await this.db.species.bulkPut(this.defaults.species.filter((species) => !existing.has(species.id)));
+    if (!this.defaults) return;
+    const families = new Set(await this.db.families.toCollection().primaryKeys());
+    await this.db.families.bulkAdd(this.defaults.families.filter((family) => !families.has(family.id)));
+    const species = new Set(await this.db.species.toCollection().primaryKeys());
+    await this.db.species.bulkAdd(this.defaults.species.filter((s) => !species.has(s.id)));
   }
 
   private emit(): void {

@@ -85,7 +85,13 @@ describe('FolderSync', () => {
 
     await newSync.connect(folder);
 
-    expect(await newStore.snapshot()).toEqual(sampleSnapshot());
+    const sample = sampleSnapshot();
+    const snapshot = await newStore.snapshot();
+    expect(snapshot.families).toEqual(expect.arrayContaining(sample.families));
+    expect(snapshot.varieties).toEqual(sample.varieties);
+    expect(snapshot.plantings).toEqual(sample.plantings);
+    expect(snapshot.harvests).toEqual(sample.harvests);
+    expect(await newStore.lastChangeAt()).toBe(9_000);
     expect(folder.writes).toBe(0);
     expect(backups()).toEqual([]);
     await newSync.setDisconnected('no-folder');

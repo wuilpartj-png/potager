@@ -106,15 +106,22 @@ describe('DataStore', () => {
     expect(calls).toBe(0);
   });
 
-  it('keeps the catalogue of the user, and adds the starting one to data that has none', async () => {
-    const withDefaults = new DataStore(db, () => clock, defaultCatalog());
-
-    await withDefaults.replaceAll(sampleSnapshot(), { changedAt: 1_000, notify: false });
-    expect(await withDefaults.snapshot()).toEqual(sampleSnapshot());
+  it('keeps the changes of the user, and only adds what is missing from the starting catalogue', async () => {
+    const catalog = defaultCatalog();
+    const withDefaults = new DataStore(db, () => clock, catalog);
 
     // A potager.json or a copy written by lot 1: no family yet.
     await withDefaults.replaceAll(emptySnapshot(), { changedAt: 2_000, notify: false });
-    expect(await db.families.count()).toBe(11);
+    expect(await db.families.count()).toBe(catalog.families.length);
+    expect(await withDefaults.lastChangeAt()).toBe(2_000);
+
+    // The user changed a delay; an older version did not have the chervil yet.
+    await db.families.update('family-brassicaceae', { returnYears: 6 });
+    await db.species.delete('species-chervil');
+    await withDefaults.ensureDefaults();
+    expect((await db.families.get('family-brassicaceae'))?.returnYears).toBe(6);
+    expect(await db.species.get('species-chervil')).toBeDefined();
+    expect(await db.species.count()).toBe(catalog.species.length);
     expect(await withDefaults.lastChangeAt()).toBe(2_000);
   });
 

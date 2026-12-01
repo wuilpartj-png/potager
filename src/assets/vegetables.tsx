@@ -71,6 +71,113 @@ const DRAWINGS: Record<string, ReactNode> = {
       <circle cx="16" cy="28" r="4.5" fill={LEAF_LIGHT} />
     </>
   ),
+  kale: (
+    <>
+      <path d="M22 36c-9-2-13-10-11-17 3 1 5 3 6 6-1-6 1-11 5-14 4 3 6 8 5 14 1-3 3-5 6-6 2 7-2 15-11 17z" fill="#3E7A2A" />
+      <path d="M22 35V16" stroke="#8CBE70" strokeWidth="1.6" />
+    </>
+  ),
+  'red-cabbage': (
+    <>
+      <circle cx="22" cy="23" r="13" fill="#7A3F7A" />
+      <path d="M12 22c5-5 15-5 20 0M14 28c5-4 11-4 16 0" stroke="#A9659A" strokeWidth="2" fill="none" />
+    </>
+  ),
+  'savoy-cabbage': (
+    <>
+      <circle cx="22" cy="23" r="13" fill="#8CBE70" />
+      <path d="M11 20c3-2 4 2 7 0s4 2 7 0 4 2 7 0M12 27c3-2 4 2 7 0s4 2 7 0 4 2 6 0" stroke="#5E8A4E" strokeWidth="1.6" fill="none" />
+    </>
+  ),
+  kohlrabi: (
+    <>
+      <circle cx="22" cy="27" r="9" fill="#B5D98E" />
+      {stems('M18 20l-5-9M22 18V8M26 20l5-9', 2)}
+    </>
+  ),
+  'chinese-cabbage': (
+    <>
+      <path d="M22 8c-7 4-9 14-7 22 1 5 13 5 14 0 2-8 0-18-7-22z" fill="#DCEFC4" stroke={LEAF} strokeWidth="1.6" />
+      <path d="M22 12v22" stroke={LEAF} strokeWidth="1.4" />
+    </>
+  ),
+  'black-radish': (
+    <>
+      <circle cx="22" cy="26" r="9" fill="#3A3A3A" />
+      <path d="M22 35v4" stroke="#3A3A3A" strokeWidth="2" strokeLinecap="round" />
+      {stems('M20 17l-4-8M24 17l4-8')}
+    </>
+  ),
+  cress: (
+    <>
+      {stems('M14 36l2-12M22 36V22M30 36l-2-12', 1.6)}
+      <circle cx="16" cy="21" r="4" fill={LEAF} />
+      <circle cx="22" cy="18" r="4" fill={LEAF_LIGHT} />
+      <circle cx="28" cy="21" r="4" fill={LEAF} />
+      <circle cx="19" cy="13" r="3.5" fill={LEAF_LIGHT} />
+      <circle cx="26" cy="13" r="3.5" fill={LEAF} />
+    </>
+  ),
+  mizuna: (
+    <>
+      {stems('M22 36V10', 2)}
+      <path d="M22 14l-7-3 2 3-3 1 8 3zM22 22l7-3-2 3 3 1-8 3zM22 30l-7-3 2 3-3 1 8 3z" fill="#5E9C3F" />
+    </>
+  ),
+  mustard: (
+    <>
+      <path d="M22 36c-11-4-13-17-6-25 4-3 8-2 10 2 6 6 4 19-4 23z" fill="#6FA45A" />
+      <path d="M22 35c0-8 0-15 2-21" stroke="#B5D98E" strokeWidth="1.6" fill="none" />
+    </>
+  ),
+  'welsh-onion': (
+    <>
+      <path d="M17 26v9M22 26v9M27 26v9" stroke="#F4EEDD" strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M17 26l-2-17M22 26V8M27 26l2-17" stroke={LEAF} strokeWidth="3.2" strokeLinecap="round" />
+    </>
+  ),
+  celeriac: (
+    <>
+      <circle cx="22" cy="27" r="9" fill="#E3D6B4" stroke="#C9B394" strokeWidth="1.5" />
+      <path d="M17 33l-2 3M27 33l2 3M22 36v2" stroke="#C9B394" strokeWidth="1.5" strokeLinecap="round" />
+      {stems('M20 18l-3-9M24 18l3-9', 2.4)}
+    </>
+  ),
+  chervil: (
+    <>
+      {stems('M22 36V22M22 22l-6-6M22 22l6-6', 1.6)}
+      <circle cx="15" cy="15" r="4.5" fill={LEAF_LIGHT} />
+      <circle cx="29" cy="15" r="4.5" fill={LEAF_LIGHT} />
+      <circle cx="22" cy="12" r="4.5" fill="#B5D98E" />
+    </>
+  ),
+  witloof: (
+    <>
+      <path d="M22 8c-6 5-7 17-4 25 1 3 7 3 8 0 3-8 2-20-4-25z" fill="#F7F2DF" stroke="#C9B394" strokeWidth="1.5" />
+      <path d="M22 8c-3 3-4 6-4 9h8c0-3-1-6-4-9z" fill="#E8D36A" />
+    </>
+  ),
+  'jerusalem-artichoke': (
+    <>
+      <ellipse cx="18" cy="24" rx="7" ry="9" fill="#C9A06A" transform="rotate(-20 18 24)" />
+      <ellipse cx="27" cy="25" rx="6" ry="7" fill="#B88C58" />
+      <circle cx="16" cy="21" r="1.4" fill="#8A6446" />
+      <circle cx="27" cy="23" r="1.4" fill="#8A6446" />
+    </>
+  ),
+  pumpkin: (
+    <>
+      <ellipse cx="22" cy="26" rx="14" ry="9" fill="#E8742A" />
+      <path d="M15 18c-2 5-2 11 0 16M22 17v18M29 18c2 5 2 11 0 16" stroke="#C85F1E" strokeWidth="1.6" fill="none" />
+      {stems('M22 17v-5')}
+    </>
+  ),
+  'red-kuri': (
+    <>
+      <path d="M22 13c-8 6-12 12-10 18 2 5 18 5 20 0 2-6-2-12-10-18z" fill="#D9541E" />
+      {stems('M22 14v-5')}
+    </>
+  ),
   radish: (
     <>
       <circle cx="22" cy="25" r="9" fill="#D9436B" />

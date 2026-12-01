@@ -47,7 +47,9 @@ describe('filterSpecies', () => {
   });
 
   it('filters by family, type and demand', () => {
-    expect(names({ familyId: familyId('cucurbitaceae') })).toEqual(['Concombre', 'Courge', 'Courgette']);
+    expect(names({ familyId: familyId('cucurbitaceae') })).toEqual(['Concombre', 'Courge', 'Courgette', 'Potimarron', 'Potiron']);
+    expect(names({ query: 'scarole' })).toEqual(['Chicorée (frisée, scarole)']);
+    expect(names({ query: 'chou vert' })).toEqual(['Chou de Milan (chou vert)']);
     expect(names({ kind: 'legume', familyId: familyId('fabaceae') })).toHaveLength(4);
     expect(names({ familyId: familyId('alliaceae'), demand: 'medium' })).toEqual(['Poireau']);
   });
