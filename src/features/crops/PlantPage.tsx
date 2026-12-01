@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { useCatalog } from '../../data/index.ts';
@@ -6,6 +7,7 @@ import { DEMAND_LABELS, KIND_LABELS, byName, outOfRotation } from '../../domain/
 import type { Family, Species } from '../../domain/model.ts';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import { NotesCard } from './NotesCard.tsx';
+import { SpeciesDialog } from './SpeciesDialog.tsx';
 import { VarietiesCard } from './VarietiesCard.tsx';
 import './crops.css';
 
@@ -13,6 +15,7 @@ import './crops.css';
 export function PlantPage() {
   const { speciesId } = useParams();
   const catalog = useCatalog();
+  const [editing, setEditing] = useState(false);
   const species = catalog?.species.find((s) => s.id === speciesId);
   usePageTitle(species?.name ?? 'Catalogue');
 
@@ -49,7 +52,11 @@ export function PlantPage() {
             <li className="plant__tag">{species.perennial ? 'Vivace' : 'Annuelle'}</li>
           </ul>
         </div>
+        <button type="button" className="button plant__edit" onClick={() => setEditing(true)}>
+          Modifier la fiche
+        </button>
       </header>
+      <SpeciesDialog open={editing} catalog={catalog} species={species} onClose={() => setEditing(false)} />
 
       <div className="plant__columns">
         <div className="plant__main">

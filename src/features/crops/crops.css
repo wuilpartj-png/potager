@@ -291,3 +291,55 @@
   justify-content: flex-end;
   flex-wrap: nowrap;
 }
+
+.plant__edit {
+  margin-left: auto;
+}
+
+/* Species form (SpeciesDialog) */
+.species-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+
+.species-form__icons {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xxs);
+}
+
+.species-form__icons legend {
+  margin-bottom: var(--space-xxs);
+  padding: 0;
+  font: var(--font-label);
+}
+
+/* The chosen pictogram gets a thicker border, not only another color. */
+.species-form__icon {
+  padding: 2px;
+  display: inline-flex;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.species-form__icon input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.species-form__icon:has(input:checked) {
+  padding: 1px;
+  border: 3px solid var(--color-primary);
+}
+
+.species-form__icon:has(input:focus-visible) {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}

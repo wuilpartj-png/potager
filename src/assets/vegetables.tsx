@@ -50,9 +50,9 @@ const DRAWINGS: Record<string, ReactNode> = {
   cauliflower: (
     <>
       <path d="M9 26c3 6 23 6 26 0z" fill={LEAF} />
-      <circle cx="16" cy="21" r="6" fill="#F4EEDD" />
-      <circle cx="28" cy="21" r="6" fill="#F4EEDD" />
-      <circle cx="22" cy="17" r="6" fill="#F4EEDD" />
+      <circle cx="16" cy="21" r="6" fill="#F4EEDD" stroke="#C9B394" strokeWidth="1.5" />
+      <circle cx="28" cy="21" r="6" fill="#F4EEDD" stroke="#C9B394" strokeWidth="1.5" />
+      <circle cx="22" cy="17" r="6" fill="#F4EEDD" stroke="#C9B394" strokeWidth="1.5" />
     </>
   ),
   broccoli: (

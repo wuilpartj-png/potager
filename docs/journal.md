@@ -117,3 +117,9 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées : 
 59. **Variétés** : ajout et modification dans une fenêtre (`src/ui/FormDialog.tsx`, Entrée enregistre). Un nom vide ou déjà pris pour la même plante est refusé, avec un message. La suppression est confirmée. Une variété qui a des semis ou des cultures n'est jamais supprimée : elle garde son historique.
 60. **« Mes notes » enregistrées sans bouton** : 0,8 s après la dernière frappe, en quittant le champ et en quittant la fiche.
 61. **Modifications du catalogue dans `src/data/catalogData.ts`** : chacune passe par `commit()`, avec des tests.
+
+### Ajouter ou modifier une espèce (étape 2.4)
+
+62. **Une seule fenêtre pour « Ajouter une espèce » et « Modifier la fiche »** (`SpeciesDialog.tsx`) : nom, nom latin (facultatif), famille, type, exigence, vivace, pictogramme. Après un ajout, la fiche de la nouvelle plante s'ouvre. Un nom vide ou déjà pris est refusé, avec un message.
+63. **« Ajouter une espèce » est l'action orange de l'écran Catalogue** (une seule par écran). « Modifier la fiche » est un bouton ordinaire, dans l'en-tête de la fiche.
+64. **Choix du pictogramme** : une grille de boutons radio, chacun nommé par sa plante pour les lecteurs d'écran. Le choix est marqué par une bordure plus épaisse. Il n'y a pas de suppression d'espèce au lot 2 : rien ne la demande, et une espèce plantée doit garder son historique.

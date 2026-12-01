@@ -1,8 +1,9 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { useSearchParams } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useCatalog } from '../../data/index.ts';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import { FamiliesTab } from './FamiliesTab.tsx';
+import { SpeciesDialog } from './SpeciesDialog.tsx';
 import { SpeciesTab } from './SpeciesTab.tsx';
 import { VarietiesTab } from './VarietiesTab.tsx';
 import './crops.css';
@@ -20,6 +21,8 @@ export function CropsPage() {
   const catalog = useCatalog();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState('');
+  const [adding, setAdding] = useState(false);
+  const navigate = useNavigate();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const tab: TabKey = TABS.some((t) => t.key === params.get('vue')) ? (params.get('vue') as TabKey) : 'especes';
@@ -55,7 +58,20 @@ export function CropsPage() {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
         />
+        <button type="button" className="button button--accent" disabled={!catalog} onClick={() => setAdding(true)}>
+          Ajouter une espèce
+        </button>
       </div>
+      {catalog && (
+        <SpeciesDialog
+          open={adding}
+          catalog={catalog}
+          onClose={(savedId) => {
+            setAdding(false);
+            if (savedId) void navigate(`/catalogue/${savedId}`);
+          }}
+        />
+      )}
 
       <div className="tabs" role="tablist" aria-label="Contenu du catalogue">
         {TABS.map((t, index) => (
