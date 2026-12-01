@@ -171,3 +171,14 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 83. **Côtés mesurés** : les coins sont nommés A, B, C… On clique une longueur bleue sur le plan, ou on la tape dans le panneau : les coins suivants suivent (décision 74). Le panneau affiche la surface et le périmètre. Un coin choisi sur le plan peut être déplacé, supprimé, ou suivi d'un nouveau coin.
 84. **Direction du nord** réglable en degrés (0° : nord en haut).
 85. **Défauts corrigés pendant le test** : le texte d'aide grandissait quand le bouton « Terminer » apparaissait (même effet qu'en 81 : hauteur prévue pour le bouton). Le liseré blanc des textes du plan était réglé en pixels CSS : le plan comptant en mètres, il faisait plusieurs mètres de large. Il dépend désormais du zoom.
+
+### Décor et cotes (étape 3.4)
+
+86. **Bibliothèque du décor** (`src/domain/decor.ts`) : les 12 objets de la maquette, en trois groupes, avec une recherche sans accents (« pommier » trouve l'arbre fruitier). On glisse un objet sur le plan, ou on le clique puis on clique sur le plan : le clic marche sans glisser. Chaque objet a une taille par défaut, modifiable.
+87. **Dessin du décor selon le DESIGN.md** : ordre des calques (sol, bâtiments, arbres, eau et compost, puis textes et cotes), toit en deux pans, arbres en deux cercles. Les couleurs viennent des tokens `plan-*`. Le nom d'un objet s'affiche s'il en a un.
+88. **Réglages de l'objet choisi** : nom, diamètre ou largeur et longueur, rotation, taille des lettres d'un texte, écart d'une cote. Il se déplace au 10 cm en le glissant. Suppr ou « Supprimer cet objet » l'enlève, et « Annuler » le rend.
+89. **Cotes et textes** : ce sont des objets du décor, de types « dimension » et « text ». Une cote s'accroche aux coins du terrain, des objets et des potagers. On la glisse pour l'écarter, et elle peut afficher un texte à la place de sa longueur. Le format 3 s'enrichit donc de la forme « segment » et du type « dimension ». Il ne sera figé qu'à la fin du lot 3 : les versions publiées entre deux étapes sont des versions de test.
+90. **Défauts corrigés pendant le test** :
+    - deux modifications très rapprochées lisaient le même état « avant », et un seul « Annuler » les défaisait toutes les deux. `PlanHistory` traite désormais une opération à la fois, avec un test qui reproduit le cas ;
+    - les champs Largeur et Longueur débordaient du panneau ;
+    - les objets ne se sélectionnaient pas à l'étape 2.

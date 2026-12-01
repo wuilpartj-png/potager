@@ -1,15 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
+  addDecor,
   changeTerrain,
   importBackground,
+  removeDecor,
+  updateDecor,
   planHistory,
   useBackgroundPicture,
   usePlan,
   usePlanHistory,
   type Plan,
 } from '../../data/index.ts';
-import type { PlanBackground } from '../../domain/model.ts';
+import { decorType, newDecor, newDimension, newText } from '../../domain/decor.ts';
+import type { DecorItem, DecorKind, PlanBackground } from '../../domain/model.ts';
 import { alignReference, calibrate, fitImage, worldToImage } from '../../plan-engine/background.ts';
 import {
   boundsOf,
@@ -18,6 +22,7 @@ import {
   rectangleCorners,
   setSideLength,
   snap,
+  snapToPoints,
   type Box,
   type Point,
 } from '../../plan-engine/geometry.ts';
@@ -27,6 +32,8 @@ import { Banner, type BannerTone } from '../../ui/Banner.tsx';
 import { formatMeters, parseDecimal } from '../../ui/format.ts';
 import { PromptDialog } from '../../ui/PromptDialog.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
+import { DECOR_DRAG_TYPE, DecorLibrary } from './DecorLibrary.tsx';
+import { DecorPanel } from './DecorPanel.tsx';
 import { OutlinePanel } from './OutlinePanel.tsx';
 import { PlanDrawing } from './PlanDrawing.tsx';
 import { TerrainPanel } from './TerrainPanel.tsx';
@@ -34,7 +41,7 @@ import './plan.css';
 
 type Mode = 'amenager' | 'cultiver';
 type Step = 'terrain' | 'decor';
-type Tool = 'select' | 'reference' | 'outline';
+type Tool = 'select' | 'reference' | 'outline' | 'dimension' | 'text' | 'place';
 
 /** Corners of the outline are placed to the 10 cm: precise enough on a capture. */
 const OUTLINE_STEP = 0.1;
@@ -53,6 +60,10 @@ export function PlanPage() {
   const [preview, setPreview] = useState<PlanBackground | null>(null);
   const [outlinePreview, setOutlinePreview] = useState<Point[] | null>(null);
   const [selectedCorner, setSelectedCorner] = useState<number | null>(null);
+  const [selectedDecor, setSelectedDecor] = useState<string | null>(null);
+  const [movingDecor, setMovingDecor] = useState<DecorItem | null>(null);
+  const [placing, setPlacing] = useState<DecorKind | null>(null);
+  const [askText, setAskText] = useState<Point | null>(null);
   const [moveBackground, setMoveBackground] = useState(false);
   const [askLength, setAskLength] = useState<{ a: Point; b: Point } | null>(null);
   const [editLength, setEditLength] = useState(false);
@@ -85,6 +96,22 @@ export function PlanPage() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  // Delete removes the selected object of the decor.
+  useEffect(() => {
+    if (!selectedDecor || step !== 'decor') return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault();
+        void removeDecor(selectedDecor);
+        setSelectedDecor(null);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedDecor, step]);
+
   function go(next: { mode?: Mode; step?: Step }) {
     const m = next.mode ?? mode;
     const s = next.step ?? step;
@@ -93,6 +120,7 @@ export function PlanPage() {
     if (s === 'decor') search.etape = s;
     setParams(search, { replace: true });
     choose('select');
+    setSelectedDecor(null);
   }
 
   function choose(next: Tool) {
@@ -100,6 +128,57 @@ export function PlanPage() {
     setDraft([]);
     setHover(null);
     setSelectedCorner(null);
+    if (next !== 'select') setSelectedDecor(null);
+    if (next !== 'place') setPlacing(null);
+  }
+
+  /** Places a new object and selects it. */
+  function place(item: Omit<DecorItem, 'updatedAt'>) {
+    void addDecor(item).then(() => setSelectedDecor(item.id));
+    choose('select');
+  }
+
+  /** Points a dimension can hook onto: corners of the land and of the objects. */
+  function snapPoint(p: Point): Point {
+    if (!plan) return p;
+    const candidates: Point[] = [...outline];
+    for (const d of plan.decor) {
+      if (d.shape.kind === 'segment') candidates.push(d.position, { x: d.position.x + d.shape.end.x, y: d.position.y + d.shape.end.y });
+      else if (d.shape.kind === 'rect') candidates.push(d.position, ...rectangleCorners(d.position, d.shape.width, d.shape.height, d.rotation));
+      else candidates.push(d.position);
+    }
+    for (const g of plan.gardens) candidates.push(...rectangleCorners(g.position, g.width, g.length, g.rotation));
+    return snapToPoints(p, candidates, 12 * (canvas.current?.px() ?? 0.05), 0.1);
+  }
+
+  /** Step 2, selection tool: pick an object, move it, or move a dimension aside. */
+  function pressDecor(p: Point, handle: string): DragHandler | null {
+    const item = handle.startsWith('decor-') ? plan?.decor.find((d) => d.id === handle.slice('decor-'.length)) : undefined;
+    if (!item) {
+      setSelectedDecor(null);
+      return null;
+    }
+    setSelectedDecor(item.id);
+    let moved: (q: Point) => DecorItem;
+    if (item.shape.kind === 'segment') {
+      const { end } = item.shape;
+      const length = Math.hypot(end.x, end.y) || 1;
+      const normal = { x: -end.y / length, y: end.x / length };
+      moved = (q) => ({
+        ...item,
+        shape: { kind: 'segment', end, offset: snap((q.x - item.position.x) * normal.x + (q.y - item.position.y) * normal.y, 0.1) },
+      });
+    } else {
+      moved = (q) => ({ ...item, position: { x: snap(item.position.x + q.x - p.x, 0.1), y: snap(item.position.y + q.y - p.y, 0.1) } });
+    }
+    return {
+      move: (q) => setMovingDecor(moved(q)),
+      end: (q, didMove) => {
+        if (!didMove) return;
+        const next = moved(q);
+        void updateDecor(item.id, () => next).finally(() => setMovingDecor(null));
+      },
+    };
   }
 
   const changeBackground = (update: (b: PlanBackground) => PlanBackground) =>
@@ -131,8 +210,9 @@ export function PlanPage() {
   }
 
   function onPress(p: Point, event: React.PointerEvent<SVGSVGElement>): DragHandler | null {
-    if (tool !== 'select' || step !== 'terrain') return null;
+    if (tool !== 'select') return null;
     const handle = (event.target as Element).closest('[data-handle]')?.getAttribute('data-handle') ?? '';
+    if (step === 'decor') return pressDecor(p, handle);
     const [kind, index] = handle.split('-') as [string, string | undefined];
 
     if (kind === 'corner') {
@@ -177,7 +257,16 @@ export function PlanPage() {
   }
 
   function onClickPoint(p: Point) {
-    if (tool === 'reference') {
+    if (tool === 'place' && placing) {
+      place(newDecor(placing, { x: snap(p.x, 0.1), y: snap(p.y, 0.1) }));
+    } else if (tool === 'text') {
+      setAskText({ x: snap(p.x, 0.1), y: snap(p.y, 0.1) });
+    } else if (tool === 'dimension') {
+      const q = snapPoint(p);
+      if (!draft.length) return setDraft([q]);
+      if (distance(q, draft[0]!) > 0.01) place(newDimension(draft[0]!, q));
+      else setDraft([]);
+    } else if (tool === 'reference') {
       const next = [...draft, p];
       if (next.length < 2) return setDraft(next);
       setDraft([]);
@@ -213,7 +302,8 @@ export function PlanPage() {
     return null;
   }
 
-  const hint = hintFor(tool, draft.length, step, outline.length >= 3);
+  const hint = hintFor(tool, draft.length, step, outline.length >= 3, placing);
+  const selected = step === 'decor' && selectedDecor ? plan?.decor.find((d) => d.id === selectedDecor) : undefined;
 
   return (
     <div className="plan-page">
@@ -248,11 +338,22 @@ export function PlanPage() {
       ) : !plan ? (
         <p className="hint">Chargement du plan…</p>
       ) : (
-        <div className="plan-layout">
+        <div className={step === 'decor' ? 'plan-layout plan-layout--decor' : 'plan-layout'}>
+          <div className="plan-left">
           <div className="plan-tools" role="toolbar" aria-label="Outils du plan" aria-orientation="vertical">
             <button type="button" className="plan-tool" aria-pressed={tool === 'select'} onClick={() => choose('select')}>
               Sélection
             </button>
+            {step === 'decor' && (
+              <>
+                <button type="button" className="plan-tool" aria-pressed={tool === 'dimension'} onClick={() => choose('dimension')}>
+                  Cote
+                </button>
+                <button type="button" className="plan-tool" aria-pressed={tool === 'text'} onClick={() => choose('text')}>
+                  Texte
+                </button>
+              </>
+            )}
             {step === 'terrain' && (
               <>
                 <button type="button" className="plan-tool" aria-pressed={tool === 'outline'} onClick={() => choose('outline')}>
@@ -281,6 +382,16 @@ export function PlanPage() {
               Tout voir
             </button>
           </div>
+          {step === 'decor' && (
+            <DecorLibrary
+              placing={placing}
+              onPlace={(kind) => {
+                choose(kind ? 'place' : 'select');
+                setPlacing(kind);
+              }}
+            />
+          )}
+          </div>
 
           <div className="plan-center">
             <div className="plan-hint" role="status">
@@ -304,18 +415,25 @@ export function PlanPage() {
               onClickPoint={onClickPoint}
               onHover={tool === 'select' ? undefined : setHover}
               onDoubleClick={() => tool === 'outline' && finishOutline(draft)}
+              dropTypes={step === 'decor' ? [DECOR_DRAG_TYPE] : []}
+              onDropData={(_type, kind, p) => {
+                if (decorType(kind as DecorKind)) place(newDecor(kind as DecorKind, { x: snap(p.x, 0.1), y: snap(p.y, 0.1) }));
+              }}
             >
               {(ctx) => (
                 <PlanDrawing
                   plan={plan}
                   ctx={ctx}
+                  step={step}
+                  movingDecor={movingDecor}
+                  selectedDecor={selectedDecor}
                   outline={outlinePreview ?? undefined}
                   background={background}
                   backgroundUrl={backgroundUrl}
                   backgroundMovable={tool === 'select' && moveBackground}
                   draft={draft}
                   hover={hover}
-                  editable={tool === 'select' && step === 'terrain'}
+                  editable={tool === 'select'}
                   selectedCorner={selectedCorner}
                 />
               )}
@@ -362,17 +480,30 @@ export function PlanPage() {
                   onNext={() => go({ step: 'decor' })}
                 />
               </>
+            ) : selected ? (
+              <DecorPanel
+                item={selected}
+                onChange={(update) => void updateDecor(selected.id, update)}
+                onRemove={() => {
+                  void removeDecor(selected.id);
+                  setSelectedDecor(null);
+                }}
+              />
             ) : (
-              <>
+              <section className="plan-panel__section">
                 <h2>Potagers, arbres et décor</h2>
-                <p className="hint">Ici, tu placeras la maison, les arbres, les potagers et leurs planches.</p>
-              </>
+                <p className="hint">
+                  Glisse un objet de la liste sur le plan, ou clique-le puis clique sur le plan. Clique ensuite sur un objet pour
+                  le régler ici : nom, taille, rotation.
+                </p>
+              </section>
             )}
           </aside>
         </div>
       )}
 
       <PromptDialog
+        key="prompt-1"
         open={askLength !== null || editLength}
         title="Longueur de la référence"
         label="Vraie longueur de cette ligne"
@@ -385,6 +516,7 @@ export function PlanPage() {
         }}
       />
       <PromptDialog
+        key="prompt-2"
         open={askSide !== null}
         title={askSide !== null ? `Côté ${cornerName(askSide)} → ${cornerName((askSide + 1) % Math.max(outline.length, 1))}` : 'Côté'}
         label="Longueur mesurée"
@@ -401,6 +533,24 @@ export function PlanPage() {
         onCancel={() => setAskSide(null)}
       />
       <PromptDialog
+        key="prompt-3"
+        open={askText !== null}
+        title="Texte sur le plan"
+        label="Texte à écrire"
+        onSubmit={(text) => {
+          const value = text.trim();
+          if (!value) return 'Écris un texte, par exemple « Haie de charmes ».';
+          if (askText) place(newText(value, askText));
+          setAskText(null);
+          return null;
+        }}
+        onCancel={() => {
+          setAskText(null);
+          choose('select');
+        }}
+      />
+      <PromptDialog
+        key="prompt-4"
         open={askPage !== null}
         title="Page du PDF"
         label={`Ce PDF a ${askPage?.count ?? 0} pages. Laquelle mettre sous le plan ?`}
@@ -421,7 +571,17 @@ export function PlanPage() {
   );
 }
 
-function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean): string {
+function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, placing: DecorKind | null): string {
+  if (tool === 'place' && placing) return `Clique sur le plan pour placer : ${decorType(placing)?.label.toLowerCase() ?? 'objet'}.`;
+  if (tool === 'text') return 'Clique là où tu veux écrire un texte.';
+  if (tool === 'dimension') {
+    return points === 0
+      ? "Clique le premier point de la cote. Elle s'accroche aux coins du terrain et des objets."
+      : 'Clique le second point. Glisse ensuite la cote pour l’écarter.';
+  }
+  if (step === 'decor') {
+    return 'Glisse un objet de la liste sur le plan. Clique sur un objet pour le régler, glisse-le pour le déplacer.';
+  }
   if (tool === 'reference') {
     return points === 0
       ? "Clique le premier bout d'une longueur que tu connais sur la capture : le bord d'un potager, une façade."

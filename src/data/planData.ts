@@ -24,6 +24,7 @@ export class PlanHistory {
   private redoStack: PlanData[] = [];
   private readonly listeners = new Set<() => void>();
   private state = { canUndo: false, canRedo: false };
+  private queue: Promise<unknown> = Promise.resolve();
 
   constructor(
     private readonly store: DataStore,
@@ -31,29 +32,45 @@ export class PlanHistory {
   ) {}
 
   /** Runs a change of the plan tables; it can then be undone. */
-  async change(apply: (db: PotagerDatabase, now: number) => Promise<void>): Promise<void> {
-    const before = await this.read();
-    await this.store.commit(planTables(this.store.db), (now) => apply(this.store.db, now));
-    this.undoStack.push(before);
-    if (this.undoStack.length > this.limit) this.undoStack.shift();
-    this.redoStack = [];
-    this.announce();
+  change(apply: (db: PotagerDatabase, now: number) => Promise<void>): Promise<void> {
+    return this.inTurn(async () => {
+      const before = await this.read();
+      await this.store.commit(planTables(this.store.db), (now) => apply(this.store.db, now));
+      this.undoStack.push(before);
+      if (this.undoStack.length > this.limit) this.undoStack.shift();
+      this.redoStack = [];
+      this.announce();
+    });
   }
 
-  async undo(): Promise<void> {
-    const previous = this.undoStack.pop();
-    if (!previous) return;
-    this.redoStack.push(await this.read());
-    await this.write(previous);
-    this.announce();
+  undo(): Promise<void> {
+    return this.inTurn(async () => {
+      const previous = this.undoStack.pop();
+      if (!previous) return;
+      this.redoStack.push(await this.read());
+      await this.write(previous);
+      this.announce();
+    });
   }
 
-  async redo(): Promise<void> {
-    const next = this.redoStack.pop();
-    if (!next) return;
-    this.undoStack.push(await this.read());
-    await this.write(next);
-    this.announce();
+  redo(): Promise<void> {
+    return this.inTurn(async () => {
+      const next = this.redoStack.pop();
+      if (!next) return;
+      this.undoStack.push(await this.read());
+      await this.write(next);
+      this.announce();
+    });
+  }
+
+  /**
+   * One operation at a time: two quick changes must not both read the same "before"
+   * (one "Annuler" would then remove both).
+   */
+  private inTurn(task: () => Promise<void>): Promise<void> {
+    const next = this.queue.then(task, task);
+    this.queue = next.catch(() => {});
+    return next;
   }
 
   /** After the data was replaced (file of the folder, restoration): the history no longer applies. */

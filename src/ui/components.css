@@ -190,6 +190,23 @@
   font: var(--font-body-strong);
 }
 
+/* A button that looks like a link (secondary actions, "Supprimer…") */
+.link-button {
+  align-self: flex-start;
+  min-height: var(--control-height);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-primary);
+  font: var(--font-label-strong);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-button--danger {
+  color: var(--color-status-danger-text);
+}
+
 /* Card with a title and an action on the same line */
 .card__head {
   display: flex;
@@ -215,6 +232,8 @@
 
 .field__with-unit .input {
   flex: 1;
+  width: 100%;
+  min-width: 0;
 }
 
 .field__error {

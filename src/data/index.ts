@@ -177,6 +177,27 @@ export function changeTerrain(update: (terrain: Terrain) => Terrain): Promise<vo
   });
 }
 
+/** Places a new object of the decor (tree, building, text, dimension); can be undone. */
+export function addDecor(item: Omit<DecorItem, 'updatedAt'>): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    await db.decor.put({ ...item, updatedAt: now });
+  });
+}
+
+/** Changes an object of the decor (moved, resized, renamed); can be undone. */
+export function updateDecor(id: Id, update: (item: DecorItem) => DecorItem): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    const item = await db.decor.get(id);
+    if (item) await db.decor.put({ ...update(item), id, updatedAt: now });
+  });
+}
+
+export function removeDecor(id: Id): Promise<void> {
+  return planHistory.change(async (db) => {
+    await db.decor.delete(id);
+  });
+}
+
 const pictureStore = new PictureStore(dataStore, () => folderSync.currentFolder());
 
 /** Puts a new background picture under the plan. inFolder: false when it is only in this browser. */
@@ -275,3 +296,4 @@ export type { BackupCopy } from './backups.ts';
 export type { RestoreResult } from './restore.ts';
 export { FileFormatError } from './fileFormat.ts';
 export { RestoreError } from './restore.ts';
+

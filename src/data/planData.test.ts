@@ -58,6 +58,16 @@ describe('PlanHistory', () => {
     expect((await db.terrain.get(TERRAIN_ID))?.outline).toEqual([{ x: 2, y: 2 }]);
   });
 
+  it('keeps two quick changes apart: one undo removes only the last one', async () => {
+    const shed = { id: 'd1', updatedAt: 0, kind: 'shed' as const, shape: { kind: 'rect' as const, width: 3, height: 2 }, position: { x: 0, y: 0 }, rotation: 0, name: '' };
+    const first = history.change(async (database) => void (await database.decor.put(shed)));
+    const second = history.change(async (database) => void (await database.decor.put({ ...shed, id: 'd2', kind: 'greenhouse' })));
+    await Promise.all([first, second]);
+
+    await history.undo();
+    expect((await db.decor.toArray()).map((d) => d.id)).toEqual(['d1']);
+  });
+
   it('forgets what could be redone after a new change, and everything after clear()', async () => {
     await history.change(async (database) => void (await database.terrain.put(terrain([]))));
     await history.undo();

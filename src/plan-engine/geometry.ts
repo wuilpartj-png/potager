@@ -126,10 +126,24 @@ export function setSideLength(points: Point[], side: number, length: number): Po
 }
 
 /** Rounds to the step (0.5 m by default): the snapping of the plan. */
-export const snap = (value: number, step = 0.5): number => Math.round(value / step) * step;
+export const snap = (value: number, step = 0.5): number => Number((Math.round(value / step) * step).toFixed(6));
 
 /** Name of a corner: A, B… Z, then A2, B2… */
 export function cornerName(index: number): string {
   const round = Math.floor(index / 26);
   return String.fromCharCode(65 + (index % 26)) + (round ? String(round + 1) : '');
+}
+
+/** The nearest of the candidates within tolerance (meters), or else the point rounded to step. */
+export function snapToPoints(p: Point, candidates: Point[], tolerance: number, step: number): Point {
+  let best: Point | null = null;
+  let bestDistance = tolerance;
+  for (const c of candidates) {
+    const d = distance(p, c);
+    if (d < bestDistance) {
+      best = c;
+      bestDistance = d;
+    }
+  }
+  return best ? { x: best.x, y: best.y } : { x: snap(p.x, step), y: snap(p.y, step) };
 }

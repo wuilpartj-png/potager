@@ -12,6 +12,7 @@ import {
   segmentDistance,
   setSideLength,
   snap,
+  snapToPoints,
 } from './geometry.ts';
 
 const square = [
@@ -74,5 +75,10 @@ describe('plan geometry', () => {
     expect(snap(3.26)).toBe(3.5);
     expect(snap(3.24)).toBe(3);
     expect(snap(3.26, 0.1)).toBeCloseTo(3.3);
+  });
+  it('snaps to the nearest object point, or else to the grid', () => {
+    const corners = [{ x: 2, y: 2 }, { x: 10, y: 0 }];
+    expect(snapToPoints({ x: 2.3, y: 1.8 }, corners, 0.5, 0.1)).toEqual({ x: 2, y: 2 });
+    expect(snapToPoints({ x: 5.04, y: 5.06 }, corners, 0.5, 0.1)).toEqual({ x: 5, y: close(5.1) });
   });
 });

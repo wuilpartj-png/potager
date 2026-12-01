@@ -65,6 +65,9 @@ interface Props {
   showGrid?: boolean | undefined;
   /** Box shown first. */
   initialBox?: Box | null | undefined;
+  /** Data types that can be dropped on the plan (drag and drop from a list). */
+  dropTypes?: readonly string[] | undefined;
+  onDropData?: ((type: string, value: string, p: Point) => void) | undefined;
   /** CSS cursor while no drag is running. */
   cursor?: string | undefined;
   handle?: Ref<PlanCanvasHandle> | undefined;
@@ -89,6 +92,8 @@ export function PlanCanvas({
   initialBox = null,
   cursor,
   handle,
+  dropTypes = [],
+  onDropData,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [screen, setScreen] = useState<ScreenSize>({ width: 0, height: 0 });
@@ -241,7 +246,21 @@ export function PlanCanvas({
   const scale = scaleBarLength(view, screen);
 
   return (
-    <div className="plan-canvas">
+    <div
+      className="plan-canvas"
+      onDragOver={(event) => {
+        if (dropTypes.some((type) => event.dataTransfer.types.includes(type))) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = 'copy';
+        }
+      }}
+      onDrop={(event) => {
+        const type = dropTypes.find((t) => event.dataTransfer.types.includes(t));
+        if (!type) return;
+        event.preventDefault();
+        onDropData?.(type, event.dataTransfer.getData(type), toWorld(event.clientX, event.clientY));
+      }}
+    >
       <svg
         ref={svgRef}
         className="plan-canvas__svg"

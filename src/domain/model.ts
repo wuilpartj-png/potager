@@ -26,7 +26,9 @@ export type Shape =
   | { kind: 'rect'; width: number; height: number }
   | { kind: 'circle'; radius: number }
   | { kind: 'polygon'; points: Point[] }
-  | { kind: 'polyline'; points: Point[]; thickness: number };
+  | { kind: 'polyline'; points: Point[]; thickness: number }
+  /** A dimension line: from position to position + end, drawn offset meters aside. */
+  | { kind: 'segment'; end: Point; offset: number };
 
 /** A known measure on the background picture: two points (pixels of the picture) and their real distance. */
 export interface ScaleReference {
@@ -84,14 +86,18 @@ export type DecorKind =
   | 'water'
   | 'compost'
   | 'path'
-  | 'text';
+  | 'text'
+  | 'dimension';
 
-/** Trees, hedges, buildings, water, compost, paths, labels (mockup: Amenager). */
+/** Trees, hedges, buildings, water, compost, paths, labels, dimensions (mockup: Amenager, Terrain). */
 export interface DecorItem extends Entity {
   kind: DecorKind;
-  /** Centered on position. A text uses a rectangle: its height is the size of the letters. */
+  /**
+   * Centered on position. A text uses a rectangle: its height is the size of the letters.
+   * A dimension uses a segment, from position.
+   */
   shape: Shape;
-  /** Center, in meters. */
+  /** Center (start of a dimension), in meters. */
   position: Point;
   /** Degrees, clockwise. */
   rotation: number;

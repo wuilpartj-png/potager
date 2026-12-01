@@ -1,16 +1,20 @@
 import type { Plan } from '../../data/index.ts';
-import type { PlanBackground } from '../../domain/model.ts';
+import type { DecorItem, PlanBackground } from '../../domain/model.ts';
 import { imageToWorld } from '../../plan-engine/background.ts';
 import { Dimension } from '../../plan-engine/Dimension.tsx';
 import { cornerName, distance, signedArea, type Point } from '../../plan-engine/geometry.ts';
 import type { DrawContext } from '../../plan-engine/PlanCanvas.tsx';
 import { formatMeters } from '../../ui/format.ts';
+import { DecorLayer } from './DecorLayer.tsx';
 
 interface Props {
   plan: Plan;
   ctx: DrawContext;
+  step: 'terrain' | 'decor';
   /** The outline as shown now (a corner may be moving); the stored one when undefined. */
   outline?: Point[] | undefined;
+  /** An object of the decor being moved, shown in place of the stored one. */
+  movingDecor?: DecorItem | null | undefined;
   /** The background as shown now (it may be moving). */
   background: PlanBackground | null;
   backgroundUrl: string | null;
@@ -19,17 +23,24 @@ interface Props {
   /** Points of the line being drawn, and the pointer. */
   draft: Point[];
   hover: Point | null;
-  /** Handles of the reference and of the outline can be dragged. */
+  /** Handles can be dragged and objects clicked (selection tool). */
   editable: boolean;
   selectedCorner: number | null;
+  selectedDecor: string | null;
 }
 
-/** The garden on the plan, in meters: background, outline of the land. */
+/**
+ * The garden on the plan, in meters, in the order of DESIGN.md: background, land, ground
+ * objects, buildings, trees… then texts and dimensions, then what is being edited.
+ */
 export function PlanDrawing(props: Props) {
-  const { plan, ctx, background, backgroundUrl, backgroundMovable, draft, hover, editable, selectedCorner } = props;
+  const { plan, ctx, step, background, backgroundUrl, backgroundMovable, draft, hover, editable } = props;
   const { px } = ctx;
   const outline = props.outline ?? plan.terrain?.outline ?? [];
   const reference = background?.reference;
+  const moving = props.movingDecor;
+  const decor = moving ? plan.decor.map((item) => (item.id === moving.id ? moving : item)) : plan.decor;
+  const decorEditable = editable && step === 'decor';
 
   return (
     <g>
@@ -48,11 +59,16 @@ export function PlanDrawing(props: Props) {
         />
       )}
 
-      {outline.length >= 3 && (
-        <Outline outline={outline} px={px} editable={editable} selectedCorner={selectedCorner} />
+      {outline.length >= 3 && <polygon className="plan-outline" points={outline.map((p) => `${p.x},${p.y}`).join(' ')} />}
+
+      <DecorLayer items={decor} layers="ground" px={px} selectedId={props.selectedDecor} editable={decorEditable} />
+      <DecorLayer items={decor} layers="top" px={px} selectedId={props.selectedDecor} editable={decorEditable} />
+
+      {step === 'terrain' && outline.length >= 3 && (
+        <OutlineDetails outline={outline} px={px} editable={editable} selectedCorner={props.selectedCorner} />
       )}
 
-      {background && reference && background.visible && (
+      {step === 'terrain' && background && reference && background.visible && (
         <ReferenceLine
           a={imageToWorld(background, reference.a)}
           b={imageToWorld(background, reference.b)}
@@ -79,12 +95,11 @@ export function PlanDrawing(props: Props) {
   );
 }
 
-/** The land: outline, corner names, measured sides (click to type a measure), handles. */
-function Outline({ outline, px, editable, selectedCorner }: { outline: Point[]; px: number; editable: boolean; selectedCorner: number | null }) {
+/** Measured sides (click to type a measure), corner names and handles of the land. */
+function OutlineDetails({ outline, px, editable, selectedCorner }: { outline: Point[]; px: number; editable: boolean; selectedCorner: number | null }) {
   const outside = signedArea(outline) > 0 ? -22 * px : 22 * px;
   return (
     <g>
-      <polygon className="plan-outline" points={outline.map((p) => `${p.x},${p.y}`).join(' ')} />
       {outline.map((a, i) => (
         <Dimension
           key={`side-${i}`}
