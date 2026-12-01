@@ -1,7 +1,18 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
 import { defaultCatalog } from '../domain/catalog.ts';
-import type { Family, Id, Preferences, Species, Variety } from '../domain/model.ts';
+import {
+  TERRAIN_ID,
+  type Bed,
+  type DecorItem,
+  type Family,
+  type Garden,
+  type Id,
+  type Preferences,
+  type Species,
+  type Terrain,
+  type Variety,
+} from '../domain/model.ts';
 import { listBackups, writeWeeklyBackup, type BackupCopy } from './backups.ts';
 import * as catalogData from './catalogData.ts';
 import type { FamilyPatch, SpeciesInput, VarietyInput } from './catalogData.ts';
@@ -15,6 +26,7 @@ import {
   pickFolder,
 } from './folder.ts';
 import { exportFileName, exportText, restoreCopy, type RestoreResult } from './restore.ts';
+import { PlanHistory } from './planData.ts';
 import { DataStore, type PreferencesPatch } from './store.ts';
 import { FolderSync, type SyncStatus } from './sync.ts';
 
@@ -125,6 +137,41 @@ export const saveVariety = (input: VarietyInput & { id?: Id | undefined }) => ca
 /** False when the variety is in use: it then stays. */
 export const deleteVariety = (id: Id) => catalogData.deleteVariety(dataStore, id);
 export type { SpeciesInput, VarietyInput } from './catalogData.ts';
+
+/** Changes of the plan, with "Annuler" and "Rétablir". */
+export const planHistory = new PlanHistory(dataStore);
+dataStore.onReplaced(() => planHistory.clear());
+
+export interface Plan {
+  terrain: Terrain | null;
+  decor: DecorItem[];
+  gardens: Garden[];
+  /** Beds in use (not archived). */
+  beds: Bed[];
+}
+
+/** The plan, kept up to date; undefined while loading. */
+export function usePlan(): Plan | undefined {
+  const [value, setValue] = useState<Plan>();
+  useEffect(() => {
+    const { db } = dataStore;
+    const subscription = liveQuery(async () => ({
+      terrain: (await db.terrain.get(TERRAIN_ID)) ?? null,
+      decor: await db.decor.toArray(),
+      gardens: await db.gardens.toArray(),
+      beds: (await db.beds.toArray()).filter((bed) => !bed.archived),
+    })).subscribe({ next: setValue });
+    return () => subscription.unsubscribe();
+  }, []);
+  return value;
+}
+
+export function usePlanHistory(): { canUndo: boolean; canRedo: boolean } {
+  return useSyncExternalStore(
+    (listener) => planHistory.subscribe(listener),
+    () => planHistory.getState(),
+  );
+}
 
 /** Copies in the "sauvegardes" folder, most recent first (empty without a folder). */
 export async function backupCopies(): Promise<BackupCopy[]> {

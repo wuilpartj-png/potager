@@ -43,7 +43,7 @@ describe('potager.json format', () => {
   it('writes the app name, the format version and every table', () => {
     const file = JSON.parse(serialize(emptySnapshot(), changedAt, '0.2.0'));
     expect(file.app).toBe('mon-potager');
-    expect(file.formatVersion).toBe(2);
+    expect(file.formatVersion).toBe(3);
     expect(file.changedAt).toBe('2026-12-01T14:02:00.000Z');
     expect(Object.keys(file.data)).toEqual([...DATA_TABLES]);
   });
@@ -103,6 +103,22 @@ describe('potager.json format', () => {
     const parsed = parse(text);
     expect(parsed.formatVersion).toBe(1);
     expect(parsed.data.species).toEqual([{ ...tomato, notes: '' }]);
+  });
+
+  it('reads a version 2 file: placed background, new decor kinds, rectangular gardens', () => {
+    const text = fileText({
+      formatVersion: 2,
+      data: {
+        terrain: [{ id: 'terrain', updatedAt: 1, outline: [], background: null, pixelsPerMeter: null, northAngle: 0 }],
+        decor: [{ id: 'd1', updatedAt: 1, kind: 'tank', shape: { kind: 'circle', radius: 1 }, position: { x: 0, y: 0 }, rotation: 0, name: '' }],
+        gardens: [{ id: 'g1', updatedAt: 1, name: 'Potager', outline: [{ x: 1, y: 2 }, { x: 5, y: 2 }, { x: 5, y: 8 }, { x: 1, y: 8 }] }],
+      },
+    });
+    const { data } = parse(text);
+    expect(data.terrain[0]).toEqual({ id: 'terrain', updatedAt: 1, outline: [], background: null, northAngle: 0 });
+    expect(data.decor[0]?.kind).toBe('water');
+    expect(data.gardens[0]).toMatchObject({ position: { x: 3, y: 5 }, width: 4, length: 6, rotation: 0, letter: 'A', layout: null });
+    expect(data.gardens[0]).not.toHaveProperty('outline');
   });
 
   it('refuses an older file when a migration step is missing', () => {

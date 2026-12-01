@@ -1,5 +1,5 @@
 /**
- * Data model (docs/cahier-des-charges.md › Modèle de données), file format 2 (src/data/fileFormat.ts).
+ * Data model (docs/cahier-des-charges.md › Modèle de données), file format 3 (src/data/fileFormat.ts).
  * Pure types and defaults: no React, no Dexie.
  *
  * Every object has a unique id and a modification date, to prepare the PC/phone sync of V2.
@@ -28,52 +28,110 @@ export type Shape =
   | { kind: 'polygon'; points: Point[] }
   | { kind: 'polyline'; points: Point[]; thickness: number };
 
-/** The background of the plan. There is only one. */
+/** A known measure on the background picture: two points (pixels of the picture) and their real distance. */
+export interface ScaleReference {
+  a: Point;
+  b: Point;
+  /** Meters. */
+  length: number;
+}
+
+/** Picture under the plan (a capture of the land), scaled with a known measure. */
+export interface PlanBackground {
+  /** File name in the Potager folder, e.g. "fond-de-plan.jpg". */
+  file: string;
+  /** Size of the picture, in pixels. */
+  width: number;
+  height: number;
+  /** Top-left corner of the picture, in meters. */
+  x: number;
+  y: number;
+  /** Degrees, clockwise. */
+  rotation: number;
+  pixelsPerMeter: number;
+  /** 0 to 1. */
+  opacity: number;
+  visible: boolean;
+  reference: ScaleReference | null;
+}
+
+/** The land: its outline and the background of the plan. There is only one (id TERRAIN_ID). */
 export interface Terrain extends Entity {
+  /** Corners of the property, in meters, in drawing order (A, B, C…). Empty until drawn. */
   outline: Point[];
-  /** File name of the background picture in the Potager folder, e.g. "fond-de-plan.jpg". */
-  background: string | null;
-  /** Pixels of the background picture per meter, set with a known measure. */
-  pixelsPerMeter: number | null;
+  background: PlanBackground | null;
   /** Direction of north, in degrees clockwise from the top of the screen. */
   northAngle: number;
 }
 
+export const TERRAIN_ID = 'terrain';
+
 export type DecorKind =
-  | 'house'
-  | 'tree'
+  | 'deciduous-tree'
+  | 'fruit-tree'
+  | 'conifer'
+  | 'shrub'
   | 'hedge'
+  | 'house'
   | 'shed'
   | 'greenhouse'
-  | 'tank'
+  | 'terrace'
+  | 'water'
   | 'compost'
   | 'path'
   | 'text';
 
-/** House, trees, hedges, shed, greenhouse, tank, compost, paths, labels. */
+/** Trees, hedges, buildings, water, compost, paths, labels (mockup: Amenager). */
 export interface DecorItem extends Entity {
   kind: DecorKind;
+  /** Centered on position. A text uses a rectangle: its height is the size of the letters. */
   shape: Shape;
+  /** Center, in meters. */
   position: Point;
   /** Degrees, clockwise. */
   rotation: number;
+  /** Label; for a text, the text itself. */
   name: string;
 }
 
-/** A free-form zone that groups beds ("potager"). */
+/** How a garden was last cut into beds (shown again in the panel). */
+export interface BedLayout {
+  /** Vertical: beds side by side across the width. Horizontal: stacked along the length. */
+  direction: 'vertical' | 'horizontal';
+  count: number;
+  /** Meters. */
+  bedWidth: number;
+  /** Path between two beds ("passe-pied"), meters. */
+  pathWidth: number;
+  /** Margin inside the garden edge ("bordure"), meters. */
+  border: number;
+}
+
+/** A rectangular zone that groups beds ("potager"), which can be turned (option 1.a of lot 3). */
 export interface Garden extends Entity {
   name: string;
-  outline: Point[];
+  /** Center, in meters. */
+  position: Point;
+  /** Meters, along the garden's own x axis. */
+  width: number;
+  /** Meters, along its own y axis. */
+  length: number;
+  /** Degrees, clockwise. */
+  rotation: number;
+  /** Letter of its bed codes: A for A1, A2… */
+  letter: string;
+  layout: BedLayout | null;
 }
 
-/** A fixed rectangle, the unit of crop rotation ("planche"). */
+/** A fixed rectangle, the unit of crop rotation ("planche"). Centered on position. */
 export interface Bed extends Entity {
-  gardenId: Id;
+  /** Null for a bed placed alone, outside any garden. */
+  gardenId: Id | null;
   /** A1, A2… */
   code: string;
-  /** Meters. */
+  /** Meters, along the bed's own y axis. */
   length: number;
-  /** Meters. */
+  /** Meters, along its own x axis. */
   width: number;
   position: Point;
   /** Degrees, clockwise. */

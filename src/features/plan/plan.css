@@ -1,0 +1,177 @@
+/* Plan screen (mockup: Terrain, Amenager). Tokens only. */
+
+.plan-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-height: calc(100vh - 2 * var(--space-xl));
+}
+
+.plan-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+}
+
+.plan-page__later {
+  padding: var(--space-xl);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  color: var(--color-text-muted);
+}
+
+/* Two choices side by side: the chosen one is white and bold. */
+.segmented {
+  padding: var(--space-xxs);
+  display: inline-flex;
+  gap: var(--space-xxs);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.segmented button {
+  min-height: 36px;
+  padding: 0 var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: var(--font-label-strong);
+}
+
+/* Steps 1 and 2: the current one is filled and bold. */
+.plan-steps {
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.plan-steps button {
+  min-height: var(--control-height);
+  padding: 0 var(--space-md);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  border: none;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.plan-steps button[aria-current='step'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-strong);
+}
+
+.plan-steps__number {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: var(--font-micro);
+}
+
+/* Tools | plan | panel */
+.plan-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 280px;
+  gap: var(--space-lg);
+  align-items: stretch;
+}
+
+@media (max-width: 1100px) {
+  .plan-layout {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .plan-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+.plan-tools {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.plan-tools hr {
+  width: 100%;
+  margin: var(--space-xs) 0;
+  border: none;
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.plan-tool {
+  min-height: var(--control-height);
+  padding: var(--space-xs);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: var(--font-caption);
+  cursor: pointer;
+}
+
+.plan-tool[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font: var(--font-label-strong);
+}
+
+.plan-tool:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.plan-center {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.plan-hint {
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-lg);
+  background: var(--color-status-warn-surface);
+  color: var(--color-status-warn-text);
+  font: var(--font-label);
+}
+
+.plan-center .plan-canvas {
+  flex: 1;
+}
+
+.plan-panel {
+  align-self: start;
+}
+
+/* Drawing */
+.plan-outline {
+  fill: var(--color-plan-lawn);
+  fill-opacity: 0.55;
+  stroke: var(--color-primary);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}

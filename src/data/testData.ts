@@ -25,7 +25,17 @@ export function sampleSnapshot(updatedAt = 1_000): Snapshot {
     notes: '',
   });
   snapshot.varieties.push({ id: 'var-1', updatedAt, speciesId: 'sp-tomato', name: 'Variété test', notes: '' });
-  snapshot.gardens.push({ id: 'garden-a', updatedAt, name: 'Potager A', outline: [] });
+  snapshot.gardens.push({
+    id: 'garden-a',
+    updatedAt,
+    name: 'Potager A',
+    position: { x: 2, y: 3 },
+    width: 4,
+    length: 6,
+    rotation: 0,
+    letter: 'A',
+    layout: null,
+  });
   snapshot.beds.push({
     id: 'bed-a1',
     updatedAt,

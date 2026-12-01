@@ -17,6 +17,7 @@ export type DefaultData = Pick<Snapshot, 'families' | 'species'>;
  */
 export class DataStore {
   private readonly listeners = new Set<() => void>();
+  private readonly replacedListeners = new Set<() => void>();
 
   constructor(
     readonly db: PotagerDatabase,
@@ -80,7 +81,14 @@ export class DataStore {
       await this.fillDefaults(); // a file or a copy from an older version lacks part of the catalogue
       await this.db.local.put({ key: LAST_CHANGE_KEY, value: options.changedAt });
     });
+    this.replacedListeners.forEach((listener) => listener());
     if (options.notify) this.emit();
+  }
+
+  /** Called after replaceAll(): an undo history no longer applies. */
+  onReplaced(listener: () => void): () => void {
+    this.replacedListeners.add(listener);
+    return () => this.replacedListeners.delete(listener);
   }
 
   /** Runs a change of the garden data in one transaction, then records and announces it. */

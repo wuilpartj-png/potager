@@ -1,5 +1,6 @@
 import { Dexie, type Table } from 'dexie';
 import type { Id } from '../domain/model.ts';
+import { decorV3, gardenV3, speciesV2, terrainV3 } from './migrations.ts';
 import { DATA_TABLES, type DataRows } from './schema.ts';
 
 /** Browser-only state, never written to potager.json (folder handle, save dates). */
@@ -9,7 +10,7 @@ export interface LocalRecord {
 }
 
 /**
- * IndexedDB database (Dexie). Version 2 of the browser schema.
+ * IndexedDB database (Dexie). Version 3 of the browser schema.
  * The browser schema version is independent from the file format version (fileFormat.ts).
  * Screens never use it directly: they go through DataStore (store.ts).
  */
@@ -47,17 +48,27 @@ export class PotagerDatabase extends Dexie {
     // Version 2 (file format 2): species get notes. Same tables and indexes.
     this.version(2)
       .stores({})
-      .upgrade((tx) =>
-        tx
-          .table('species')
-          .toCollection()
-          .modify((species: { notes?: unknown }) => {
-            if (typeof species.notes !== 'string') species.notes = '';
-          }),
-      );
+      .upgrade((tx) => replaceRows(tx.table('species'), (row) => speciesV2(row)));
+    // Version 3 (file format 3): placed background, more decor kinds, rectangular gardens.
+    this.version(3)
+      .stores({})
+      .upgrade(async (tx) => {
+        await replaceRows(tx.table('terrain'), (row) => terrainV3(row));
+        await replaceRows(tx.table('decor'), (row) => decorV3(row));
+        await replaceRows(tx.table('gardens'), gardenV3);
+      });
   }
 
   dataTables(): Table[] {
     return DATA_TABLES.map((name) => this.table(name));
   }
+}
+
+/** Rewrites every row of a table with the same migration as the file (migrations.ts). */
+async function replaceRows(
+  table: Table,
+  change: (row: Record<string, unknown>, index: number) => Record<string, unknown>,
+): Promise<void> {
+  const rows = (await table.toArray()) as Array<Record<string, unknown>>;
+  if (rows.length) await table.bulkPut(rows.map(change));
 }

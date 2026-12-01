@@ -1,3 +1,4 @@
+import { FILE_MIGRATIONS } from './migrations.ts';
 import { DATA_TABLES, emptySnapshot, type Snapshot } from './schema.ts';
 
 /**
@@ -5,7 +6,7 @@ import { DATA_TABLES, emptySnapshot, type Snapshot } from './schema.ts';
  *
  * {
  *   "app": "mon-potager",
- *   "formatVersion": 2,
+ *   "formatVersion": 3,
  *   "changedAt": "2026-12-01T14:02:00.000Z",
  *   "appVersion": "0.2.0",
  *   "data": { "terrain": [...], "decor": [...], ..., "settings": [...] }
@@ -16,7 +17,7 @@ import { DATA_TABLES, emptySnapshot, type Snapshot } from './schema.ts';
  */
 
 export const FILE_APP_ID = 'mon-potager';
-export const CURRENT_FORMAT_VERSION = 2;
+export const CURRENT_FORMAT_VERSION = 3;
 /** Far above a real garden (a few hundred kilobytes); protects against a wrong file. */
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
@@ -40,18 +41,12 @@ export interface ParsedFile {
 /** Turns the data of version n into the data of version n + 1. */
 export type Migration = (data: Record<string, unknown>) => Record<string, unknown>;
 
-/** Key: the version migrated from. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = {
-  // Version 2 (lot 2): species get notes ("Mes notes" of the plant page).
-  1: (data) => ({
-    ...data,
-    species: Array.isArray(data.species)
-      ? data.species.map((row: unknown) =>
-          isObject(row) && typeof row.notes !== 'string' ? { ...row, notes: '' } : row,
-        )
-      : data.species,
-  }),
-};
+/**
+ * Key: the version migrated from (src/data/migrations.ts).
+ * 1 → 2 (lot 2): species get notes. 2 → 3 (lot 3): placed background, more decor kinds,
+ * rectangular gardens.
+ */
+export const MIGRATIONS: Readonly<Record<number, Migration>> = FILE_MIGRATIONS;
 
 /** An import refused; message is shown as is to the user. */
 export class FileFormatError extends Error {

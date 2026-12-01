@@ -1,0 +1,80 @@
+/**
+ * Changes of the data shape, row by row. Used by the file (fileFormat.ts › MIGRATIONS)
+ * and by the browser database (db.ts › upgrade), so that both stay the same.
+ */
+
+type Row = Record<string, unknown>;
+
+function isObject(value: unknown): value is Row {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isPoint(value: unknown): value is { x: number; y: number } {
+  return isObject(value) && typeof value.x === 'number' && typeof value.y === 'number';
+}
+
+/** Version 2: species get notes ("Mes notes" of the plant page). */
+export function speciesV2(row: Row): Row {
+  return typeof row.notes === 'string' ? row : { ...row, notes: '' };
+}
+
+/** Version 3: the background becomes a placed picture. */
+export function terrainV3(row: Row): Row {
+  const { pixelsPerMeter, background, ...rest } = row;
+  const file = typeof background === 'string' ? background : null;
+  return {
+    ...rest,
+    outline: Array.isArray(rest.outline) ? rest.outline : [],
+    northAngle: typeof rest.northAngle === 'number' ? rest.northAngle : 0,
+    background:
+      file && typeof pixelsPerMeter === 'number'
+        ? { file, width: 0, height: 0, x: 0, y: 0, rotation: 0, pixelsPerMeter, opacity: 0.5, visible: true, reference: null }
+        : isObject(background)
+          ? background
+          : null,
+  };
+}
+
+/** Version 3: more kinds of decor (tree → deciduous-tree, tank → water). */
+export function decorV3(row: Row): Row {
+  if (row.kind === 'tree') return { ...row, kind: 'deciduous-tree' };
+  if (row.kind === 'tank') return { ...row, kind: 'water' };
+  return row;
+}
+
+/** Version 3: a garden becomes a rectangle that can be turned (lot 3, option 1.a). */
+export function gardenV3(row: Row, index: number): Row {
+  if (typeof row.width === 'number') return row;
+  const { outline, ...rest } = row;
+  const points = Array.isArray(outline) ? outline.filter(isPoint) : [];
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const [x0, x1, y0, y1] = points.length
+    ? [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    : [0, 4, 0, 4];
+  return {
+    ...rest,
+    position: { x: (x0 + x1) / 2, y: (y0 + y1) / 2 },
+    width: Math.max(x1 - x0, 0.5),
+    length: Math.max(y1 - y0, 0.5),
+    rotation: 0,
+    letter: String.fromCharCode(65 + (index % 26)),
+    layout: null,
+  };
+}
+
+function mapRows(data: Row, table: string, change: (row: Row, index: number) => Row): unknown {
+  const rows = data[table];
+  return Array.isArray(rows) ? rows.map((row: unknown, i) => (isObject(row) ? change(row, i) : row)) : rows;
+}
+
+/** File migrations, keyed by the version migrated from. */
+export const FILE_MIGRATIONS: Readonly<Record<number, (data: Row) => Row>> = {
+  1: (data) => ({ ...data, species: mapRows(data, 'species', speciesV2) }),
+  2: (data) => ({
+    ...data,
+    terrain: mapRows(data, 'terrain', terrainV3),
+    decor: mapRows(data, 'decor', decorV3),
+    gardens: mapRows(data, 'gardens', gardenV3),
+  }),
+};

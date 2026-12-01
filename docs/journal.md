@@ -136,3 +136,19 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées : 
 69. **Le catalogue de départ se complète** : `ensureDefaults()` ajoute toute famille ou espèce de départ absente, d'après son identifiant fixe. Il ne modifie jamais ce qui existe (délai changé, fiche modifiée). Un navigateur qui avait la version 0.3.0 reçoit donc les nouvelles espèces. Le jour où une espèce pourra être supprimée, il faudra retenir les espèces de départ supprimées, sinon elles reviendraient.
 70. **Un pictogramme pour chaque espèce de départ** : un test le vérifie.
 71. **Réponses de Julien** (1er décembre 2026) : l'asperge, les pourpiers et la patate douce sont laissés de côté (option 1.a). Ils restent possibles avec « Ajouter une espèce ». L'ami confirme que toutes ses espèces sont dans les 51 du catalogue : le critère de fin est rempli. **Lot 2 terminé** (version 0.3.1, publiée et vérifiée).
+
+## Lot 3 · Plan, mode Aménager
+
+Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1.a : un potager est un rectangle qu'on peut tourner. 2.a : Julien fait lui-même le test final, avec la capture du terrain de l'ami, qui reste dans son dossier Drive.
+
+### Moteur et écran Plan (étape 3.1)
+
+72. **Reprise de « Plan du verger »** (une page HTML de Julien, gardée hors du dépôt) : les algorithmes sont réécrits en TypeScript et en composants React dans `src/plan-engine/`. On reprend la géométrie, la vue, les cotes et le calage du fond ; viendront ensuite l'export PDF avec cartouche et la lecture d'un PDF. Aucune donnée de ce fichier n'est copiée : adresse, nom, contour, arbres. Les lignes guides et les alertes de distance des arbres ne sont pas reprises : le cahier des charges ne les prévoit pas.
+73. **Format de fichier 3** (`src/data/migrations.ts`, mêmes migrations pour le fichier et la base du navigateur) :
+    - le fond de plan devient une image placée : fichier, taille, position, rotation, pixels par mètre, visibilité, ligne de référence ;
+    - le décor reçoit les types de la maquette (arbre feuillu, fruitier, conifère, arbuste, terrasse, cuve) ;
+    - un potager devient un rectangle : centre, largeur, longueur, rotation, lettre de ses planches, dernier découpage ;
+    - une planche peut être seule, hors de tout potager.
+74. **Moteur de plan** : géométrie (surface, périmètre, rectangles tournés, cotes), vue en mètres, et canevas SVG. Le canevas zoome à la molette, au pincement, avec les boutons et avec les touches + et −. Il se déplace en glissant ou avec les flèches, et affiche une grille, une échelle graphique et le nord. Le moteur ne connaît rien du potager. Règle « les coins suivent » : donner sa mesure à un côté déplace les coins suivants, et le côté de fermeture absorbe l'écart.
+75. **Annuler et Rétablir** (`PlanHistory`) : avant chaque modification du plan, l'appli garde l'état des tables du plan, en mémoire et jusqu'à 50 pas. Annuler est une modification comme une autre : elle est enregistrée dans le fichier. L'historique est vidé quand les données sont remplacées (fichier plus récent, restauration).
+76. **Écran Plan** : le mode (Aménager, Cultiver) et l'étape (1 Terrain, 2 Potagers, arbres et décor) sont notés dans l'adresse. « Cultiver » arrive au lot 4.
