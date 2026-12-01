@@ -123,3 +123,7 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées : 
 62. **Une seule fenêtre pour « Ajouter une espèce » et « Modifier la fiche »** (`SpeciesDialog.tsx`) : nom, nom latin (facultatif), famille, type, exigence, vivace, pictogramme. Après un ajout, la fiche de la nouvelle plante s'ouvre. Un nom vide ou déjà pris est refusé, avec un message.
 63. **« Ajouter une espèce » est l'action orange de l'écran Catalogue** (une seule par écran). « Modifier la fiche » est un bouton ordinaire, dans l'en-tête de la fiche.
 64. **Choix du pictogramme** : une grille de boutons radio, chacun nommé par sa plante pour les lecteurs d'écran. Le choix est marqué par une bordure plus épaisse. Il n'y a pas de suppression d'espèce au lot 2 : rien ne la demande, et une espèce plantée doit garder son historique.
+
+### Fin du lot 2 (étape 2.5)
+
+65. **Version 0.3.0.** 112 tests, dont 20 sur le catalogue (catalogue de départ, recherche et filtres, modifications, migration du format) et 12 nouveaux contrôles de contraste pour les couleurs de famille. Vérifié dans le navigateur intégré : filtres, recherche, délai modifié et enregistré, fiche plante, ajout, modification et suppression de variétés, notes, ajout et modification d'espèce. Critère de fin : les 11 familles sont présentes. Il reste à vérifier les espèces du potager de l'ami : Julien doit donner leur liste.

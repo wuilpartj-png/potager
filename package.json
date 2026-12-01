@@ -1,7 +1,7 @@
 {
   "name": "potager",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Garden management app (sowing, transplanting, plot plan, crop rotation, harvests). Static PWA, no server.",
   "type": "module",
   "engines": {
