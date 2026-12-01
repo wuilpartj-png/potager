@@ -102,6 +102,17 @@ describe('FolderSync', () => {
     expect(parse(folder.files.get(copy!)!).data).toEqual(sampleSnapshot());
   });
 
+  it('updates its own file without a copy when the app closed before writing', async () => {
+    await sync.connect(folder);
+    await sync.setDisconnected('needs-permission', 'Potager'); // the app closes before the write
+    await store.updatePreferences({ defaultUnit: 'g' });
+
+    await sync.connect(folder);
+
+    expect(fileData().data.settings[0]?.defaultUnit).toBe('g');
+    expect(backups()).toEqual([]);
+  });
+
   it('does nothing when file and browser are in step', async () => {
     folder.files.set(DATA_FILE, serialize(emptySnapshot(), 2_000, 'test'));
     await store.replaceAll(emptySnapshot(), { changedAt: 2_000, notify: false });

@@ -7,7 +7,7 @@ Instructions pour Claude Code sur ce dépôt. À lire avant toute modification.
 Appli de gestion de potager pour un ami de Julien (le développeur) : semis, repiquages, plan du terrain avec historique pour les rotations, récoltes. Une seule personne l'utilise, sur son PC, le soir, dans Chrome ou Edge.
 
 - Appli web statique et installable (PWA), **sans serveur**, publiée sur GitHub Pages : https://wuilpartj-png.github.io/potager/
-- Données : IndexedDB (Dexie) plus un fichier `potager.json` dans un dossier « Potager » de Google Drive pour ordinateur (API File System Access). Arrive au lot 1.
+- Données : IndexedDB (Dexie) plus un fichier `potager.json` dans un dossier « Potager » de Google Drive pour ordinateur (API File System Access). En place depuis le lot 1 (`src/data/`).
 - Dépôt **public** : le code est public, les données restent chez l'ami.
 
 ## Documents de référence (dans l'ordre d'autorité)
@@ -31,9 +31,9 @@ Node 22.12 minimum. Un envoi sur `main` publie automatiquement (`.github/workflo
 
 ## Pile technique (versions figées, sans `^`)
 
-React 19.3, React Router 8.5 (mode hash), TypeScript 7.0, Vite 8.4, vite-plugin-pwa 2.0, Vitest 5.1, @fontsource/nunito 5.3. CSS avec variables, **pas de Tailwind**. Toutes les bibliothèques et la police sont intégrées au build : **aucun CDN**, aucun appel réseau à l'exécution.
+React 19.3, React Router 8.5 (mode hash), TypeScript 7.0, Vite 8.4, vite-plugin-pwa 2.0, Vitest 5.1, @fontsource/nunito 5.3, Dexie 4.4 (lot 1), fake-indexeddb 6.2 (tests seulement). CSS avec variables, **pas de Tailwind**. Toutes les bibliothèques et la police sont intégrées au build : **aucun CDN**, aucun appel réseau à l'exécution.
 
-À ajouter quand leur lot arrive : Dexie (lot 1), jsPDF + svg2pdf.js et pdf.js (lot 3), ExcelJS (lot 5). Toute nouvelle dépendance : version figée, licence libre, notée dans le journal.
+À ajouter quand leur lot arrive : jsPDF + svg2pdf.js et pdf.js (lot 3), ExcelJS (lot 5). Toute nouvelle dépendance : version figée, licence libre, notée dans le journal.
 
 ## Architecture
 
@@ -76,13 +76,15 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 
 ## Points d'attention connus
 
-- **Mise à jour automatique** (`registerType: 'autoUpdate'`) : la page se recharge seule quand une nouvelle version arrive. À changer au lot 1, avant toute saisie de données (mode « prompt » avec un bandeau « Nouvelle version prête », ou rechargement seulement sans saisie en cours).
-- **vite-plugin-pwa 2** n'active plus `clientsClaim`/`skipWaiting` par défaut ; ils sont mis explicitement dans `vite.config.ts`. Ne pas les retirer, sinon l'appli ne s'ouvre plus hors ligne après la première visite.
-- **Écriture dans le dossier Drive** (lot 1) : risque que Google Drive pour ordinateur accepte mal l'écriture directe. À tester sur un vrai PC dès le lot 1 ; replis prévus dans le cahier des charges (mode « miroir » de Drive, ou export manuel).
+- **Mise à jour en mode « prompt »** (lot 1) : une nouvelle version attend ; le bandeau « Une nouvelle version de l'appli est prête » la lance au clic (`src/app/UpdateBanner.tsx`). `clientsClaim: true` est mis explicitement dans `vite.config.ts` : ne pas le retirer, sinon l'appli ne s'ouvre plus hors ligne après la première visite. Ne pas remettre `skipWaiting: true` : la page se rechargerait au milieu d'une saisie.
+- **Toute écriture de données passe par `DataStore.commit()`** (`src/data/store.ts`) : c'est ce qui note la date du changement et déclenche l'écriture de `potager.json` 3 s plus tard. Les écrans utilisent `src/data/index.ts`, jamais la base directement.
+- **Format de `potager.json` versionné** (`src/data/fileFormat.ts`) : tout changement de forme des données = nouvelle version, migration dans `MIGRATIONS` et test. Au démarrage, la date `changedAt` du fichier est comparée à celle du navigateur : la plus récente gagne, et ce qui est remplacé est d'abord copié dans `sauvegardes/`.
+- **Écriture dans le dossier Drive** : le code est en place et testé (navigateur intégré, dossier privé du navigateur). Reste le test sur un vrai PC avec Google Drive pour ordinateur (critère du lot 1). Replis prévus si Drive refuse : mode « miroir » de Drive, ou export manuel (« Exporter une copie » existe déjà).
 - **Moteur de plan** (lot 3) : il vient de l'appli « Plan du verger » de Julien. Son code n'est pas dans ce dépôt : demande à Julien où il se trouve avant de commencer le lot 3.
 - Le service worker n'est pas actif avec `npm run dev` : tester l'installation et le hors ligne avec `npm run build && npm run preview`.
 
 ## État
 
 - **Lot 0 · Socle** : terminé et publié le 30 novembre 2026 (voir `docs/journal.md`).
-- **Prochain** : lot 1 · Données et sauvegarde. Voir le cahier des charges, section « Découpage en lots ».
+- **Lot 1 · Données et sauvegarde** : code terminé le 1er décembre 2026 (version 0.2.0) ; critère de fin à vérifier par Julien sur son PC avec Google Drive.
+- **Prochain** : lot 2 · Catalogue (ou P2 de la voie rapide), après validation du lot 1 par Julien.

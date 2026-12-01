@@ -193,7 +193,8 @@ export class FolderSync {
       await this.store.replaceAll(file.data, { changedAt: file.changedAt, notify: false });
       await this.recordSaved(file.changedAt, byteLength(text));
     } else if (file.changedAt < browserChangedAt) {
-      await this.keep(folder, 'avant-remplacement', text);
+      // A file this browser wrote itself only lacks the latest changes: no need to keep it.
+      if (file.changedAt !== (await this.lastWrittenChangeAt())) await this.keep(folder, 'avant-remplacement', text);
       await this.write(folder);
     } else {
       await this.recordSaved(file.changedAt, byteLength(text));
@@ -219,9 +220,13 @@ export class FolderSync {
     await folder.write(safetyCopyPath(kind, this.now()), text);
   }
 
-  private async hasUnsavedChanges(): Promise<boolean> {
+  private async lastWrittenChangeAt(): Promise<number> {
     const written = await this.store.getLocal(LAST_WRITTEN_CHANGE_KEY);
-    return (await this.store.lastChangeAt()) > (typeof written === 'number' ? written : 0);
+    return typeof written === 'number' ? written : 0;
+  }
+
+  private async hasUnsavedChanges(): Promise<boolean> {
+    return (await this.store.lastChangeAt()) > (await this.lastWrittenChangeAt());
   }
 
   /** Unsaved browser changes worth a safety copy (an empty browser has nothing to keep). */
