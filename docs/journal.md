@@ -204,7 +204,7 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 ### Fin du lot 3 (étape 3.7)
 
-100. **Version 0.4.0, format de fichier 3 figé.** 154 tests, dont 51 nouveaux sur le plan :
+100. **Version 0.4.0, format de fichier 3 figé.** 154 tests, dont 41 nouveaux sur le plan :
      - moteur : géométrie, vue, fond, mise en page PDF ;
      - domaine : décor, potagers et planches ;
      - données : historique, fond de plan, migration du format 2 au format 3.
