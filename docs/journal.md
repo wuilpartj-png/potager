@@ -225,3 +225,44 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 105. **Hors rotation (R4)** : une espèce vivace, ou une famille sans délai (Rosacées), n'est jamais comptée ni signalée.
 106. **Historique d'une planche (R5, R13)** : celui de toutes les planches qu'elle remplace, à n'importe quelle profondeur.
 107. **Couleur d'une planche pendant un placement** : « trop tôt » passe avant « déjà cultivée » (une culture y est en place ce jour-là). Une planche déjà cultivée reste cliquable : l'appli prévient, elle n'interdit pas (R3).
+
+### Nouvelle organisation (2 décembre 2026)
+
+108. **Échéance** : l'appli est remise à l'ami le **25 décembre 2026**. Le code est gelé le **21 décembre** : rien n'est publié du 21 au 25. À partir du 25, chaque envoi sur `main` arrive chez l'ami : on teste avant chaque envoi, et tout changement du format de fichier passe par une migration testée.
+109. **Nouvel ordre des lots avant Noël** : 4 → 6a Accueil → 5a saisie des récoltes → 6b ouverture de saison → C version cadeau (1.0.0, au plus tard le 21 décembre). Si le lot 6b finit avant le 14 décembre, les lots 5b, 6c et 6d passent avant C, tant que C peut commencer au plus tard le 16. Après Noël : les retours de l'ami d'abord. Le détail est dans la feuille de route du pack de reprise (`FEUILLE-DE-ROUTE.md`, hors du dépôt).
+110. **Les cinq décisions du 2 décembre** (Julien suit les recommandations) :
+     1. **R9 prévient sans bloquer** : placer plus de plants qu'il n'en reste dans un lot affiche un avertissement, comme les rotations (R3). Le cahier des charges disait « on ne peut pas ».
+     2. **Saison 2026 saisie de mémoire** : une mise en place accepte des dates passées, pour que les alertes servent dès 2027. L'ouverture de saison (R15) passe avant Noël.
+     3. **Écrans pas finis masqués dans le menu** pour la remise.
+     4. **Julien installe l'appli avec l'ami** le jour de la remise ; le guide d'une page reste, pour la suite.
+     5. **Assistant de démarrage abandonné** : pour un seul utilisateur, le guide et la procédure de transfert suffisent.
+111. **Méthode d'enchaînement**, demandée par Julien : « je préfère que tu enchaines pour ce projet. Mon objectif est d'avoir une application fonctionnelle. »
+     - une session par lot, qui réalise le lot sans attendre d'accord ;
+     - pour chaque choix, l'option recommandée est prise et notée dans ce journal ;
+     - arrêt et question seulement en cas de risque de donnée personnelle dans le dépôt, d'action irréversible hors du dépôt, ou de critère de fin impossible à tenir ;
+     - ce qui demande le PC de Julien (Drive réel, terrain de l'ami) est noté dans « À vérifier par Julien » et ne bloque pas le lot ;
+     - à chaque étape : `npm run check` au vert, relecture avant le commit, un commit envoyé sur GitHub. En fin de lot : vérification indépendante, bilan ici, version publiée.
+
+### Plan des étapes 4.2 à 4.7
+
+112. **Plan refait le 2 décembre 2026** d'après le cahier des charges, la maquette (Semis, Plan en mode Cultiver, Rotations) et les choix 1.a et 2.b (entrée 102) :
+     - **4.2 Format 4 et lots de semis** : un lot a un lieu (intérieur, serre, dehors), un contenant (plaque, godets, mottes) et « à repiquer » ou non. Règles des lots (R9) et fonctions de données des lots et des mises en place ;
+     - **4.3 Écran Semis** : lots de la saison filtrés par état, fiche du lot (semé, repiqué, mise en place), repiquage, pertes, notes, « Nouveau semis » ;
+     - **4.4 Plan en mode Cultiver** : « Ajouter une culture » depuis un lot, en semis direct ou en plants achetés (R10), à une date passée si besoin ; planches vertes ou orange hachurées pendant le placement (R2, R3), part de planche (R8), avertissement R9 ;
+     - **4.5 Fiche d'une planche** : cultures en place, « Terminer la culture » (date de fin), « Ce qui a poussé ici » ;
+     - **4.6 Écran Rotations** : planches par saison en couleurs de famille, cases hachurées, flèches « suite », familles à éviter l'an prochain ;
+     - **4.7 Fin du lot** : version 0.5.0, documents, vérification indépendante, critère de fin prouvé par un test et dans le navigateur.
+
+### Format 4 et lots de semis (étape 4.2)
+
+113. **Format de fichier 4** (`src/data/migrations.ts`, même migration pour le fichier et la base du navigateur, version 4) : le lot de semis reçoit `place` (intérieur, serre, dehors), `container` (plaque, godets, mottes) et `toTransplant`. L'ancien champ `place` mélangeait les deux : godets et plaque deviennent « intérieur », la serre garde une plaque. Un ancien lot est « à repiquer ».
+114. **États d'un lot** (`src/domain/sowing.ts`), d'après la maquette :
+     - « À repiquer » : à repiquer, pas encore repiqué ;
+     - « Prêt à planter » : repiqué, il reste des plants ;
+     - « En pépinière » : sans repiquage, il reste des plants ;
+     - « Mis en place » : plus aucun plant à placer ;
+     - « Plus de plants » : tous perdus avant d'être placés.
+115. **Compte des plants (R9)** : plants à placer = plants repiqués (ou graines semées, sans repiquage) − pertes − plants placés. Le repiquage recompte les plants : les pertes notées avant sont comprises dans ce nombre, elles repartent donc de 0. Placer plus de plants qu'il n'en reste avertit sans bloquer (entrée 110, décision 1).
+116. **Variété laissée vide** : la culture prend une variété « Non précisée » de l'espèce, créée au besoin, et s'affiche sous le nom de l'espèce seule (« Ail »). Une variété tapée qui existe déjà (sans tenir compte des majuscules) est reprise, sinon elle est créée. Raison : le modèle garde une variété pour chaque lot et chaque culture, sans changer les règles de rotation.
+117. **Contrôles dans la couche données** : les écrans vérifient ce qui est tapé, et `src/data/cropData.ts` refuse sans rien écrire un nombre qui n'est pas entier, une date impossible ou une fin avant le début. Décocher « à repiquer » garde la date et le nombre du repiquage, qui reviennent si on recoche.
+118. **Mises en place hors de l'historique du plan** : « Annuler » du plan ne défait pas un semis ou une culture. Un lot dont des plants ont été placés, et une culture qui a des récoltes, ne se suppriment pas.

@@ -115,7 +115,7 @@ Règles de rotation :
 Règles ajoutées pendant la maquette :
 
 1. **R8** : une planche peut porter plusieurs cultures dans la même saison, à la suite ou côte à côte. La part occupée se note simplement : entière, 1/2, 1/3 ou 1/4.
-2. **R9** : le nombre de plants est suivi d'un bout à l'autre : graines semées, plants repiqués, pertes, plants placés. On ne peut pas placer plus de plants qu'il n'en reste dans un lot.
+2. **R9** : le nombre de plants est suivi d'un bout à l'autre : graines semées, plants repiqués, pertes, plants placés. Placer plus de plants qu'il n'en reste dans un lot donne un avertissement, sans bloquer (décision du 2 décembre 2026, voir le journal ; la première version disait « on ne peut pas »).
 3. **R10** : les semis directs et les plants achetés se créent depuis le plan, sur la planche. Ils ne passent pas par l'écran Semis.
 4. **R11** : la saisie d'une récolte ne propose que les cultures en place à la date choisie.
 5. **R12** : l'unité de récolte se souvient de la dernière utilisée pour chaque espèce. Les kilos et les pièces sont totalisés à part, sans conversion.

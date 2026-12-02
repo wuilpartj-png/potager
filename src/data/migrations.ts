@@ -63,6 +63,24 @@ export function gardenV3(row: Row, index: number): Row {
   };
 }
 
+/**
+ * Version 4: a sowing batch follows the mockup (lot 4, choice 1.a): a place (indoors, greenhouse,
+ * outdoors), a container (tray, pots, plugs) and whether it is transplanted. The old "place" mixed
+ * both: pots and tray were indoors, the greenhouse used a tray.
+ */
+export function sowingBatchV4(row: Row): Row {
+  if (typeof row.container === 'string' && typeof row.toTransplant === 'boolean') return row;
+  const old = row.place;
+  const place = old === 'greenhouse' || old === 'outdoors' ? old : 'indoors';
+  const container = old === 'pots' ? 'pots' : old === 'plugs' ? 'plugs' : 'tray';
+  return {
+    ...row,
+    place,
+    container: typeof row.container === 'string' ? row.container : container,
+    toTransplant: typeof row.toTransplant === 'boolean' ? row.toTransplant : true,
+  };
+}
+
 function mapRows(data: Row, table: string, change: (row: Row, index: number) => Row): unknown {
   const rows = data[table];
   return Array.isArray(rows) ? rows.map((row: unknown, i) => (isObject(row) ? change(row, i) : row)) : rows;
@@ -77,4 +95,5 @@ export const FILE_MIGRATIONS: Readonly<Record<number, (data: Row) => Row>> = {
     decor: mapRows(data, 'decor', decorV3),
     gardens: mapRows(data, 'gardens', gardenV3),
   }),
+  3: (data) => ({ ...data, sowingBatches: mapRows(data, 'sowingBatches', sowingBatchV4) }),
 };

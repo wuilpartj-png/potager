@@ -12,13 +12,16 @@ import {
   type Family,
   type Garden,
   type Id,
+  type Planting,
   type Preferences,
+  type SowingBatch,
   type Species,
   type Terrain,
   type Variety,
 } from '../domain/model.ts';
 import { listBackups, writeWeeklyBackup, type BackupCopy } from './backups.ts';
 import * as catalogData from './catalogData.ts';
+import * as cropData from './cropData.ts';
 import type { FamilyPatch, SpeciesInput, VarietyInput } from './catalogData.ts';
 import { PotagerDatabase } from './db.ts';
 import { MAX_FILE_BYTES, MESSAGES as FILE_MESSAGES, FileFormatError } from './fileFormat.ts';
@@ -142,6 +145,40 @@ export const saveVariety = (input: VarietyInput & { id?: Id | undefined }) => ca
 /** False when the variety is in use: it then stays. */
 export const deleteVariety = (id: Id) => catalogData.deleteVariety(dataStore, id);
 export type { SpeciesInput, VarietyInput } from './catalogData.ts';
+
+export interface Growing {
+  /** Every bed, archived ones included: they carry the history of the beds that replace them (R5). */
+  beds: Bed[];
+  plantings: Planting[];
+  batches: SowingBatch[];
+}
+
+/** Beds, crops placed on them and sowing batches, kept up to date; undefined while loading. */
+export function useGrowing(): Growing | undefined {
+  const [value, setValue] = useState<Growing>();
+  useEffect(() => {
+    const { db } = dataStore;
+    const subscription = liveQuery(async () => ({
+      beds: await db.beds.toArray(),
+      plantings: await db.plantings.toArray(),
+      batches: await db.sowingBatches.toArray(),
+    })).subscribe({ next: setValue });
+    return () => subscription.unsubscribe();
+  }, []);
+  return value;
+}
+
+export const saveBatch = (input: cropData.BatchInput & { id?: Id | undefined }) => cropData.saveBatch(dataStore, input);
+export const transplantBatch = (id: Id, on: string, plants: number) => cropData.transplantBatch(dataStore, id, on, plants);
+export const recordLoss = (id: Id, plants: number) => cropData.recordLoss(dataStore, id, plants);
+export const updateBatchNotes = (id: Id, notes: string) => cropData.updateBatchNotes(dataStore, id, notes);
+/** False when crops were placed from the batch: it then stays. */
+export const deleteBatch = (id: Id) => cropData.deleteBatch(dataStore, id);
+export const addPlanting = (input: cropData.PlantingInput) => cropData.addPlanting(dataStore, input);
+export const endPlanting = (id: Id, endOn: string | null) => cropData.endPlanting(dataStore, id, endOn);
+/** False when the crop has harvests: it then stays. */
+export const deletePlanting = (id: Id) => cropData.deletePlanting(dataStore, id);
+export type { BatchInput, CropChoice, PlantingInput } from './cropData.ts';
 
 /** Changes of the plan, with "Annuler" and "Rétablir". */
 export const planHistory = new PlanHistory(dataStore);

@@ -1,5 +1,5 @@
 /**
- * Data model (docs/cahier-des-charges.md › Modèle de données), file format 3 (src/data/fileFormat.ts).
+ * Data model (docs/cahier-des-charges.md › Modèle de données), file format 4 (src/data/fileFormat.ts).
  * Pure types and defaults: no React, no Dexie.
  *
  * Every object has a unique id and a modification date, to prepare the PC/phone sync of V2.
@@ -188,16 +188,24 @@ export interface Variety extends Entity {
   notes: string;
 }
 
-export type SowingPlace = 'pots' | 'tray' | 'greenhouse';
+/** Where the seeds were sown (file format 4, mockup: Semis). */
+export type SowingPlace = 'indoors' | 'greenhouse' | 'outdoors';
+
+/** What they were sown in (file format 4). */
+export type SowingContainer = 'tray' | 'pots' | 'plugs';
 
 /** Seeds sown in pots, in a tray or in the greenhouse ("lot de semis"). */
 export interface SowingBatch extends Entity {
   varietyId: Id;
   sownOn: IsoDate;
   place: SowingPlace;
+  container: SowingContainer;
   seedsSown: number;
+  /** False when the plants go to the bed without being transplanted first ("Sans repiquage"). */
+  toTransplant: boolean;
   transplantedOn: IsoDate | null;
   plantsTransplanted: number | null;
+  /** R9: plants lost since the last step (sowing, or transplanting, which counts the plants again). */
   losses: number;
   notes: string;
 }

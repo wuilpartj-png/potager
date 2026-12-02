@@ -37,6 +37,18 @@ describe('PotagerDatabase', () => {
     expect(await upgraded.species.get('sp-1')).toMatchObject({ name: 'Tomate', notes: '' });
     await upgraded.delete();
   });
+
+  it('gives a place, a container and "to transplant" to the sowing batches of a version 3 browser', async () => {
+    const name = `test-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(3).stores({ sowingBatches: 'id, varietyId, sownOn' });
+    await old.table('sowingBatches').put({ id: 'lot-1', updatedAt: 1, varietyId: 'v', sownOn: '2026-03-01', place: 'pots', seedsSown: 6 });
+    old.close();
+
+    const upgraded = new PotagerDatabase(name);
+    expect(await upgraded.sowingBatches.get('lot-1')).toMatchObject({ place: 'indoors', container: 'pots', toTransplant: true });
+    await upgraded.delete();
+  });
 });
 
 describe('DataStore', () => {

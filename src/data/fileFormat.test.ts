@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { sowingBatchV4 } from './migrations.ts';
 import {
   CURRENT_FORMAT_VERSION,
   FileFormatError,
@@ -43,7 +44,7 @@ describe('potager.json format', () => {
   it('writes the app name, the format version and every table', () => {
     const file = JSON.parse(serialize(emptySnapshot(), changedAt, '0.2.0'));
     expect(file.app).toBe('mon-potager');
-    expect(file.formatVersion).toBe(3);
+    expect(file.formatVersion).toBe(4);
     expect(file.changedAt).toBe('2026-12-01T14:02:00.000Z');
     expect(Object.keys(file.data)).toEqual([...DATA_TABLES]);
   });
@@ -119,6 +120,29 @@ describe('potager.json format', () => {
     expect(data.decor[0]?.kind).toBe('water');
     expect(data.gardens[0]).toMatchObject({ position: { x: 3, y: 5 }, width: 4, length: 6, rotation: 0, letter: 'A', layout: null });
     expect(data.gardens[0]).not.toHaveProperty('outline');
+  });
+
+  it('reads a version 3 file: a sowing batch gets a place, a container and "to transplant"', () => {
+    const batch = { id: 'lot', updatedAt: 1, varietyId: 'v', sownOn: '2026-03-01', seedsSown: 20, losses: 0, notes: '' };
+    const text = fileText({
+      formatVersion: 3,
+      data: {
+        sowingBatches: [
+          { ...batch, id: 'a', place: 'pots' },
+          { ...batch, id: 'b', place: 'tray' },
+          { ...batch, id: 'c', place: 'greenhouse' },
+        ],
+      },
+    });
+    const rows = parse(text).data.sowingBatches.map(({ id, place, container, toTransplant }) => ({ id, place, container, toTransplant }));
+    expect(rows).toEqual([
+      { id: 'a', place: 'indoors', container: 'pots', toTransplant: true },
+      { id: 'b', place: 'indoors', container: 'tray', toTransplant: true },
+      { id: 'c', place: 'greenhouse', container: 'tray', toTransplant: true },
+    ]);
+    // A batch already in format 4 is left as it is.
+    const v4 = { ...batch, place: 'outdoors', container: 'plugs', toTransplant: false };
+    expect(sowingBatchV4(v4)).toEqual(v4);
   });
 
   it('refuses an older file when a migration step is missing', () => {

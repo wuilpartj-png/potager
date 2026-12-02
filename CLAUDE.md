@@ -16,6 +16,7 @@ Appli de gestion de potager pour un ami de Julien (le développeur) : semis, rep
 2. `docs/DESIGN.md` : il fait foi pour le visuel (couleurs, typographie, composants, contrastes, ton des textes).
 3. La maquette (14 écrans, style C « Potager illustré ») : modèle pour la disposition et les textes. Si elle diffère du DESIGN.md, le DESIGN.md gagne. Des captures et le HTML de chaque écran sont dans le pack de reprise (`maquette/`), et en ligne : https://claude.ai/artifact/XnLA4hEvdEwPFELwFJCef4
 4. `docs/journal.md` : les décisions déjà prises. **Ajoute une entrée pour chaque nouvelle décision.**
+5. La feuille de route (`F:\DOCUMENTS\claude code\Mon Potager\potager-pack\FEUILLE-DE-ROUTE.md`, hors du dépôt) : l'ordre des lots, les échéances (remise à l'ami le 25 décembre 2026, code gelé le 21) et la méthode d'enchaînement. Résumé dans le journal (entrées 108 à 111).
 
 ## Commandes
 
@@ -54,9 +55,9 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 
 ## Règles de travail
 
-1. **Avance étape par étape.** Quand tu présentes des choix à Julien, numérote les points et les options (1.a, 1.b…) pour qu'il réponde vite. Présente le plan d'un lot (fichiers, dépendances, versions) et attends son accord avant de coder.
+1. **Enchaîne sans attendre d'accord** (décision de Julien du 2 décembre 2026 : « je préfère que tu enchaines pour ce projet. Mon objectif est d'avoir une application fonctionnelle. »). Une session par lot. Pour chaque choix, prends l'option recommandée, note-la dans `docs/journal.md` et continue. Arrête-toi pour demander **seulement** en cas de risque de donnée personnelle dans le dépôt, d'action irréversible hors du dépôt, ou de critère de fin impossible à tenir. Ce qui demande le PC de Julien (Drive réel, terrain de l'ami) va dans le journal, rubrique « À vérifier par Julien », et ne bloque pas le lot. Si tu présentes des choix à Julien, numérote les points et les options (1.a, 1.b…).
 2. **Reprends Julien** s'il se trompe ou s'il est flou.
-3. **Ne pas anticiper les lots suivants** sans accord.
+3. **Ne pas anticiper les lots suivants** : l'ordre et le contenu des lots sont ceux de la feuille de route.
 4. **Un commit par étape terminée**, message clair en anglais, préfixé `Lot N · `. `npm run check` doit passer. Envoie sur GitHub à la fin de chaque étape.
 5. **Aucune donnée personnelle dans le dépôt** : ni adresse, ni plan du terrain, ni capture Google Maps, ni nom de l'ami, y compris dans les exemples et les tests. Les données d'exemple sont inventées. Le `.gitignore` bloque `potager.json`, `fond-de-plan.*` et `sauvegardes/`.
 6. **Auteur des commits** : `wuilpartj-png <wuilpartj-png@users.noreply.github.com>` (pas d'e-mail personnel dans l'historique public).
@@ -78,7 +79,7 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 
 - **Mise à jour en mode « prompt »** (lot 1) : une nouvelle version attend ; le bandeau « Une nouvelle version de l'appli est prête » la lance au clic (`src/app/UpdateBanner.tsx`). `clientsClaim: true` est mis explicitement dans `vite.config.ts` : ne pas le retirer, sinon l'appli ne s'ouvre plus hors ligne après la première visite. Ne pas remettre `skipWaiting: true` : la page se rechargerait au milieu d'une saisie.
 - **Toute écriture de données passe par `DataStore.commit()`** (`src/data/store.ts`) : c'est ce qui note la date du changement et déclenche l'écriture de `potager.json` 3 s plus tard. Les écrans utilisent `src/data/index.ts`, jamais la base directement.
-- **Format de `potager.json` versionné** (`src/data/fileFormat.ts`, version 2 depuis le lot 2) : tout changement de forme des données = nouvelle version, migration dans `MIGRATIONS` et test. La base du navigateur (`db.ts`) suit avec sa propre version et la même migration.
+- **Format de `potager.json` versionné** (`src/data/fileFormat.ts`, version 4 depuis le lot 4) : tout changement de forme des données = nouvelle version, migration dans `MIGRATIONS` et test. La base du navigateur (`db.ts`) suit avec sa propre version et la même migration.
 - **Catalogue de départ** (`src/domain/catalog.ts`, lot 2) : identifiants fixes. `DataStore.ensureDefaults()` ajoute ce qui manque, sans toucher à l'existant et **sans passer par `commit()`**. Ainsi, un navigateur neuf ne paraît jamais plus récent que le fichier du dossier. Ne pas le changer en modification ordinaire. Si la suppression d'espèces arrive, retenir les espèces de départ supprimées (sinon elles reviennent).
 - **Couleurs de famille** : classe `family family--<colorKey>` (`src/ui/families.css`), puis `var(--family-surface)`, `var(--family-text)`, `var(--family-bar)`. Une nouvelle famille demande ses trois couleurs dans DESIGN.md puis `tokens.css` : le test de contraste échoue sinon. Au démarrage, la date `changedAt` du fichier est comparée à celle du navigateur : la plus récente gagne, et ce qui est remplacé est d'abord copié dans `sauvegardes/`.
 - **Écriture dans le dossier Drive** : vérifiée le 1er décembre 2026 sur le PC de Julien avec Google Drive pour ordinateur (mode « streaming », dossier dans « Mon Drive »). Les écritures, les copies et la restauration marchent, et Drive les envoie en ligne. Si un autre PC pose problème : mode « miroir » de Drive, ou export manuel (« Exporter une copie »).
