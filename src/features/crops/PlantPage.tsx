@@ -6,6 +6,7 @@ import { ROTATION_SOURCES } from '../../domain/catalog.ts';
 import { DEMAND_LABELS, KIND_LABELS, byName, outOfRotation } from '../../domain/catalogView.ts';
 import type { Family, Species } from '../../domain/model.ts';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
+import { GardenCard } from './GardenCard.tsx';
 import { NotesCard } from './NotesCard.tsx';
 import { SpeciesDialog } from './SpeciesDialog.tsx';
 import { VarietiesCard } from './VarietiesCard.tsx';
@@ -64,14 +65,17 @@ export function PlantPage() {
           <VarietiesCard species={species} varieties={varieties} />
           <NotesCard species={species} />
         </div>
-        <aside className="card plant__later" aria-labelledby="plant-later-title">
-          <h2 id="plant-later-title">Prévu pour la V2</h2>
-          <ul>
-            <li>Associations, avec leur source et leur niveau de preuve</li>
-            <li>Périodes de semis et de plantation</li>
-            <li>Espacement et rendement attendu</li>
-          </ul>
-        </aside>
+        <div className="plant__side">
+          <GardenCard species={species} catalog={catalog} />
+          <aside className="card plant__later" aria-labelledby="plant-later-title">
+            <h2 id="plant-later-title">Prévu pour la V2</h2>
+            <ul>
+              <li>Associations, avec leur source et leur niveau de preuve</li>
+              <li>Périodes de semis et de plantation</li>
+              <li>Espacement et rendement attendu</li>
+            </ul>
+          </aside>
+        </div>
       </div>
     </div>
   );

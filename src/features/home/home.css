@@ -83,6 +83,11 @@
   color: var(--color-text);
 }
 
+.home-counter--harvests {
+  background: var(--color-status-alert-surface);
+  color: var(--color-status-alert-text);
+}
+
 .home__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
@@ -229,4 +234,21 @@
 .garden-preview__plant {
   fill: var(--color-surface);
   fill-opacity: 0.7;
+}
+
+/* Dernières récoltes (mockup: Accueil). */
+.latest-harvests__date {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.latest-harvests__name {
+  font: var(--font-body-strong);
+}
+
+.latest-harvests__quantity {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--color-primary);
+  font: var(--font-body-strong);
 }

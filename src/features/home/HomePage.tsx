@@ -1,7 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
-import { useCatalog, useGrowing, usePlan, type Plan } from '../../data/index.ts';
+import { useCatalog, useGrowing, useHarvests, usePlan, type Plan } from '../../data/index.ts';
+import { filterHarvests, formatQuantity, formatTotals, harvestRows, harvestTotals, type HarvestRow } from '../../domain/harvest.ts';
 import { homeSummary, type BatchToDo, type CropInPlace, type HomeSummary } from '../../domain/home.ts';
 import type { SowingContainer, SowingPlace } from '../../domain/model.ts';
 import { seasonOf } from '../../domain/rotation.ts';
@@ -14,9 +15,12 @@ import './home.css';
 /** Lines of "À faire bientôt" shown before "Voir les semis". */
 const MAX_TODO = 6;
 
+/** Lines of "Dernières récoltes". */
+const LATEST_HARVESTS = 5;
+
 /**
- * Accueil (mockup: Accueil): counters, what to do soon with its actions, crops in place and the
- * state of the saving. "Dernières récoltes" and the harvest counter come with lot 5a.
+ * Accueil (mockup: Accueil): counters, what to do soon with its actions, the latest harvests, crops
+ * in place and the state of the saving.
  */
 export function HomePage() {
   useEffect(() => {
@@ -25,10 +29,15 @@ export function HomePage() {
   const catalog = useCatalog();
   const growing = useGrowing();
   const plan = usePlan();
+  const harvests = useHarvests();
   const today = todayIso();
   const summary = useMemo(
     () => (catalog && growing ? homeSummary({ ...catalog, ...growing, on: today }) : null),
     [catalog, growing, today],
+  );
+  const rows = useMemo(
+    () => (catalog && growing && harvests ? harvestRows({ ...catalog, ...growing, harvests }) : null),
+    [catalog, growing, harvests],
   );
 
   return (
@@ -38,14 +47,15 @@ export function HomePage() {
         <span className="home__date">{formatLongDate(Date.now())}</span>
       </div>
 
-      {!summary ? (
+      {!summary || !rows ? (
         <p className="hint">Chargement…</p>
       ) : (
         <>
-          <Counters summary={summary} />
+          <Counters summary={summary} rows={rows} season={seasonOf(today)} />
           <div className="home__layout">
             <div className="home__column">
               <ToDoCard summary={summary} season={seasonOf(today)} />
+              <LatestHarvests rows={rows} season={seasonOf(today)} />
             </div>
             <div className="home__column">
               <InPlaceCard summary={summary} plan={plan} season={seasonOf(today)} />
@@ -58,7 +68,7 @@ export function HomePage() {
   );
 }
 
-function Counters({ summary }: { summary: HomeSummary }) {
+function Counters({ summary, rows, season }: { summary: HomeSummary; rows: HarvestRow[]; season: number }) {
   const toTransplant = summary.toTransplant.length;
   const ready = summary.readyToPlant.length;
   const inPlace = summary.inPlace.length;
@@ -76,7 +86,80 @@ function Counters({ summary }: { summary: HomeSummary }) {
         <span className="home-counter__value">{inPlace}</span>
         <span className="home-counter__label">{inPlace > 1 ? 'cultures en place' : 'culture en place'}</span>
       </Link>
+      <HarvestCounter rows={rows} season={season} />
     </div>
+  );
+}
+
+/**
+ * "2,4 kg récoltés en 2027 (+ 6 pièces)": the weight first, the other units beside it, never
+ * converted (R12).
+ */
+function HarvestCounter({ rows, season }: { rows: HarvestRow[]; season: number }) {
+  const totals = harvestTotals(filterHarvests(rows, { season }).map((r) => r.harvest));
+  let value = '0';
+  let label = `récolte en ${season}`;
+  let rest = '';
+  if (totals.kg > 0) {
+    value = formatTotals({ ...totals, pieces: 0, bunches: 0 });
+    label = `récoltés en ${season}`;
+    rest = formatTotals({ ...totals, kg: 0 });
+  } else if (totals.pieces > 0) {
+    value = totals.pieces.toLocaleString('fr-FR');
+    label = `${totals.pieces > 1 ? 'pièces récoltées' : 'pièce récoltée'} en ${season}`;
+    rest = formatTotals({ ...totals, kg: 0, pieces: 0 });
+  } else if (totals.bunches > 0) {
+    value = totals.bunches.toLocaleString('fr-FR');
+    label = `${totals.bunches > 1 ? 'bottes récoltées' : 'botte récoltée'} en ${season}`;
+  }
+  return (
+    <Link to={`/recoltes?saison=${season}`} className="home-counter home-counter--harvests">
+      <span className="home-counter__value">{value}</span>
+      <span className="home-counter__label">
+        {label}
+        {rest !== 'rien' && rest !== '' && ` (+ ${rest})`}
+      </span>
+    </Link>
+  );
+}
+
+/** "Dernières récoltes" (mockup: Accueil), under "À faire bientôt". */
+function LatestHarvests({ rows, season }: { rows: HarvestRow[]; season: number }) {
+  const latest = rows.slice(0, LATEST_HARVESTS);
+  return (
+    <section className="card" aria-labelledby="latest-harvests-title">
+      <div className="card__head">
+        <h2 id="latest-harvests-title">Dernières récoltes</h2>
+        <Link to="/recoltes" className="home__link">
+          {latest.length ? 'Tout voir' : 'Ajouter une récolte'}
+        </Link>
+      </div>
+      {latest.length === 0 ? (
+        <p className="hint">Aucune récolte notée pour l'instant. Elles apparaîtront ici, les plus récentes en premier.</p>
+      ) : (
+        <table className="data-table latest-harvests">
+          <caption className="visually-hidden">Les {latest.length} dernières récoltes</caption>
+          <thead className="visually-hidden">
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Culture</th>
+              <th scope="col">Planche</th>
+              <th scope="col">Quantité</th>
+            </tr>
+          </thead>
+          <tbody>
+            {latest.map((row) => (
+              <tr key={row.harvest.id}>
+                <td className="latest-harvests__date">{day(row.harvest.harvestedOn, season)}</td>
+                <td className="latest-harvests__name">{row.name}</td>
+                <td>{row.bedCode && <span className="badge-plot">{row.bedCode}</span>}</td>
+                <td className="latest-harvests__quantity">{formatQuantity(row.harvest.quantity, row.harvest.unit)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
   );
 }
 
