@@ -210,3 +210,4 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
      - données : historique, fond de plan, migration du format 2 au format 3.
 
      Tout a été essayé dans le navigateur intégré, avec une capture et un PDF inventés. On y a importé, calé à l'échelle, tracé le contour avec les côtés mesurés, placé le décor, les cotes et les textes, découpé et redécoupé un potager, annulé, rétabli, et exporté en PDF avec et sans fond. Le critère de fin reste à vérifier par Julien sur son PC, avec la capture du terrain de l'ami (option 2.a).
+101. **Critère de fin vérifié le 2 décembre 2026** par Julien sur son PC : le terrain de l'ami est dessiné à l'échelle sur sa capture, avec ses quatre potagers. La capture reste dans le dossier Potager de son Drive, hors du dépôt. Le lot 3 est terminé (version 0.4.0).
