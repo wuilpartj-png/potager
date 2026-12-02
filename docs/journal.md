@@ -337,3 +337,17 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 144. **Aperçu du potager** (`src/features/home/GardenPreview.tsx`), en haut de la carte « En place » : le plan en petit, sans la capture de fond (plus léger, et lisible seul). On y voit le terrain, le décor, les potagers et les planches, dessinés par le même code que l'écran Plan (`PlanDrawing`). Le cadrage est celui du bouton « Tout voir » du plan (`planBounds`, déplacé dans `src/features/plan/planBounds.ts`). Sa hauteur est limitée à 360 px, et l'aperçu ne réagit pas à la souris : « Ouvrir le plan » mène au vrai plan.
 145. **Planche occupée** : couverte de la couleur de la famille de chaque culture en place, avec des plantes en points clairs. Son code est sur une étiquette blanche, comme pendant un placement. Plusieurs cultures se partagent la longueur selon leur part (R8) : une demi-planche laisse l'autre moitié en terre. Une planche libre reste en terre avec ses lignes. L'état ne repose donc pas sur la couleur seule. La liste en dessous donne le nom de chaque culture.
+
+### Fin du lot 6a (étape 6a.4)
+
+146. **Lot 6a terminé le 2 décembre 2026, version 0.6.0** (format de fichier 4 inchangé). Critère de fin vérifié :
+     - par un test (`src/domain/home.test.ts`, « end criterion of lot 6a ») : avec des lots et des cultures inventés, l'Accueil compte les plants à repiquer et les lots prêts à planter, et liste les cultures en place ce jour-là, sans celles qui sont terminées ou pas encore plantées ;
+     - dans le navigateur, avec des données inventées (deux potagers, quatre lots, cinq cultures) : l'Accueil montre « 2 lots à repiquer », « 1 lot prêt à planter » et « 5 cultures en place ». « À faire bientôt » donne la laitue à mettre en place, puis les poireaux et les choux à repiquer ; « Repiquer » ouvre la fenêtre de repiquage du bon lot. L'aperçu colore les planches occupées, la culture terminée laisse sa planche en terre, et la demi-planche de laitue n'en couvre que la moitié.
+147. **Laissé pour plus tard** : « Dernières récoltes » et le compteur des récoltes (lot 5a, entrée 139), le bandeau des gelées (R16, lot 6c), le sélecteur de saison de l'Accueil (entrée 139).
+
+### À vérifier par Julien (lot 6a)
+
+148. Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 0.6.0 :
+     - l'Accueil s'ouvre sans erreur et l'état de la sauvegarde dit « Données à l'abri », avec l'heure du dernier enregistrement et la date de la copie de la semaine ;
+     - l'aperçu reste lisible avec le vrai terrain et ses quatre potagers (taille des codes de planche, cadrage) ;
+     - les cultures de 2026 notées de mémoire apparaissent dans « En place » si elles ne sont pas terminées.
