@@ -1,0 +1,98 @@
+/* Récoltes screen (mockup: Recoltes). Tokens only. */
+
+.harvests {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.harvests__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+}
+
+/* Quick entry: the warm box of the mockup, the screen's one orange action inside. */
+.quick-entry {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  border-radius: var(--radius-card);
+  background: var(--color-status-warn-surface);
+  color: var(--color-status-warn-text);
+}
+
+.quick-entry h2 {
+  color: var(--color-status-warn-text);
+}
+
+.quick-entry__form {
+  display: grid;
+  grid-template-columns: 150px minmax(200px, 2fr) 100px 110px minmax(140px, 1.4fr) auto;
+  gap: var(--space-md);
+  align-items: end;
+}
+
+@media (max-width: 1100px) {
+  .quick-entry__form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.quick-entry .select,
+.quick-entry .input {
+  width: 100%;
+  min-width: 0;
+}
+
+/* DESIGN.md › Champs: the quantity of a harvest has an orange border when focused. */
+.quick-entry__quantity .input:focus {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 0;
+}
+
+.quick-entry__done {
+  font: var(--font-label-strong);
+}
+
+.quick-entry__hint {
+  font: var(--font-caption);
+}
+
+.harvests__count {
+  margin-left: var(--space-xs);
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+.harvests__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.harvest-table__name {
+  font: var(--font-body-strong);
+}
+
+.harvest-table__quantity {
+  text-align: right;
+  white-space: nowrap;
+  font: var(--font-body-strong);
+}
+
+th.harvest-table__quantity {
+  text-align: right;
+}
+
+.harvest-table__note {
+  color: var(--color-text-muted);
+}
+
+.harvests__reset {
+  align-self: flex-start;
+  font: var(--font-label-strong);
+}

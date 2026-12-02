@@ -59,6 +59,7 @@ const textPairs: Array<[text: string, background: string]> = [
   ['accent-strong', 'surface-muted'],
   // Rotations: families to avoid, and a crop placed despite the alert (hatched with white).
   ['status-alert-text', 'surface'],
+  ['status-danger-text', 'status-warn-surface'],
   // Accueil: a batch to transplant in "À faire bientôt" (name and detail).
   ['text', 'status-warn-surface'],
   ['text-muted', 'status-warn-surface'],
