@@ -211,3 +211,17 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
      Tout a été essayé dans le navigateur intégré, avec une capture et un PDF inventés. On y a importé, calé à l'échelle, tracé le contour avec les côtés mesurés, placé le décor, les cotes et les textes, découpé et redécoupé un potager, annulé, rétabli, et exporté en PDF avec et sans fond. Le critère de fin reste à vérifier par Julien sur son PC, avec la capture du terrain de l'ami (option 2.a).
 101. **Critère de fin vérifié le 2 décembre 2026** par Julien sur son PC : le terrain de l'ami est dessiné à l'échelle sur sa capture, avec ses quatre potagers. La capture reste dans le dossier Potager de son Drive, hors du dépôt. Le lot 3 est terminé (version 0.4.0).
+
+## Lot 4 · Cultiver et rotations
+
+102. **Plan du lot validé le 2 décembre 2026**, avec deux choix de Julien :
+     - **1.a** : le lot de semis suit la maquette (lieu, contenant, « à repiquer » ou non). Cela demande le format de fichier 4, avec sa migration ;
+     - **2.b** : la carte « Dans ton jardin » de la fiche plante attend le lot 5, avec les récoltes.
+
+### Règles de rotation (étape 4.1)
+
+103. **Calcul du retour** : une famille de délai D, présente sur une planche en année Y, peut revenir en Y + D. L'alerte (R2) donne la famille, la dernière année, le délai et l'année de retour. Seules les saisons passées comptent : deux cultures de la même famille dans la même saison ne déclenchent rien.
+104. **Une culture sans date de fin est en place** : elle compte jusqu'à la saison en cours (R7). Une culture qui commence plus tard compte seulement dans sa saison de départ.
+105. **Hors rotation (R4)** : une espèce vivace, ou une famille sans délai (Rosacées), n'est jamais comptée ni signalée.
+106. **Historique d'une planche (R5, R13)** : celui de toutes les planches qu'elle remplace, à n'importe quelle profondeur.
+107. **Couleur d'une planche pendant un placement** : « trop tôt » passe avant « déjà cultivée » (une culture y est en place ce jour-là). Une planche déjà cultivée reste cliquable : l'appli prévient, elle n'interdit pas (R3).
