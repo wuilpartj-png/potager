@@ -307,3 +307,16 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
      - un semis, un repiquage, puis « Mettre en place sur le plan » sur une planche du vrai terrain, enregistrés dans le dossier Drive ;
      - une culture ancienne notée à une date passée, puis terminée : elle apparaît dans l'historique de la planche et dans Rotations ;
      - l'écran Rotations reste lisible avec les quatre potagers de l'ami (filtre « Potager »).
+
+## Lot 6a · Accueil
+
+136. **Plan du lot, fait le 2 décembre 2026** d'après la feuille de route, le cahier des charges (module Accueil) et la maquette (Accueil) :
+     - **6a.1 Calculs de l'Accueil** (`src/domain/home.ts`) : lots à repiquer, lots prêts à planter, cultures en place à une date, avec leurs tests ;
+     - **6a.2 Écran Accueil** : compteurs, « À faire bientôt » avec ses actions, cultures en place, état de la sauvegarde ;
+     - **6a.3 Aperçu du potager** : le plan en petit, les planches occupées aux couleurs de leur famille ;
+     - **6a.4 Fin du lot** : version 0.6.0, documents, vérification indépendante, critère de fin prouvé par un test et dans le navigateur.
+
+### Calculs de l'Accueil (étape 6a.1)
+
+137. **« À faire bientôt »** reprend deux états des lots (entrée 114) : « À repiquer » et « Prêt à planter ». Un lot « En pépinière » (sans repiquage) n'y est pas : rien ne dit quand ses plants sont assez grands, et l'écran Semis les montre déjà. Un lot semé après le jour affiché ne compte pas encore ; pour le reste, un lot est dans l'état noté (le jour affiché est aujourd'hui). Le travail le plus ancien vient en premier : semis le plus ancien pour le repiquage, repiquage le plus ancien pour la mise en place.
+138. **Cultures en place** : celles qui ont commencé ce jour-là ou avant, et qui ne sont pas terminées (le jour de fin compte encore). Elles sont triées par code de planche dans l'ordre naturel (A2 avant A10), puis par date de mise en place. Une culture restée sur une planche retirée du plan apparaît sur les planches qui la remplacent (R5, R13). Si aucune ne la remplace, elle garde le code de son ancienne planche, mais ne paraît pas sur l'aperçu. Une planche en service garde ses propres cultures.
