@@ -707,3 +707,47 @@
 .bed-chip[aria-pressed='true'] {
   border-color: var(--color-status-ok-text);
 }
+
+/* "Ce qui a poussé ici": season badge in the family color, hatched border for a crop placed despite the alert (R3). */
+.bed-history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.bed-history li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.bed-history__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.season-badge {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--family-surface);
+  color: var(--family-text);
+  font: var(--font-caption);
+  font-weight: 800;
+}
+
+.season-badge--despite {
+  border: 2px dashed var(--color-accent);
+}
+
+.crop-list .button-row {
+  margin-top: var(--space-xs);
+}

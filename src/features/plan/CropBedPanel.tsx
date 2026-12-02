@@ -1,6 +1,9 @@
-import type { Catalog } from '../../data/index.ts';
+import { useEffect, useState } from 'react';
+import { deletePlanting, endPlanting, type Catalog } from '../../data/index.ts';
 import type { Bed, IsoDate, Planting } from '../../domain/model.ts';
-import { SHARE_LABELS, cropName } from '../../domain/sowing.ts';
+import { SHARE_LABELS, cropName, endDateError } from '../../domain/sowing.ts';
+import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
+import { FormDialog } from '../../ui/FormDialog.tsx';
 import { formatDay, formatMeters } from '../../ui/format.ts';
 
 /** "Tomate Cœur de bœuf" for a crop on a bed. */
@@ -8,6 +11,13 @@ export function plantingName(catalog: Catalog, planting: Planting): string {
   const variety = catalog.varieties.find((v) => v.id === planting.varietyId);
   const species = variety && catalog.species.find((s) => s.id === variety.speciesId);
   return cropName(species, variety);
+}
+
+/** Color key of the family of a crop, for `family family--<key>`. */
+function colorKeyOf(catalog: Catalog, planting: Planting): string {
+  const variety = catalog.varieties.find((v) => v.id === planting.varietyId);
+  const species = variety && catalog.species.find((s) => s.id === variety.speciesId);
+  return catalog.families.find((f) => f.id === species?.familyId)?.colorKey ?? 'unknown';
 }
 
 /** Code, name and size of a bed, at the top of its panel (mockup: Plan, Cultiver). */
@@ -27,19 +37,78 @@ export function BedHead({ bed, gardenName }: { bed: Bed; gardenName: string | nu
   );
 }
 
+/**
+ * "Ce qui a poussé ici": every crop of the bed and of the beds it replaces (R5), latest first.
+ * The season badge takes the family color; a crop placed despite the alert stays marked (R3).
+ */
+export function BedHistory({ catalog, plantings }: { catalog: Catalog; plantings: Planting[] }) {
+  const sorted = [...plantings].sort((a, b) => b.startOn.localeCompare(a.startOn));
+  return (
+    <>
+      <h3 className="crop-panel__title">Ce qui a poussé ici</h3>
+      {sorted.length === 0 ? (
+        <p className="hint">Aucune culture notée sur cette planche.</p>
+      ) : (
+        <ul className="bed-history">
+          {sorted.map((planting) => {
+            const despite = planting.placedDespiteAlert;
+            return (
+              <li key={planting.id}>
+                <span
+                  className={`family family--${colorKeyOf(catalog, planting)} season-badge${despite ? ' season-badge--despite' : ''}`}
+                  aria-hidden="true"
+                >
+                  {planting.startOn.slice(2, 4)}
+                </span>
+                <span className="bed-history__text">
+                  <strong>{plantingName(catalog, planting)}</strong>
+                  <span className="caption">
+                    {formatDay(planting.startOn, true)} → {planting.endOn ? formatDay(planting.endOn, true) : 'en place'}
+                    {despite && " · plantée malgré l'alerte"}
+                  </span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </>
+  );
+}
+
 interface Props {
   bed: Bed;
   gardenName: string | null;
   catalog: Catalog;
-  /** Crops on the bed today, with those of the beds it replaces (R5). */
-  inPlace: Planting[];
+  /** Crops of the bed and of the beds it replaces (R5). */
+  plantings: Planting[];
   today: IsoDate;
   onAddHere: () => void;
 }
 
-/** A bed clicked outside a placement: what grows there now, and adding a crop on it. */
-export function CropBedPanel({ bed, gardenName, catalog, inPlace, today, onAddHere }: Props) {
+/** A bed clicked outside a placement: what grows there now, ending a crop, and its history. */
+export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAddHere }: Props) {
   const season = today.slice(0, 4);
+  // A crop ended today is no longer listed: "Terminer la culture" takes it off at once.
+  const inPlace = plantings
+    .filter((p) => p.startOn <= today && (p.endOn === null || p.endOn > today))
+    .sort((a, b) => a.startOn.localeCompare(b.startOn));
+  const [ending, setEnding] = useState<Planting | null>(null);
+  const [deleting, setDeleting] = useState<Planting | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  useEffect(() => setMessage(null), [bed.id]);
+
+  async function remove(planting: Planting) {
+    setDeleting(null);
+    setMessage(null);
+    try {
+      const done = await deletePlanting(planting.id);
+      setMessage(done ? null : "Cette culture a des récoltes : termine-la plutôt, elle restera dans l'historique.");
+    } catch {
+      setMessage('Impossible de supprimer. Réessaie.');
+    }
+  }
+
   return (
     <section className="plan-panel__section" aria-labelledby="crop-bed-title">
       <BedHead bed={bed} gardenName={gardenName} />
@@ -54,13 +123,97 @@ export function CropBedPanel({ bed, gardenName, catalog, inPlace, today, onAddHe
               <span className="caption">
                 Depuis le {formatDay(planting.startOn, planting.startOn.slice(0, 4) !== season)} · {SHARE_LABELS[planting.share]}
               </span>
+              <span className="button-row">
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => {
+                    setMessage(null);
+                    setEnding(planting);
+                  }}
+                >
+                  Terminer la culture
+                </button>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => {
+                    setMessage(null);
+                    setDeleting(planting);
+                  }}
+                >
+                  Supprimer
+                </button>
+              </span>
             </li>
           ))}
         </ul>
       )}
+      <div aria-live="polite">{message && <p className="field__warn">{message}</p>}</div>
       <button type="button" className="button button--strong-border" onClick={onAddHere}>
         Ajouter une culture ici
       </button>
+      <BedHistory catalog={catalog} plantings={plantings} />
+
+      <EndDialog planting={ending} name={ending ? plantingName(catalog, ending) : ''} today={today} onClose={() => setEnding(null)} />
+      <ConfirmDialog
+        open={deleting !== null}
+        title="Supprimer cette culture"
+        confirmLabel="Supprimer"
+        onConfirm={() => deleting && void remove(deleting)}
+        onCancel={() => setDeleting(null)}
+      >
+        <p>
+          À utiliser pour une erreur de saisie : la culture disparaît aussi de l'historique. Une culture finie se termine, elle reste
+          alors dans l'historique des rotations.
+        </p>
+      </ConfirmDialog>
     </section>
+  );
+}
+
+/** "Terminer la culture": its end date, today by default, a past day if needed (decision 3 of 2 December). */
+function EndDialog({ planting, name, today, onClose }: { planting: Planting | null; name: string; today: IsoDate; onClose: () => void }) {
+  const [endOn, setEndOn] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!planting) return;
+    setEndOn(planting.startOn > today ? planting.startOn : today);
+    setError(null);
+  }, [planting?.id, today]);
+
+  async function submit() {
+    if (!planting) return;
+    const problem = endDateError(planting, endOn);
+    if (problem) return setError(problem);
+    if (endOn > today) return setError("La fin ne peut pas être après aujourd'hui.");
+    setBusy(true);
+    try {
+      await endPlanting(planting.id, endOn);
+      onClose();
+    } catch {
+      setError("Impossible d'enregistrer. Réessaie.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <FormDialog open={planting !== null} title="Terminer la culture" submitLabel="Terminer" busy={busy} onSubmit={() => void submit()} onCancel={onClose}>
+      <p>
+        {name}, en place depuis le {planting ? formatDay(planting.startOn, true) : ''}. Elle reste dans l'historique de la planche.
+      </p>
+      <label className="field">
+        Fin de la culture
+        <input className="input" type="date" value={endOn} min={planting?.startOn} max={today} onChange={(event) => setEndOn(event.target.value)} />
+      </label>
+      {error && (
+        <p className="field__error" role="alert">
+          {error}
+        </p>
+      )}
+    </FormDialog>
   );
 }

@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { addPlanting, useCatalog, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
-import type { Bed, BedShare, Id, IsoDate, PlanBackground, Variety } from '../../domain/model.ts';
-import { alertSentences, inPlaceOn, rotation, seasonOf, type Placement } from '../../domain/rotation.ts';
+import type { Bed, BedShare, Id, IsoDate, PlanBackground, Planting, Variety } from '../../domain/model.ts';
+import { alertSentences, rotation, seasonOf, type Placement } from '../../domain/rotation.ts';
 import { SHARE_LABELS, UNSPECIFIED_VARIETY, isIsoDate, overPlacing, plantsOf, todayIso } from '../../domain/sowing.ts';
 import { pointInPolygon, rectangleCorners, type Box, type Point } from '../../plan-engine/geometry.ts';
 import { PlanCanvas, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
 import { Banner } from '../../ui/Banner.tsx';
 import { parseCount } from '../sowing/BatchDialogs.tsx';
-import { BedHead, CropBedPanel, plantingName } from './CropBedPanel.tsx';
+import { BedHead, BedHistory, CropBedPanel, plantingName } from './CropBedPanel.tsx';
 import { PlanDrawing } from './PlanDrawing.tsx';
 import { PlantingDialog, batchToPlace, type CropToPlace } from './PlantingDialog.tsx';
 import { PLACEMENT_LABELS, RotationLayer } from './RotationLayer.tsx';
@@ -169,6 +169,8 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
 
   const shownCount = placing ? parseCount(placing.count) : null;
   const lineage = selected ? new Set(rot.lineage(selected.id)) : null;
+  /** Crops of the chosen bed and of the beds it replaces (R5). */
+  const bedPlantings = lineage ? growing.plantings.filter((p) => lineage.has(p.bedId)) : [];
 
   return (
     <div className="plan-layout plan-layout--cultivate">
@@ -263,6 +265,7 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
             gardenName={selected ? gardenName(selected) : null}
             placement={selected ? (placements.get(selected.id) ?? null) : null}
             catalog={catalog}
+            history={bedPlantings}
             speciesName={speciesName(catalog, placing.crop.crop)}
             season={seasonOf(on)}
             currentSeason={currentSeason}
@@ -274,12 +277,12 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
             onSelect={setSelectedId}
             onPlant={() => void plant()}
           />
-        ) : selected && lineage ? (
+        ) : selected ? (
           <CropBedPanel
             bed={selected}
             gardenName={gardenName(selected)}
             catalog={catalog}
-            inPlace={growing.plantings.filter((p) => lineage.has(p.bedId) && inPlaceOn(p, today))}
+            plantings={bedPlantings}
             today={today}
             onAddHere={() => openDialog(selected.id)}
           />
@@ -308,6 +311,8 @@ interface PlacingPanelProps {
   gardenName: string | null;
   placement: Placement | null;
   catalog: Catalog;
+  /** Crops of the chosen bed, for "Ce qui a poussé ici". */
+  history: Planting[];
   speciesName: string;
   /** Season of the placement date, and of today (for "cette année"). */
   season: number;
@@ -398,6 +403,7 @@ function PlacingPanel(props: PlacingPanelProps) {
           {alert ? 'Planter quand même' : 'Planter ici'}
         </button>
       )}
+      {bed && <BedHistory catalog={props.catalog} plantings={props.history} />}
       <h3 className="crop-panel__title">Ces planches sont prêtes</h3>
       {ready.length === 0 ? (
         <p className="hint">Aucune planche libre pour cette famille ce jour-là.</p>
