@@ -1,13 +1,14 @@
 import { useEffect, useMemo } from 'react';
 import { Link } from 'react-router';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
-import { useCatalog, useGrowing } from '../../data/index.ts';
+import { useCatalog, useGrowing, usePlan, type Plan } from '../../data/index.ts';
 import { homeSummary, type BatchToDo, type CropInPlace, type HomeSummary } from '../../domain/home.ts';
 import type { SowingContainer, SowingPlace } from '../../domain/model.ts';
 import { seasonOf } from '../../domain/rotation.ts';
 import { cropName, todayIso } from '../../domain/sowing.ts';
 import { formatDay, formatLongDate, plural } from '../../ui/format.ts';
 import { BackupState } from './BackupState.tsx';
+import { GardenPreview } from './GardenPreview.tsx';
 import './home.css';
 
 /** Lines of "À faire bientôt" shown before "Voir les semis". */
@@ -23,6 +24,7 @@ export function HomePage() {
   }, []);
   const catalog = useCatalog();
   const growing = useGrowing();
+  const plan = usePlan();
   const today = todayIso();
   const summary = useMemo(
     () => (catalog && growing ? homeSummary({ ...catalog, ...growing, on: today }) : null),
@@ -46,7 +48,7 @@ export function HomePage() {
               <ToDoCard summary={summary} season={seasonOf(today)} />
             </div>
             <div className="home__column">
-              <InPlaceCard summary={summary} season={seasonOf(today)} />
+              <InPlaceCard summary={summary} plan={plan} season={seasonOf(today)} />
               <BackupState />
             </div>
           </div>
@@ -170,8 +172,8 @@ function ToDoItem({ todo, ready, first, season }: { todo: BatchToDo; ready: bool
   );
 }
 
-/** "En place": the crops on their bed today (the preview of the garden comes above the list). */
-function InPlaceCard({ summary, season }: { summary: HomeSummary; season: number }) {
+/** "En place": the preview of the garden, then the crops on their bed today. */
+function InPlaceCard({ summary, plan, season }: { summary: HomeSummary; plan: Plan | undefined; season: number }) {
   return (
     <section className="card" aria-labelledby="in-place-title">
       <div className="card__head">
@@ -180,6 +182,7 @@ function InPlaceCard({ summary, season }: { summary: HomeSummary; season: number
           Ouvrir le plan
         </Link>
       </div>
+      {plan && <GardenPreview plan={plan} byBed={summary.byBed} />}
       {summary.inPlace.length === 0 ? (
         <p className="hint">Aucune culture en place aujourd'hui. Ajoute-en depuis le plan, en mode Cultiver.</p>
       ) : (
