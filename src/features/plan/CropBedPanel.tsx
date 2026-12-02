@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { deletePlanting, endPlanting, type Catalog } from '../../data/index.ts';
+import { deletePlanting, endPlanting, useHarvests, type Catalog } from '../../data/index.ts';
+import { formatTotals, harvestTotals } from '../../domain/harvest.ts';
+import { HarvestDialog } from '../harvests/HarvestDialog.tsx';
 import type { Bed, IsoDate, Planting } from '../../domain/model.ts';
 import { SHARE_LABELS, cropName, endDateError } from '../../domain/sowing.ts';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
@@ -95,8 +97,16 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
     .sort((a, b) => a.startOn.localeCompare(b.startOn));
   const [ending, setEnding] = useState<Planting | null>(null);
   const [deleting, setDeleting] = useState<Planting | null>(null);
+  const [harvesting, setHarvesting] = useState<Planting | null>(null);
+  const harvests = useHarvests();
   const [message, setMessage] = useState<string | null>(null);
   useEffect(() => setMessage(null), [bed.id]);
+
+  /** " · récoltes : 4,2 kg + 6 pièces" (R12: each unit apart), nothing before the first harvest. */
+  function harvestedOf(planting: Planting): string {
+    const own = (harvests ?? []).filter((h) => h.plantingId === planting.id);
+    return own.length ? ` · récoltes : ${formatTotals(harvestTotals(own))}` : '';
+  }
 
   async function remove(planting: Planting) {
     setDeleting(null);
@@ -122,8 +132,19 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
               <strong>{plantingName(catalog, planting)}</strong>
               <span className="caption">
                 Depuis le {formatDay(planting.startOn, planting.startOn.slice(0, 4) !== season)} · {SHARE_LABELS[planting.share]}
+                {harvestedOf(planting)}
               </span>
               <span className="button-row">
+                <button
+                  type="button"
+                  className="button button--strong-border"
+                  onClick={() => {
+                    setMessage(null);
+                    setHarvesting(planting);
+                  }}
+                >
+                  Ajouter une récolte
+                </button>
                 <button
                   type="button"
                   className="button"
@@ -155,6 +176,13 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
       </button>
       <BedHistory catalog={catalog} plantings={plantings} />
 
+      <HarvestDialog
+        planting={harvesting}
+        name={harvesting ? plantingName(catalog, harvesting) : ''}
+        catalog={catalog}
+        today={today}
+        onClose={() => setHarvesting(null)}
+      />
       <EndDialog planting={ending} name={ending ? plantingName(catalog, ending) : ''} today={today} onClose={() => setEnding(null)} />
       <ConfirmDialog
         open={deleting !== null}

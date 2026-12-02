@@ -48,7 +48,7 @@
 }
 
 /* DESIGN.md › Champs: the quantity of a harvest has an orange border when focused. */
-.quick-entry__quantity .input:focus {
+.harvest-quantity:focus {
   border-color: var(--color-accent);
   outline: 2px solid var(--color-accent);
   outline-offset: 0;

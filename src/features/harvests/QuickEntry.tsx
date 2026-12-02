@@ -139,7 +139,7 @@ export function QuickEntry({ catalog, growing, harvests, today }: Props) {
           Quantité
           <input
             ref={quantityRef}
-            className="input"
+            className="input harvest-quantity"
             inputMode="decimal"
             autoComplete="off"
             value={quantity}
