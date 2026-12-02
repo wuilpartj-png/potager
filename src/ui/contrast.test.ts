@@ -57,6 +57,8 @@ const textPairs: Array<[text: string, background: string]> = [
   ['status-danger-text', 'surface-warm'],
   // Plan, Cultiver: "Planter quand même" when hovered.
   ['accent-strong', 'surface-muted'],
+  // Rotations: families to avoid, and a crop placed despite the alert (hatched with white).
+  ['status-alert-text', 'surface'],
   // Plant page: family tag on a white label.
   ...families.map((f): [string, string] => [`family-${f}-text`, 'surface']),
 ];

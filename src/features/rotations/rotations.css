@@ -1,0 +1,150 @@
+/* Rotations screen (mockup: Rotations). Tokens only; family colors through `family family--<key>`. */
+
+.rotations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.rotations__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+}
+
+.rotations__intro {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: var(--font-label-strong);
+}
+
+.rotations__filter {
+  margin-left: auto;
+}
+
+.rotations__intro + .segmented {
+  margin-left: auto;
+}
+
+.rotations__table {
+  padding: 0;
+  overflow-x: auto;
+}
+
+.rotations__table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rotations__table th,
+.rotations__table td {
+  padding: 6px var(--space-md);
+  border-bottom: var(--border-width) solid var(--color-border);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.rotations__table thead th {
+  font: var(--font-label-strong);
+  color: var(--color-text);
+}
+
+.rotations__table tbody tr:last-child th,
+.rotations__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+/* The season in progress: a pale column, and its name says it. */
+.rotations__current {
+  background: var(--color-surface-muted);
+}
+
+.rotations__table thead .rotations__avoid-head {
+  color: var(--color-accent-strong);
+}
+
+.rotations__avoid {
+  color: var(--color-status-alert-text);
+  font: var(--font-label-strong);
+}
+
+.rotations__out,
+.rotations__none {
+  color: var(--color-text-muted);
+  font: var(--font-label);
+}
+
+.rotation-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.rotation-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border: 2px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--family-surface);
+  color: var(--family-text);
+  font: var(--font-label-strong);
+  white-space: nowrap;
+}
+
+.rotation-chip--free {
+  border: 2px dashed var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: var(--font-label);
+}
+
+/* Placed despite the alert (R3): hatched, orange border, and a "!" in the text. */
+.rotation-chip--despite {
+  border-color: var(--color-accent);
+  background: repeating-linear-gradient(45deg, var(--color-status-alert-surface) 0 4px, var(--color-surface) 4px 8px);
+  color: var(--color-status-alert-text);
+}
+
+.rotation-band {
+  display: block;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  background: var(--family-surface);
+  color: var(--family-text);
+  font: var(--font-label-strong);
+}
+
+.rotations__notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-lg);
+}
+
+.rotations__note {
+  margin: 0;
+  padding: var(--space-md) var(--space-lg);
+  border-radius: var(--radius-card);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.rotations__note--despite {
+  background: var(--color-status-warn-surface);
+  color: var(--color-status-warn-text);
+}
+
+.rotations__legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.rotations__legend .rotation-chip {
+  font: var(--font-caption);
+  font-weight: 800;
+}

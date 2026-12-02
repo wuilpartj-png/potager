@@ -420,3 +420,30 @@
   margin-bottom: var(--space-xs);
   font: var(--font-label);
 }
+
+/* Segmented control (DESIGN.md › segmented): « Aménager / Cultiver », « Cultures / Familles ». */
+/* Two choices side by side: the chosen one is white and bold. */
+.segmented {
+  padding: var(--space-xxs);
+  display: inline-flex;
+  gap: var(--space-xxs);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+}
+
+.segmented button {
+  min-height: var(--control-height);
+  padding: 0 var(--space-md);
+  border: none;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  font: var(--font-label-strong);
+}

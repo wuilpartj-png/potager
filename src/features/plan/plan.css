@@ -18,32 +18,6 @@
   margin-left: auto;
 }
 
-/* Two choices side by side: the chosen one is white and bold. */
-.segmented {
-  padding: var(--space-xxs);
-  display: inline-flex;
-  gap: var(--space-xxs);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface-muted);
-}
-
-.segmented button {
-  min-height: 36px;
-  padding: 0 var(--space-md);
-  border: none;
-  border-radius: var(--radius-md);
-  background: none;
-  color: var(--color-text-muted);
-  font: var(--font-label);
-  cursor: pointer;
-}
-
-.segmented button[aria-pressed='true'] {
-  background: var(--color-surface);
-  color: var(--color-primary);
-  font: var(--font-label-strong);
-}
-
 /* Steps 1 and 2: the current one is filled and bold. */
 .plan-steps {
   margin: 0 0 0 auto;
