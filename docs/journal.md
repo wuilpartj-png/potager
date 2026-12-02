@@ -385,3 +385,18 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 160. **Compteur des récoltes sur l'Accueil**, le quatrième, comme la maquette : « 2,4 kg récoltés en 2027 (+ 6 pièces) ». Le poids d'abord, les autres unités entre parenthèses, sans conversion (R12) ; sans poids, les pièces prennent la place (« 6 pièces récoltées en 2027 »). Fond orange pâle de l'alerte douce (`status-alert-surface`, texte `status-alert-text`, couple déjà testé), pour ne pas prendre une couleur de famille. Il mène à l'écran Récoltes, sur la saison.
 161. **« Dernières récoltes »** sous « À faire bientôt » : les cinq dernières (date, culture, planche, quantité), avec « Tout voir ». Sans récolte, une phrase et « Ajouter une récolte ».
 162. **Carte « Dans ton jardin » de la fiche plante** (renvoyée au lot 5, entrées 102 et 134) : elle ne demande que les cultures et les récoltes, elle est donc faite. Une ligne par culture de l'espèce, la plus récente en premier : planche, saison, variété (sauf « Non précisée ») et ce qu'elle a donné (R12), ou « pas de récolte » ; huit au plus, puis « Voir les récoltes de … » (écran Récoltes filtré sur l'espèce). Le graphique par saison de la maquette va avec le bilan en barres (lot 5b). La colonne « Dernier semis » des variétés (entrée 58) reste à faire : elle dépend des semis, pas des récoltes.
+
+### Fin du lot 5a (étape 5a.5)
+
+163. **Lot 5a terminé le 2 décembre 2026, version 0.7.0** (format de fichier 4 inchangé). Critère de fin vérifié :
+     - par un test (`src/data/harvestData.test.ts`, « end criterion of lot 5a ») : sept récoltes inventées sur sept jours, chacune sur une culture choisie parmi celles en place ce jour-là (R11), l'unité reprise de la dernière de l'espèce (R12). Le tableau filtré sur la tomate donne ses quatre lignes et « 6 kg », sur la laitue ses trois lignes et « 6 pièces » ;
+     - dans le navigateur, avec des données inventées (trois planches, quatre cultures) : sept récoltes du 24 au 30 novembre saisies au clavier seul (date tapée, lettre de la culture, quantité, Entrée ; l'unité « pièces » revient seule pour la laitue). Le filtre « Culture » choisi au clavier sur « Laitue » montre ses quatre lignes et « 10 pièces ». Depuis la planche A2, « Ajouter une récolte » ajoute 5 pièces, et la fiche affiche « récoltes : 15 pièces ». L'Accueil montre « 2,6 kg récoltés en 2026 (+ 15 pièces) » et les cinq dernières récoltes ; la fiche de la laitue, « A2 · 2026 · Batavia test · 15 pièces ».
+164. **Vérification indépendante non faite** : le verificateur, comme les autres agents, n'a pas pu être lancé (entrée 157). La session principale a comparé le lot à la feuille de route, critère par critère, avec les preuves ci-dessus. À faire relire par un agent dès que les permissions le permettent.
+165. **Laissé pour plus tard** : le bilan en barres, le graphique par saison de la fiche plante et l'export Excel (lot 5b) ; la colonne « Dernier semis » des variétés (entrée 162) ; la modification d'une récolte (entrée 153) ; le test instable de `sync.test.ts` (entrée 159).
+
+### À vérifier par Julien (lot 5a)
+
+166. Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 0.7.0 :
+     - une récolte saisie dans l'écran Récoltes arrive dans `potager.json` du dossier Drive (table `harvests`) ;
+     - la saisie au clavier dans Chrome ou Edge sur son PC : Tab après la date va sur la culture, Maj+Tab revient sur le jour, Entrée ajoute la ligne ;
+     - l'Accueil reste lisible avec quatre compteurs à la largeur de son écran.
