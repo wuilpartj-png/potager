@@ -316,3 +316,56 @@
   color: var(--color-text);
   font: var(--font-body);
 }
+
+/* Status pills (DESIGN.md › pill-ready, pill-to-do, pill-neutral) */
+.pill {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-md);
+  font: var(--font-caption);
+  white-space: nowrap;
+}
+
+.pill--ready {
+  background: var(--color-status-ok-strong);
+  color: var(--color-on-primary);
+}
+
+.pill--to-do {
+  background: var(--color-accent-strong);
+  color: var(--color-on-accent);
+}
+
+.pill--neutral {
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+/* Code of a bed, white on soil (DESIGN.md › badge-plot) */
+.badge-plot {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-plan-soil);
+  color: var(--color-on-primary);
+  font: var(--font-micro);
+}
+
+/* Two fields side by side in a dialog */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-md);
+}
+
+.crop-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-md);
+}

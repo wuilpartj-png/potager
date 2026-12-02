@@ -56,3 +56,18 @@ export function parseDecimal(text: string): number | null {
   const value = Number(cleaned);
   return Number.isFinite(value) ? value : null;
 }
+
+/** "15 mars", "1er avril", or "15 mars 2027" with the year, from a date "YYYY-MM-DD". */
+export function formatDay(iso: string, withYear = false): string {
+  const [year, month, day] = iso.split('-').map(Number) as [number, number, number];
+  const date = new Date(year, month - 1, day);
+  if (Number.isNaN(date.getTime())) return iso;
+  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
+  if (withYear) options.year = 'numeric';
+  return firstOfMonth(date.toLocaleDateString(LOCALE, options));
+}
+
+/** "1 plant", "24 plants": a count with its word, singular or plural. */
+export function plural(count: number, one: string, many: string): string {
+  return `${count.toLocaleString(LOCALE)} ${Math.abs(count) > 1 ? many : one}`;
+}

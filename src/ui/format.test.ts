@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatLongDate, formatMeters, formatSavedTime, formatSize, parseDecimal } from './format.ts';
+import { formatDay, formatLongDate, formatMeters, formatSavedTime, formatSize, parseDecimal, plural } from './format.ts';
 
 const at = (text: string) => new Date(text).getTime();
 
@@ -42,5 +42,21 @@ describe('formatMeters and parseDecimal', () => {
     expect(parseDecimal('12 500')).toBe(12500);
     expect(parseDecimal('six')).toBeNull();
     expect(parseDecimal('')).toBeNull();
+  });
+});
+
+describe('formatDay', () => {
+  it('writes a day the French way, with the year when asked', () => {
+    expect(formatDay('2027-03-15')).toBe('15 mars');
+    expect(formatDay('2027-04-01')).toBe('1er avril');
+    expect(formatDay('2027-03-15', true)).toBe('15 mars 2027');
+  });
+});
+
+describe('plural', () => {
+  it('puts the word in the singular or the plural', () => {
+    expect(plural(1, 'plant', 'plants')).toBe('1 plant');
+    expect(plural(0, 'plant', 'plants')).toBe('0 plant');
+    expect(plural(24, 'plant', 'plants')).toBe('24 plants');
   });
 });

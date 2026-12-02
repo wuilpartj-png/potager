@@ -1,0 +1,241 @@
+/* Semis screen (mockup: Semis). Tokens only. */
+
+.sowing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.sowing__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md) var(--space-lg);
+}
+
+.sowing__head .button--accent {
+  margin-left: auto;
+}
+
+.sowing__intro {
+  color: var(--color-text-muted);
+}
+
+.sowing__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.sowing-filter {
+  min-height: var(--control-height);
+  padding: 0 14px;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font: var(--font-label-strong);
+  cursor: pointer;
+}
+
+.sowing-filter[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.sowing__empty {
+  padding: var(--space-xl);
+  border: var(--border-width) dashed var(--color-border-strong);
+  border-radius: var(--radius-card);
+  color: var(--color-text-muted);
+  text-align: center;
+  list-style: none;
+}
+
+.sowing__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--side-panel-width);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+@media (max-width: 1000px) {
+  .sowing__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.batch-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.batch-row {
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md) var(--space-lg);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.batch-row:hover {
+  border-color: var(--color-primary);
+}
+
+/* The batch shown on the right: thicker border and a pale background, not only a color. */
+.batch-row[aria-current='true'] {
+  border-color: var(--color-primary);
+  outline: 1px solid var(--color-primary);
+  background: var(--color-surface-muted);
+}
+
+.batch-row__main {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.batch-row__name {
+  font: var(--font-body-strong);
+}
+
+.batch-row__summary {
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+.step-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xxs);
+}
+
+.step-tag {
+  padding: 2px 8px;
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-sm);
+  font: var(--font-micro);
+  white-space: nowrap;
+}
+
+.step-tag--done {
+  background: var(--color-status-ok-surface);
+  color: var(--color-status-ok-text);
+}
+
+.step-tag--todo {
+  border: var(--border-width) dashed var(--color-accent);
+  background: var(--color-surface);
+  color: var(--color-accent-strong);
+}
+
+.step-tag--next {
+  border: var(--border-width) dashed var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.step-tag--skip {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.batch-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.batch-card__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.batch-card__title h2 {
+  margin: 0;
+}
+
+.batch-card__sub {
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+}
+
+.batch-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.batch-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-left: 34px;
+  font: var(--font-caption);
+  color: var(--color-text-muted);
+}
+
+.batch-step strong {
+  color: var(--color-text);
+  font: var(--font-body-strong);
+}
+
+/* Circle of the step: filled with a tick when done, dashed when to come. */
+.batch-step::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  border: var(--border-width) dashed var(--color-status-ok);
+  border-radius: var(--radius-full);
+}
+
+.batch-step--done::before {
+  border: none;
+  background: var(--color-status-ok-strong);
+}
+
+.batch-step--done::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 7px;
+  width: 6px;
+  height: 10px;
+  border: solid var(--color-on-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.batch-card__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.batch-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
