@@ -75,6 +75,16 @@ export function SowingPage() {
     setParams(search, { replace: true });
   }
 
+  // "Repiquer" on the home screen: #/semis?lot=…&repiquer=1 opens the transplanting of that batch,
+  // then the parameter leaves the address.
+  const transplantRequested = params.get('repiquer') !== null;
+  useEffect(() => {
+    if (!transplantRequested || !growing) return;
+    const batch = growing.batches.find((b) => b.id === selectedId);
+    if (batch?.toTransplant) setTransplanting(batch);
+    show({});
+  }, [transplantRequested, growing]);
+
   return (
     <div className="sowing">
       <div className="sowing__head">
