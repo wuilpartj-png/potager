@@ -292,3 +292,18 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 130. **Écran Rotations** (`src/features/rotations/RotationsPage.tsx`), d'après la maquette : une ligne par planche en service, triée par code. Les colonnes sont les quatre dernières saisons, celle en cours marquée « en cours » sur fond pâle. La dernière colonne donne les familles « À éviter » la saison suivante (R2). Filtre par potager (s'il y en a plusieurs) et bascule « Cultures / Familles » ; les deux choix sont dans l'adresse (`#/rotations?vue=familles&potager=…`).
 131. **Cases** : une pastille par culture, aux couleurs de sa famille. Le nom de l'espèce s'affiche ; la variété est dans l'infobulle. En « Familles », une pastille par famille de la saison (R1), rayée ou fléchée si l'une de ses cultures l'est. Une culture à cheval sur deux saisons porte « Ail → », puis « → Ail » la saison d'après (R7) ; la maquette écrivait « → suite », mais le nom reste lisible sans la couleur. Une culture plantée malgré l'alerte est rayée, bordée d'orange, avec « ! » (R3). La saison en cours vide affiche « Libre ». Les deux encadrés d'explication n'apparaissent que si une case rayée ou une flèche est visible.
 132. **Planche de vivaces** : si toutes ses cultures sont des espèces vivaces (fraisiers…) et qu'une au moins est en place, une seule bande traverse les saisons (« Fraisier · vivace, en place depuis 2023 ») et la dernière colonne dit « Hors rotation » (R4). Une annuelle d'une famille sans délai n'est pas une vivace : elle garde ses cases. La légende liste les familles qui ont un délai de retour, avec ce délai. Un filtre sur un potager supprimé montre toutes les planches.
+
+### Fin du lot 4 (étape 4.7)
+
+133. **Lot 4 terminé le 2 décembre 2026, version 0.5.0** (format de fichier 4). Critère de fin vérifié :
+     - par un test (`src/domain/rotation.test.ts`, « end criterion of lot 4 ») : une tomate sur une planche qui a porté une Solanacée il y a moins de 4 ans donne l'alerte détaillée ;
+     - dans le navigateur, avec des données inventées : une aubergine placée en 2024 sur A1, puis une tomate placée en 2026. A1 est orange hachurée, avec « Pas de tomate ici cette année. » et la saison où l'on peut revenir. « Planter quand même » garde la trace, visible dans l'historique de la planche et en case rayée dans Rotations.
+134. **Laissé pour le lot 5** : la colonne « Dernier semis » des variétés et la carte « Dans ton jardin » de la fiche plante (entrées 58 et 102), qui vont avec les récoltes. Le sélecteur de saison du plan reste de côté (entrée 126).
+
+### À vérifier par Julien (lot 4)
+
+135. Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 0.5.0 :
+     - l'appli s'ouvre sans erreur et le fichier `potager.json` passe au format 4 (les anciens lots de semis, s'il y en avait, deviennent « intérieur, plaque, à repiquer ») ;
+     - un semis, un repiquage, puis « Mettre en place sur le plan » sur une planche du vrai terrain, enregistrés dans le dossier Drive ;
+     - une culture ancienne notée à une date passée, puis terminée : elle apparaît dans l'historique de la planche et dans Rotations ;
+     - l'écran Rotations reste lisible avec les quatre potagers de l'ami (filtre « Potager »).
