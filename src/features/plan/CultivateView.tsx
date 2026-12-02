@@ -1,0 +1,430 @@
+import { useEffect, useRef, useState } from 'react';
+import { addPlanting, useCatalog, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
+import type { Bed, BedShare, Id, IsoDate, PlanBackground, Variety } from '../../domain/model.ts';
+import { alertSentences, inPlaceOn, rotation, seasonOf, type Placement } from '../../domain/rotation.ts';
+import { SHARE_LABELS, UNSPECIFIED_VARIETY, isIsoDate, overPlacing, plantsOf, todayIso } from '../../domain/sowing.ts';
+import { pointInPolygon, rectangleCorners, type Box, type Point } from '../../plan-engine/geometry.ts';
+import { PlanCanvas, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
+import { Banner } from '../../ui/Banner.tsx';
+import { parseCount } from '../sowing/BatchDialogs.tsx';
+import { BedHead, CropBedPanel, plantingName } from './CropBedPanel.tsx';
+import { PlanDrawing } from './PlanDrawing.tsx';
+import { PlantingDialog, batchToPlace, type CropToPlace } from './PlantingDialog.tsx';
+import { PLACEMENT_LABELS, RotationLayer } from './RotationLayer.tsx';
+
+/** Id of a variety typed in "Ajouter une culture", until the planting creates it. */
+const NEW_VARIETY = 'new-variety';
+
+/** A crop being placed: its bed is chosen on the plan. */
+interface Placing {
+  crop: CropToPlace;
+  startOn: string;
+  /** Plants, as typed; empty when they are not counted. */
+  count: string;
+  share: BedShare;
+}
+
+interface Props {
+  plan: Plan;
+  box: Box | null;
+  background: PlanBackground | null;
+  backgroundUrl: string | null;
+  /** Grows by one at each click on "Ajouter une culture", in the head of the page. */
+  addRequest: number;
+  /** A batch to place, from "Mettre en place sur le plan" (Semis); forgotten once taken. */
+  batchId: string | null;
+  onBatchTaken: () => void;
+}
+
+/**
+ * Plan, Cultiver mode (mockup: StyleC): choose a crop, then a bed. While placing, each bed shows
+ * whether the rotation allows the crop (R2), with a detailed alert that never blocks (R3).
+ */
+export function CultivateView({ plan, box, background, backgroundUrl, addRequest, batchId, onBatchTaken }: Props) {
+  const catalog = useCatalog();
+  const growing = useGrowing();
+  const canvas = useRef<PlanCanvasHandle>(null);
+  const [placing, setPlacing] = useState<Placing | null>(null);
+  const [selectedId, setSelectedId] = useState<Id | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  /** The bed of "Ajouter une culture ici", chosen again once the crop is. */
+  const [bedForDialog, setBedForDialog] = useState<Id | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const today = todayIso();
+  const currentSeason = seasonOf(today);
+
+  // Only a new click opens the form: coming back to Cultiver must not open it again.
+  const handledRequest = useRef(addRequest);
+  useEffect(() => {
+    if (addRequest === handledRequest.current) return;
+    handledRequest.current = addRequest;
+    openDialog(null);
+  }, [addRequest]);
+
+  useEffect(() => {
+    if (!batchId || !growing || !catalog) return;
+    const batch = growing.batches.find((b) => b.id === batchId);
+    if (batch) start(batchToPlace(batch, growing, catalog), null);
+    else setNotice("Ce lot de semis n'existe plus.");
+    onBatchTaken();
+  }, [batchId, growing, catalog]);
+
+  // Escape stops the placement.
+  useEffect(() => {
+    if (!placing || dialogOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') cancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [placing, dialogOpen]);
+
+  if (!catalog || !growing) return <p className="hint">Chargement des cultures…</p>;
+
+  function openDialog(bedId: Id | null) {
+    setBedForDialog(bedId);
+    setNotice(null);
+    setDialogOpen(true);
+  }
+
+  function start(crop: CropToPlace, bedId: Id | null) {
+    setPlacing({ crop, startOn: todayIso(), count: crop.remaining ? String(crop.remaining) : '', share: 'whole' });
+    setSelectedId(bedId);
+    setError(null);
+    setNotice(null);
+  }
+
+  function cancel() {
+    setPlacing(null);
+    setError(null);
+  }
+
+  const target = placing ? rotationVariety(catalog, placing.crop.crop) : null;
+  const rot = rotation({
+    beds: growing.beds,
+    plantings: growing.plantings,
+    varieties: target?.extra ? [...catalog.varieties, target.extra] : catalog.varieties,
+    species: catalog.species,
+    families: catalog.families,
+    currentSeason,
+  });
+  const on = placing && isIsoDate(placing.startOn) ? placing.startOn : today;
+  const placements = new Map<Id, Placement>();
+  if (placing && target) for (const bed of plan.beds) placements.set(bed.id, rot.placement(bed.id, target.id, on));
+  const looks = placing ? new Map([...placements].map(([id, p]) => [id, p.status])) : null;
+  const selected = plan.beds.find((b) => b.id === selectedId) ?? null;
+  const gardenName = (bed: Bed) => plan.gardens.find((g) => g.id === bed.gardenId)?.name ?? null;
+  const ready = plan.beds
+    .filter((b) => placements.get(b.id)?.status === 'free')
+    .sort((a, b) => a.code.localeCompare(b.code, 'fr', { numeric: true }));
+
+  function onClickPoint(p: Point) {
+    const bed = [...plan.beds].reverse().find((b) => pointInPolygon(p, rectangleCorners(b.position, b.width, b.length, b.rotation)));
+    setSelectedId(bed?.id ?? null);
+    setError(null);
+  }
+
+  async function plant() {
+    if (!placing || !selected) return;
+    const typed = placing.count.trim();
+    const count = typed === '' ? null : parseCount(typed);
+    if (!isIsoDate(placing.startOn)) return setError('Choisis la date de mise en place.');
+    if (typed !== '' && count === null) return setError('Tape un nombre de plants, par exemple 12, ou laisse vide.');
+    const { crop } = placing;
+    // A batch counts its plants (R9): without a number, they would stay "to place".
+    if (crop.origin === 'batch' && count === null) return setError('Tape le nombre de plants que tu places, par exemple 12.');
+    setBusy(true);
+    setError(null);
+    try {
+      await addPlanting({
+        ...crop.crop,
+        bedId: selected.id,
+        origin: crop.origin,
+        batchId: crop.batchId,
+        startOn: placing.startOn,
+        endOn: null,
+        share: placing.share,
+        plantCount: count,
+        placedDespiteAlert: Boolean(placements.get(selected.id)?.alert),
+      });
+      const done = `Culture ajoutée sur la planche ${selected.code} : ${crop.name}.`;
+      const left = crop.remaining !== null && count !== null ? crop.remaining - count : 0;
+      if (crop.origin === 'batch' && left > 0) {
+        // The batch still has plants: the placement goes on with them.
+        setPlacing({ ...placing, crop: { ...crop, remaining: left }, count: String(left) });
+        setSelectedId(null);
+        setNotice(`${done} Il reste ${plantsOf(left, crop.name)} à placer.`);
+      } else {
+        setPlacing(null);
+        setNotice(done);
+      }
+    } catch {
+      setError("Impossible d'enregistrer. Réessaie.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const shownCount = placing ? parseCount(placing.count) : null;
+  const lineage = selected ? new Set(rot.lineage(selected.id)) : null;
+
+  return (
+    <div className="plan-layout plan-layout--cultivate">
+      <div className="plan-center">
+        <div className="plan-hint" role="status">
+          {placing ? (
+            <>
+              <p>
+                On place <strong>{shownCount ? plantsOf(shownCount, placing.crop.name) : placing.crop.name}</strong>. Clique sur une planche
+                verte.
+              </p>
+              <button type="button" className="button" onClick={cancel}>
+                Annuler
+              </button>
+            </>
+          ) : (
+            <p>Clique sur une planche pour voir ce qui y pousse, ou ajoute une culture.</p>
+          )}
+        </div>
+        <PlanCanvas
+          handle={canvas}
+          label="Plan du jardin, mode Cultiver"
+          initialBox={box}
+          northAngle={plan.terrain?.northAngle ?? 0}
+          cursor="pointer"
+          onClickPoint={onClickPoint}
+        >
+          {(ctx) => (
+            <>
+              <PlanDrawing
+                plan={plan}
+                ctx={ctx}
+                step="decor"
+                background={background}
+                backgroundUrl={backgroundUrl}
+                backgroundMovable={false}
+                draft={[]}
+                hover={null}
+                editable={false}
+                selectedCorner={null}
+                selectedDecor={null}
+              />
+              <RotationLayer beds={plan.beds} px={ctx.px} looks={looks} selectedId={selectedId} />
+            </>
+          )}
+        </PlanCanvas>
+        {placing && (
+          <ul className="plan-legend" aria-label="Légende">
+            {(['free', 'too-early', 'occupied'] as const).map((status) => (
+              <li key={status}>
+                <span className={`swatch swatch--${status}`} aria-hidden="true" />
+                {PLACEMENT_LABELS[status]}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <aside className="plan-panel card" aria-label="Planche choisie">
+        {notice && <Banner tone="ok">{notice}</Banner>}
+        {plan.beds.length > 0 && (
+          <label className="field">
+            Planche
+            <select
+              className="select"
+              value={selectedId ?? ''}
+              onChange={(event) => {
+                setSelectedId(event.target.value || null);
+                setError(null);
+              }}
+            >
+              <option value="">Choisir une planche</option>
+              {[...plan.beds]
+                .sort((a, b) => a.code.localeCompare(b.code, 'fr', { numeric: true }))
+                .map((b) => {
+                  const status = placements.get(b.id)?.status;
+                  return (
+                    <option key={b.id} value={b.id}>
+                      {status ? `${b.code} · ${PLACEMENT_LABELS[status]}` : b.code}
+                    </option>
+                  );
+                })}
+            </select>
+          </label>
+        )}
+        {plan.beds.length === 0 ? (
+          <p className="hint">Dessine d'abord tes potagers et leurs planches dans « Aménager ».</p>
+        ) : placing ? (
+          <PlacingPanel
+            placing={placing}
+            bed={selected}
+            gardenName={selected ? gardenName(selected) : null}
+            placement={selected ? (placements.get(selected.id) ?? null) : null}
+            catalog={catalog}
+            speciesName={speciesName(catalog, placing.crop.crop)}
+            season={seasonOf(on)}
+            currentSeason={currentSeason}
+            today={today}
+            ready={ready}
+            busy={busy}
+            error={error}
+            onChange={(patch) => setPlacing({ ...placing, ...patch })}
+            onSelect={setSelectedId}
+            onPlant={() => void plant()}
+          />
+        ) : selected && lineage ? (
+          <CropBedPanel
+            bed={selected}
+            gardenName={gardenName(selected)}
+            catalog={catalog}
+            inPlace={growing.plantings.filter((p) => lineage.has(p.bedId) && inPlaceOn(p, today))}
+            today={today}
+            onAddHere={() => openDialog(selected.id)}
+          />
+        ) : (
+          <p className="hint">Choisis une planche sur le plan, ou ajoute une culture.</p>
+        )}
+      </aside>
+
+      <PlantingDialog
+        open={dialogOpen}
+        catalog={catalog}
+        growing={growing}
+        onCancel={() => setDialogOpen(false)}
+        onChoose={(crop) => {
+          setDialogOpen(false);
+          start(crop, bedForDialog);
+        }}
+      />
+    </div>
+  );
+}
+
+interface PlacingPanelProps {
+  placing: Placing;
+  bed: Bed | null;
+  gardenName: string | null;
+  placement: Placement | null;
+  catalog: Catalog;
+  speciesName: string;
+  /** Season of the placement date, and of today (for "cette année"). */
+  season: number;
+  currentSeason: number;
+  today: IsoDate;
+  /** Beds where the rotation allows the crop and nothing grows yet. */
+  ready: Bed[];
+  busy: boolean;
+  error: string | null;
+  onChange: (patch: Partial<Placing>) => void;
+  onSelect: (bedId: Id) => void;
+  onPlant: () => void;
+}
+
+/** The panel while placing: the chosen bed, its alert (R2), the date, the plants and the share (R8). */
+function PlacingPanel(props: PlacingPanelProps) {
+  const { placing, bed, placement, ready, onChange } = props;
+  const alert = placement?.alert ?? null;
+  const sentences = alert ? alertSentences(alert, props.speciesName, props.season, props.currentSeason) : null;
+  const count = parseCount(placing.count);
+  const over = placing.crop.remaining !== null && count !== null ? overPlacing(placing.crop.remaining, count) : null;
+  const past = isIsoDate(placing.startOn) && placing.startOn < props.today;
+
+  return (
+    <section className="plan-panel__section" aria-labelledby={bed ? 'crop-bed-title' : 'placing-title'}>
+      {bed ? (
+        <>
+          <BedHead bed={bed} gardenName={props.gardenName} />
+          {sentences && (
+            <div className="alert-rotation" role="alert">
+              <strong>{sentences.title}</strong> {sentences.detail}
+            </div>
+          )}
+          {placement && (
+            <p className="crop-state">
+              <span className={`swatch swatch--${placement.status}`} aria-hidden="true" />
+              {PLACEMENT_LABELS[placement.status]}
+            </p>
+          )}
+          {placement && placement.inPlace.length > 0 && (
+            <p className="field__warn">
+              Déjà en place ce jour-là : {placement.inPlace.map((p) => plantingName(props.catalog, p)).join(', ')}. Choisis la part de
+              planche.
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <h2 id="placing-title">Choisis une planche</h2>
+          <p className="hint">Clique sur une planche du plan, choisis-la dans la liste, ou prends une des planches prêtes.</p>
+        </>
+      )}
+      <div className="form-row">
+        <label className="field">
+          Mise en place le
+          <input className="input" type="date" value={placing.startOn} onChange={(event) => onChange({ startOn: event.target.value })} />
+        </label>
+        <label className="field">
+          Nombre de plants
+          <input
+            className="input"
+            inputMode="numeric"
+            value={placing.count}
+            placeholder="Facultatif"
+            onChange={(event) => onChange({ count: event.target.value })}
+          />
+        </label>
+      </div>
+      {past && <p className="caption">Date passée : la culture est notée comme déjà faite.</p>}
+      {over && <p className="field__warn">{over}</p>}
+      <label className="field">
+        Part de la planche
+        <select className="select" value={placing.share} onChange={(event) => onChange({ share: event.target.value as BedShare })}>
+          {(Object.keys(SHARE_LABELS) as BedShare[]).map((share) => (
+            <option key={share} value={share}>
+              {SHARE_LABELS[share]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {props.error && (
+        <p className="field__error" role="alert">
+          {props.error}
+        </p>
+      )}
+      {bed && (
+        <button type="button" className={alert ? 'button button--warn' : 'button button--primary'} disabled={props.busy} onClick={props.onPlant}>
+          {alert ? 'Planter quand même' : 'Planter ici'}
+        </button>
+      )}
+      <h3 className="crop-panel__title">Ces planches sont prêtes</h3>
+      {ready.length === 0 ? (
+        <p className="hint">Aucune planche libre pour cette famille ce jour-là.</p>
+      ) : (
+        <div className="bed-chips">
+          {ready.map((b) => (
+            <button key={b.id} type="button" className="bed-chip" aria-pressed={b.id === bed?.id} onClick={() => props.onSelect(b.id)}>
+              {b.code}
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** The variety to check the rotation with: a typed name that is not known yet gets a stand-in. */
+function rotationVariety(catalog: Catalog, crop: CropToPlace['crop']): { id: Id; extra: Variety | null } {
+  if ('varietyId' in crop) return { id: crop.varietyId, extra: null };
+  const name = (crop.varietyName.trim() || UNSPECIFIED_VARIETY).toLocaleLowerCase('fr-FR');
+  const known = catalog.varieties.find((v) => v.speciesId === crop.speciesId && v.name.trim().toLocaleLowerCase('fr-FR') === name);
+  if (known) return { id: known.id, extra: null };
+  return { id: NEW_VARIETY, extra: { id: NEW_VARIETY, updatedAt: 0, speciesId: crop.speciesId, name: crop.varietyName.trim(), notes: '' } };
+}
+
+/** "Tomate", for "Pas de tomate ici cette année.". */
+function speciesName(catalog: Catalog, crop: CropToPlace['crop']): string {
+  const speciesId = 'varietyId' in crop ? catalog.varieties.find((v) => v.id === crop.varietyId)?.speciesId : crop.speciesId;
+  return catalog.species.find((s) => s.id === speciesId)?.name ?? 'cette culture';
+}

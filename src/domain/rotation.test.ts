@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultCatalog } from './catalog.ts';
 import type { Bed, Planting, Variety } from './model.ts';
-import { plantingSeasons, rotation, type RotationInput } from './rotation.ts';
+import { alertSentences, plantingSeasons, rotation, type RotationInput } from './rotation.ts';
 
 const { families, species } = defaultCatalog();
 
@@ -62,6 +62,17 @@ describe('crop rotation', () => {
       returnSeason: 2028,
     });
     expect(r.placement('A1', 'tomato', '2027-05-15').status).toBe('too-early');
+    const alert = r.alertFor('A1', 'tomato', 2027)!;
+    expect(alertSentences(alert, 'Tomate', 2027, 2027)).toEqual({
+      title: 'Pas de tomate ici cette année.',
+      detail: 'Des Solanacées y ont poussé en 2024. Attends 2028 pour y revenir.',
+    });
+  });
+
+  it('words the alert for a past season, and elides before a vowel', () => {
+    const r = rotation(input([planting('A1', 'potato', '2024-04-10', '2024-08-20')]));
+    const alert = r.alertFor('A1', 'tomato', 2026)!;
+    expect(alertSentences(alert, 'Aubergine', 2026, 2027).title).toBe("Pas d'aubergine ici en 2026.");
   });
 
   it('lets the family come back once its delay has passed (R2)', () => {

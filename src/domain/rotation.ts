@@ -189,3 +189,26 @@ export function rotation(input: RotationInput): Rotation {
 
   return { lineage, crops, families: familiesOf, blockedFamilies, alertFor, placement };
 }
+
+/** "de tomate", "d'ail", "d'échalote". */
+function of(name: string): string {
+  const lower = name.toLocaleLowerCase('fr-FR');
+  return /^[aeiouyàâäéèêëîïôöûü]/.test(lower) ? `d'${lower}` : `de ${lower}`;
+}
+
+/**
+ * R2, in the words of DESIGN.md › Alertes de rotation: "Pas de tomate ici cette année.",
+ * then "Des Solanacées y ont poussé en 2026. Attends 2030 pour y revenir."
+ */
+export function alertSentences(
+  alert: RotationAlert,
+  speciesName: string,
+  season: number,
+  currentSeason: number,
+): { title: string; detail: string } {
+  const when = season === currentSeason ? 'cette année' : `en ${season}`;
+  return {
+    title: `Pas ${of(speciesName)} ici ${when}.`,
+    detail: `Des ${alert.family.commonName} y ont poussé en ${alert.lastSeason}. Attends ${alert.returnSeason} pour y revenir.`,
+  };
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Planting, SowingBatch } from './model.ts';
-import { batchProgress, batchSeasons, batchesOfSeason, cropName, endDateError, isIsoDate, overPlacing, todayIso, UNSPECIFIED_VARIETY } from './sowing.ts';
+import { batchProgress, batchSeasons, batchesOfSeason, cropName, endDateError, isIsoDate, overPlacing, plantsOf, todayIso, UNSPECIFIED_VARIETY } from './sowing.ts';
 
 const batch = (patch: Partial<SowingBatch> = {}): SowingBatch => ({
   id: 'lot-1',
@@ -79,6 +79,12 @@ describe('crops placed on beds', () => {
   it('names a crop by its species and variety, or the species alone', () => {
     expect(cropName({ name: 'Tomate' }, { name: 'Cœur de bœuf' })).toBe('Tomate Cœur de bœuf');
     expect(cropName({ name: 'Ail' }, { name: UNSPECIFIED_VARIETY })).toBe('Ail');
+  });
+
+  it('counts the plants of a crop in French, with elision', () => {
+    expect(plantsOf(12, 'Tomate Cœur de bœuf')).toBe('12 plants de tomate Cœur de bœuf');
+    expect(plantsOf(1, 'Ail')).toBe("1 plant d'ail");
+    expect(plantsOf(3, 'Haricot nain')).toBe('3 plants de haricot nain');
   });
 
   it('accepts an end date on or after the start, past dates included (decision 2)', () => {

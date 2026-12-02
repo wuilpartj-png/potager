@@ -56,6 +56,14 @@
   border-color: var(--color-text);
 }
 
+/* "Planter quand même": the action stays possible after an alert (R3), without the fill of the screen's main action. */
+.button--warn {
+  padding: 0 18px;
+  border-color: var(--color-accent);
+  border-radius: var(--radius-xl);
+  color: var(--color-accent-strong);
+}
+
 .button--small {
   min-height: 36px;
   padding: 0 12px;
@@ -368,4 +376,47 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: var(--space-md);
+}
+
+/* Larger bed code, at the top of the panel of a bed */
+.badge-plot--large {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--radius-lg);
+  font: var(--font-label-strong);
+}
+
+/* Rotation alert in the panel of a bed (DESIGN.md › alert-rotation) */
+.alert-rotation {
+  padding: 12px 14px;
+  border-radius: var(--radius-xl);
+  background: var(--color-status-alert-surface);
+  color: var(--color-status-alert-text);
+  font: var(--font-body);
+}
+
+/* A warning under a field: it never blocks (R3, R9). */
+.field__warn {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-status-warn-surface);
+  color: var(--color-status-warn-text);
+  font: var(--font-caption);
+}
+
+/* A group of radio buttons in a form */
+.choice-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-lg);
+}
+
+.choice-group legend {
+  padding: 0;
+  margin-bottom: var(--space-xs);
+  font: var(--font-label);
 }

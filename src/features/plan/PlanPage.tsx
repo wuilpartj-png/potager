@@ -43,6 +43,7 @@ import { formatMeters, parseDecimal } from '../../ui/format.ts';
 import { PromptDialog } from '../../ui/PromptDialog.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import { BedPanel } from './BedPanel.tsx';
+import { CultivateView } from './CultivateView.tsx';
 import { DECOR_DRAG_TYPE, DecorLibrary, placeLabel, type PlaceKind } from './DecorLibrary.tsx';
 import { GardenPanel } from './GardenPanel.tsx';
 import { DecorPanel } from './DecorPanel.tsx';
@@ -59,7 +60,10 @@ type Tool = 'select' | 'reference' | 'outline' | 'dimension' | 'text' | 'place';
 /** Corners of the outline are placed to the 10 cm: precise enough on a capture. */
 const OUTLINE_STEP = 0.1;
 
-/** "Mon jardin" (mockup: Terrain, Amenager). Mode and step are in the address: #/plan?etape=decor. */
+/**
+ * "Mon jardin" (mockup: Terrain, Amenager, StyleC). Mode and step are in the address: #/plan?etape=decor,
+ * #/plan?mode=cultiver, and #/plan?mode=cultiver&lot=<id> to place a sowing batch.
+ */
 export function PlanPage() {
   usePageTitle('Plan');
   const plan = usePlan();
@@ -89,6 +93,7 @@ export function PlanPage() {
   const [exportOpen, setExportOpen] = useState(false);
   const [exportJob, setExportJob] = useState<{ choice: ExportChoice; layout: PdfLayout; backgroundUrl: string | null } | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [addRequest, setAddRequest] = useState(0);
   const printRef = useRef<SVGSVGElement>(null);
 
   const mode: Mode = params.get('mode') === 'cultiver' ? 'cultiver' : 'amenager';
@@ -431,12 +436,25 @@ export function PlanPage() {
             </li>
           </ol>
         )}
+        {mode === 'cultiver' && (
+          <button type="button" className="button button--accent plan-page__add" onClick={() => setAddRequest((n) => n + 1)}>
+            Ajouter une culture
+          </button>
+        )}
       </div>
 
-      {mode === 'cultiver' ? (
-        <p className="plan-page__later">Placer les cultures sur les planches arrive au lot 4. En attendant, dessine ton terrain dans « Aménager ».</p>
-      ) : !plan ? (
+      {!plan ? (
         <p className="hint">Chargement du plan…</p>
+      ) : mode === 'cultiver' ? (
+        <CultivateView
+          plan={plan}
+          box={box}
+          background={stored}
+          backgroundUrl={backgroundUrl}
+          addRequest={addRequest}
+          batchId={params.get('lot')}
+          onBatchTaken={() => setParams({ mode: 'cultiver' }, { replace: true })}
+        />
       ) : (
         <div className={step === 'decor' ? 'plan-layout plan-layout--decor' : 'plan-layout'}>
           <div className="plan-left">

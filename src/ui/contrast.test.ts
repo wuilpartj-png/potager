@@ -55,6 +55,8 @@ const textPairs: Array<[text: string, background: string]> = [
   ['accent-strong', 'surface'],
   // "Découper en planches" box: warning when the beds do not fit.
   ['status-danger-text', 'surface-warm'],
+  // Plan, Cultiver: "Planter quand même" when hovered.
+  ['accent-strong', 'surface-muted'],
   // Plant page: family tag on a white label.
   ...families.map((f): [string, string] => [`family-${f}-text`, 'surface']),
 ];

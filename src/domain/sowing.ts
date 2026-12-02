@@ -64,6 +64,13 @@ export function cropName(species: Pick<Species, 'name'> | undefined, variety: Pi
   return `${name} ${variety.name}`;
 }
 
+/** "12 plants de tomate Cœur de bœuf", "1 plant d'ail": the crop keeps its variety's capitals. */
+export function plantsOf(count: number, crop: string): string {
+  const lower = crop.charAt(0).toLocaleLowerCase('fr-FR') + crop.slice(1);
+  const of = /^[aeiouyàâäéèêëîïôöûü]/.test(lower) ? "d'" : 'de ';
+  return `${count} ${count > 1 ? 'plants' : 'plant'} ${of}${lower}`;
+}
+
 export interface BatchProgress {
   status: BatchStatus;
   /** Plants raised: the transplanted ones once transplanted, else the seeds sown. */
