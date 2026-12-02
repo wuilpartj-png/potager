@@ -351,3 +351,19 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
      - l'Accueil s'ouvre sans erreur et l'état de la sauvegarde dit « Données à l'abri », avec l'heure du dernier enregistrement et la date de la copie de la semaine ;
      - l'aperçu reste lisible avec le vrai terrain et ses quatre potagers (taille des codes de planche, cadrage) ;
      - les cultures de 2026 notées de mémoire apparaissent dans « En place » si elles ne sont pas terminées.
+
+## Lot 5a · Saisie des récoltes
+
+149. **Plan du lot, fait le 2 décembre 2026** d'après la feuille de route, le cahier des charges (module Récoltes, R11, R12, parcours 4) et la maquette (Récoltes) :
+     - **5a.1 Règles et données des récoltes** (`src/domain/harvest.ts`, `src/data/harvestData.ts`) avec leurs tests ;
+     - **5a.2 Écran Récoltes** : saisie rapide au clavier et tableau filtrable ;
+     - **5a.3 Récolte depuis la fiche d'une planche** (parcours 4) ;
+     - **5a.4 Accueil et fiche plante** : « Dernières récoltes », compteur des récoltes, carte « Dans ton jardin » ;
+     - **5a.5 Fin du lot** : version 0.7.0, documents, vérification indépendante, critère de fin prouvé par un test et dans le navigateur.
+
+### Règles et données des récoltes (étape 5a.1)
+
+150. **Format de fichier inchangé (4)** : la table des récoltes existe depuis le format 1. L'unité mémorisée (R12) se déduit des récoltes déjà saisies : c'est l'unité de la récolte de l'espèce enregistrée en dernier (date de modification), sinon l'unité par défaut des réglages. Raison : rien à migrer, et la mémoire suit le fichier d'un PC à l'autre. Effet assumé : supprimer la dernière récolte d'une espèce rend l'unité d'avant.
+151. **Cultures proposées (R11)** : celles en place à la date choisie, le jour de fin compris (on récolte souvent le jour où l'on termine une culture). Le calcul est celui de l'Accueil (`homeSummary`), donc une culture d'une planche retirée du plan porte le code des planches qui la remplacent. Libellé « Poireau Bleu de Solaise · D1 », trié par nom pour qu'une lettre tapée trouve la culture.
+152. **Totaux (R12)** : les grammes s'ajoutent aux kilos (même mesure, simple changement d'échelle) ; les pièces et les bottes restent à part, sans conversion. Exemple : « 2,3 kg + 6 pièces + 2 bottes ».
+153. **Contrôles** : une date réelle, pas après aujourd'hui, une quantité plus grande que 0 (au plus 100 000). `src/data/harvestData.ts` refuse sans rien écrire une récolte impossible ou sur une culture inconnue. Une récolte se supprime (erreur de saisie) ; la modifier n'est pas prévu : on la supprime et on la retape.

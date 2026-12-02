@@ -11,6 +11,7 @@ import {
   type DecorItem,
   type Family,
   type Garden,
+  type Harvest,
   type Id,
   type Planting,
   type Preferences,
@@ -22,6 +23,7 @@ import {
 import { listBackups, writeWeeklyBackup, type BackupCopy } from './backups.ts';
 import * as catalogData from './catalogData.ts';
 import * as cropData from './cropData.ts';
+import * as harvestData from './harvestData.ts';
 import type { FamilyPatch, SpeciesInput, VarietyInput } from './catalogData.ts';
 import { PotagerDatabase } from './db.ts';
 import { MAX_FILE_BYTES, MESSAGES as FILE_MESSAGES, FileFormatError } from './fileFormat.ts';
@@ -179,6 +181,19 @@ export const endPlanting = (id: Id, endOn: string | null) => cropData.endPlantin
 /** False when the crop has harvests: it then stays. */
 export const deletePlanting = (id: Id) => cropData.deletePlanting(dataStore, id);
 export type { BatchInput, CropChoice, PlantingInput } from './cropData.ts';
+
+/** Every harvest, kept up to date; undefined while loading. */
+export function useHarvests(): Harvest[] | undefined {
+  const [value, setValue] = useState<Harvest[]>();
+  useEffect(() => {
+    const subscription = liveQuery(() => dataStore.db.harvests.toArray()).subscribe({ next: setValue });
+    return () => subscription.unsubscribe();
+  }, []);
+  return value;
+}
+
+export const addHarvest = (input: harvestData.HarvestInput) => harvestData.addHarvest(dataStore, input);
+export const deleteHarvest = (id: Id) => harvestData.deleteHarvest(dataStore, id);
 
 /** Changes of the plan, with "Annuler" and "Rétablir". */
 export const planHistory = new PlanHistory(dataStore);
