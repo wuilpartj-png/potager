@@ -4,7 +4,7 @@ import { defaultCatalog } from './catalog.ts';
 const { families, species } = defaultCatalog();
 
 describe('starting catalogue', () => {
-  it('has the 11 families of the table, with their default delay (R6)', () => {
+  it('has the 11 families of the table and the 3 added later, with their default delay (R6)', () => {
     const delays = Object.fromEntries(families.map((f) => [f.commonName, f.returnYears]));
     expect(delays).toEqual({
       Solanacées: 4,
@@ -18,6 +18,9 @@ describe('starting catalogue', () => {
       Valérianacées: 2,
       Poacées: 4,
       Rosacées: null,
+      Asparagacées: null,
+      Convolvulacées: 3,
+      Portulacacées: 2,
     });
   });
 

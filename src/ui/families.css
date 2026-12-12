@@ -75,3 +75,21 @@
   color: var(--family-text);
   font: var(--font-micro);
 }
+
+.family--asparagaceae {
+  --family-surface: var(--color-family-asparagaceae-surface);
+  --family-text: var(--color-family-asparagaceae-text);
+  --family-bar: var(--color-family-asparagaceae-bar);
+}
+
+.family--convolvulaceae {
+  --family-surface: var(--color-family-convolvulaceae-surface);
+  --family-text: var(--color-family-convolvulaceae-text);
+  --family-bar: var(--color-family-convolvulaceae-bar);
+}
+
+.family--portulacaceae {
+  --family-surface: var(--color-family-portulacaceae-surface);
+  --family-text: var(--color-family-portulacaceae-text);
+  --family-bar: var(--color-family-portulacaceae-bar);
+}

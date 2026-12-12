@@ -3,7 +3,7 @@ import type { Demand, Family, Species, SpeciesKind } from './model.ts';
 /**
  * Starting catalogue (docs/cahier-des-charges.md › Délais de rotation par famille).
  *
- * - The 11 families of the table, with the default delay (median of the sources, R6) and
+ * - The 11 families of the table (plus 3 added later, outside the sources), with the default delay (median of the sources, R6) and
  *   what the sources say. Everything stays editable in the catalogue.
  * - Common species. Type and demand are usual garden guides, also editable.
  * - No variety: they belong to the gardener.
@@ -33,7 +33,10 @@ type FamilyKey =
   | 'asteraceae'
   | 'valerianaceae'
   | 'poaceae'
-  | 'rosaceae';
+  | 'rosaceae'
+  | 'asparagaceae'
+  | 'convolvulaceae'
+  | 'portulacaceae';
 
 export function familyId(key: FamilyKey): string {
   return `family-${key}`;
@@ -57,6 +60,16 @@ const FAMILIES: Array<[FamilyKey, string, string, number | null, string]> = [
   ['valerianaceae', 'Valérianacées', 'Caprifoliacées', 2, '2 à 3 ans.'],
   ['poaceae', 'Poacées', 'Poacées', 4, '4 ans.'],
   ['rosaceae', 'Rosacées', 'Rosacées', null, 'Vivace, à garder hors rotation.'],
+  // Added on 12 December 2026 (docs/journal.md, « Asperge, patate douce et pourpier »): not in the sources of the table.
+  ['asparagaceae', 'Asparagacées', 'Asparagacées', null, 'Vivace, à garder hors rotation.'],
+  [
+    'convolvulaceae',
+    'Convolvulacées',
+    'Convolvulacées',
+    3,
+    'Pas dans les sources : 3 ans par prudence, comme les autres légumes-racines.',
+  ],
+  ['portulacaceae', 'Portulacacées', 'Portulacacées', 2, 'Pas dans les sources : 2 ans, comme les salades.'],
 ];
 
 /** [key, name, latin name, family, type, demand, perennial]. The key is also the icon. */
@@ -112,6 +125,9 @@ const SPECIES: Array<[string, string, string, FamilyKey, SpeciesKind, Demand, bo
   ['lambs-lettuce', 'Mâche', 'Valerianella locusta', 'valerianaceae', 'leaf', 'low', false],
   ['sweet-corn', 'Maïs doux', 'Zea mays', 'poaceae', 'fruit', 'high', false],
   ['strawberry', 'Fraisier', 'Fragaria × ananassa', 'rosaceae', 'fruit', 'medium', true],
+  ['asparagus', 'Asperge', 'Asparagus officinalis', 'asparagaceae', 'leaf', 'high', true],
+  ['sweet-potato', 'Patate douce', 'Ipomoea batatas', 'convolvulaceae', 'root', 'high', false],
+  ['purslane', 'Pourpier', 'Portulaca oleracea', 'portulacaceae', 'leaf', 'low', false],
 ];
 
 /** The starting catalogue, as stored (updatedAt 0: never changed by the user). */

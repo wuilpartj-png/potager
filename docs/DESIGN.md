@@ -102,6 +102,18 @@ colors:
       surface: "#FBE3E8"
       text: "#93304A"
       bar: "#F3B7C4"
+    asparagaceae:
+      surface: "#DDF0F4"
+      text: "#1F5E6E"
+      bar: "#7CC4D4"
+    convolvulaceae:
+      surface: "#F3E3DA"
+      text: "#7A3E22"
+      bar: "#D9977A"
+    portulacaceae:
+      surface: "#E9ECEE"
+      text: "#46525C"
+      bar: "#AEB8C0"
 typography:
   display:
     fontFamily: Nunito

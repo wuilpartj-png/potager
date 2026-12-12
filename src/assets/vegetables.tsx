@@ -372,7 +372,6 @@ const PHOTO_ALIASES: Record<string, string> = {
 
 /** Names of the illustrations that are not a species of the starting catalogue. */
 export const PHOTO_LABELS: Record<string, string> = {
-  asparagus: 'Asperge',
   bean: 'Haricot',
   'bean-sprouts': 'Germe de soja',
   'celery-white': 'Céleri blanc',
@@ -380,9 +379,7 @@ export const PHOTO_LABELS: Record<string, string> = {
   'leaf-celery': 'Céleri vert',
   mushroom: 'Champignon de Paris',
   'oyster-mushroom': 'Pleurote',
-  purslane: 'Pourpier',
   salad: 'Salade',
-  'sweet-potato': 'Patate douce',
   'white-cabbage': 'Chou blanc',
 };
 

@@ -97,6 +97,15 @@
   --color-family-rosaceae-surface: #fbe3e8;
   --color-family-rosaceae-text: #93304a;
   --color-family-rosaceae-bar: #f3b7c4;
+  --color-family-asparagaceae-surface: #ddf0f4;
+  --color-family-asparagaceae-text: #1f5e6e;
+  --color-family-asparagaceae-bar: #7cc4d4;
+  --color-family-convolvulaceae-surface: #f3e3da;
+  --color-family-convolvulaceae-text: #7a3e22;
+  --color-family-convolvulaceae-bar: #d9977a;
+  --color-family-portulacaceae-surface: #e9ecee;
+  --color-family-portulacaceae-text: #46525c;
+  --color-family-portulacaceae-bar: #aeb8c0;
 
   /* Typography: one family, weights 400, 600, 800. Use as `font: var(--font-h1)`. */
   --font-family: 'Nunito', system-ui, 'Segoe UI', sans-serif;
