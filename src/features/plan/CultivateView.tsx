@@ -1,10 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { addPlanting, useCatalog, useCurrentSeason, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
+import { addPlanting, harvestSlot, placeInSlots, useCatalog, useCurrentSeason, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
+import { insideBed, slotAt, slotCount, slotsInUse } from '../../domain/bedSlots.ts';
+import { HarvestDialog } from '../harvests/HarvestDialog.tsx';
+import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
+import { plural } from '../../ui/format.ts';
+import { BedSlotsPanel, SPECIES_DRAG_TYPE } from './BedSlotsPanel.tsx';
+import { SlotsLayer, type DraggedPlant } from './SlotsLayer.tsx';
 import type { Bed, BedShare, Id, IsoDate, PlanBackground, Planting, Variety } from '../../domain/model.ts';
 import { alertSentences, rotation, seasonOf, type Placement } from '../../domain/rotation.ts';
 import { SHARE_LABELS, UNSPECIFIED_VARIETY, isIsoDate, overPlacing, plantsOf, todayIso } from '../../domain/sowing.ts';
 import { pointInPolygon, rectangleCorners, type Box, type Point } from '../../plan-engine/geometry.ts';
-import { PlanCanvas, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
+import { PlanCanvas, type DragHandler, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
 import { Banner } from '../../ui/Banner.tsx';
 import { parseCount } from '../sowing/BatchDialogs.tsx';
 import { BedHead, BedHistory, CropBedPanel, plantingName } from './CropBedPanel.tsx';
@@ -52,6 +58,11 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Lot P2: species chosen in the library, vegetable dragged on the plan, and "Récolter le légume ?". */
+  const [librarySpeciesId, setLibrarySpeciesId] = useState<Id | null>(null);
+  const [dragged, setDragged] = useState<DraggedPlant | null>(null);
+  const [leaving, setLeaving] = useState<{ planting: Planting; slot: number; bed: Bed } | null>(null);
+  const [harvesting, setHarvesting] = useState<Planting | null>(null);
   const today = todayIso();
   // R15: the season opened ahead of time, or the year of today.
   const currentSeason = useCurrentSeason() ?? seasonOf(today);
@@ -120,6 +131,89 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
   const ready = plan.beds
     .filter((b) => placements.get(b.id)?.status === 'free')
     .sort((a, b) => a.code.localeCompare(b.code, 'fr', { numeric: true }));
+
+  /** Crops in place today on each bed, by place (lot P2). */
+  const used = new Map(plan.beds.map((b) => [b.id, slotsInUse(growing.plantings, b.id, today)]));
+
+  /** Lot P2: plants of a species on places of a bed; creates or completes its crop (R2, R3, R9). */
+  async function placeOnBed(bed: Bed, speciesId: Id, slots: number[]) {
+    if (!bed.grid || slots.length === 0) return;
+    const name = catalog!.species.find((s) => s.id === speciesId)?.name.toLowerCase() ?? '';
+    const stand = rotationVariety(catalog!, { speciesId, varietyName: '' });
+    const alert = rotation({
+      beds: growing!.beds,
+      plantings: growing!.plantings,
+      varieties: stand.extra ? [...catalog!.varieties, stand.extra] : catalog!.varieties,
+      species: catalog!.species,
+      families: catalog!.families,
+      currentSeason,
+    }).alertFor(bed.id, stand.id, seasonOf(today));
+    setBusy(true);
+    setError(null);
+    try {
+      const { created } = await placeInSlots({ bedId: bed.id, speciesId, slots, on: today, total: slotCount(bed.grid), placedDespiteAlert: Boolean(alert) });
+      const done = `${plural(slots.length, 'plant', 'plants')} de ${name} sur la planche ${bed.code}.`;
+      const sentences = created && alert ? alertSentences(alert, name, seasonOf(today), currentSeason) : null;
+      setNotice(sentences ? `${done} ${sentences.title} ${sentences.detail}` : done);
+    } catch {
+      setNotice("Impossible d'enregistrer. Réessaie.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** A species dropped from the library on a place of a bed. */
+  function onDropSpecies(speciesId: string, p: Point) {
+    if (placing) return;
+    const order = [...plan.beds].sort((a, b) => Number(b.id === selectedId) - Number(a.id === selectedId));
+    const bed = order.find((b) => b.grid && slotAt(b, p) !== null);
+    if (!bed) {
+      const under = order.find((b) => insideBed(b, p));
+      if (under) {
+        setSelectedId(under.id);
+        setNotice(under.grid ? 'Pose le légume sur un rond.' : `Découpe d'abord la planche ${under.code} en emplacements.`);
+      }
+      return;
+    }
+    const slot = slotAt(bed, p) as number;
+    setSelectedId(bed.id);
+    if (used.get(bed.id)?.has(slot)) return setNotice('Cet emplacement est déjà pris.');
+    void placeOnBed(bed, speciesId, [slot]);
+  }
+
+  /** A press on a vegetable of the plan: it follows the pointer; let go outside its bed to harvest it. */
+  function onPress(p: Point): DragHandler | null {
+    if (placing) return null;
+    const order = [...plan.beds].sort((a, b) => Number(b.id === selectedId) - Number(a.id === selectedId));
+    for (const bed of order) {
+      const slot = slotAt(bed, p);
+      const planting = slot === null ? undefined : used.get(bed.id)?.get(slot);
+      if (slot === null || !planting) continue;
+      return {
+        move: (q) => setDragged({ plantingId: planting.id, bedId: bed.id, slot, p: q }),
+        end: (q, moved) => {
+          setDragged(null);
+          if (!moved) return onClickPoint(q);
+          if (!insideBed(bed, q)) setLeaving({ planting, slot, bed });
+        },
+      };
+    }
+    return null;
+  }
+
+  async function harvestLeaving() {
+    if (!leaving) return;
+    const { planting, slot, bed } = leaving;
+    setLeaving(null);
+    try {
+      const { ended } = await harvestSlot(planting.id, slot, today);
+      setNotice(`Un plant de moins sur la planche ${bed.code}.${ended ? " La culture est terminée, elle reste dans l'historique." : ''}`);
+      // "Oui" also proposes to note the harvest.
+      setHarvesting(planting);
+    } catch {
+      setNotice("Impossible d'enregistrer. Réessaie.");
+    }
+  }
 
   function onClickPoint(p: Point) {
     const bed = [...plan.beds].reverse().find((b) => pointInPolygon(p, rectangleCorners(b.position, b.width, b.length, b.rotation)));
@@ -198,6 +292,9 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
           northAngle={plan.terrain?.northAngle ?? 0}
           cursor="pointer"
           onClickPoint={onClickPoint}
+          onPress={onPress}
+          dropTypes={[SPECIES_DRAG_TYPE]}
+          onDropData={(_type, value, p) => onDropSpecies(value, p)}
         >
           {(ctx) => (
             <>
@@ -215,6 +312,7 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
                 selected={[]}
               />
               <RotationLayer beds={plan.beds} px={ctx.px} looks={looks} selectedId={selectedId} />
+              {!placing && <SlotsLayer beds={plan.beds} used={used} catalog={catalog} px={ctx.px} selectedId={selectedId} dragged={dragged} />}
             </>
           )}
         </PlanCanvas>
@@ -286,11 +384,39 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
             plantings={bedPlantings}
             today={today}
             onAddHere={() => openDialog(selected.id)}
-          />
+          >
+            <BedSlotsPanel
+              bed={selected}
+              catalog={catalog}
+              used={used.get(selected.id) ?? new Map()}
+              speciesId={librarySpeciesId}
+              onSpecies={setLibrarySpeciesId}
+              busy={busy}
+              onPlace={(speciesId, slots) => void placeOnBed(selected, speciesId, slots)}
+            />
+          </CropBedPanel>
         ) : (
           <p className="hint">Choisis une planche sur le plan, ou ajoute une culture.</p>
         )}
       </aside>
+
+      <ConfirmDialog
+        open={leaving !== null}
+        title={`Récolter le légume ${leaving ? plantingName(catalog, leaving.planting).toLowerCase() : ''} ?`}
+        confirmLabel="Oui"
+        cancelLabel="Non"
+        onConfirm={() => void harvestLeaving()}
+        onCancel={() => setLeaving(null)}
+      >
+        <p>Il quitte son emplacement de la planche {leaving?.bed.code}. Le dernier plant termine la culture, qui reste dans l'historique.</p>
+      </ConfirmDialog>
+      <HarvestDialog
+        planting={harvesting}
+        name={harvesting ? plantingName(catalog, harvesting) : ''}
+        catalog={catalog}
+        today={today}
+        onClose={() => setHarvesting(null)}
+      />
 
       <PlantingDialog
         open={dialogOpen}

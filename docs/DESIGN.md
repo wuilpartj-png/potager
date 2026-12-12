@@ -42,6 +42,7 @@ colors:
     gravel: "#EAE2CF"
     soil: "#8A6446"
     soil-line: "#7A563B"
+    slot: "#4A3222" # lot P2 : emplacement d'un légume (rond brun foncé, bord blanc)
     bed-zone: "#E7D9C4"
     bed-zone-border: "#C9B394"
     roof: "#C66A4A"

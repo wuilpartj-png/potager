@@ -814,3 +814,68 @@
 .decor--editable .decor-fence {
   cursor: move;
 }
+
+/* Lot P2: places of the plants (dark brown rounds) and vegetables on the plan. */
+.bed-slot {
+  fill: var(--color-plan-slot);
+  stroke: var(--color-surface);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.veg-glyph__round {
+  fill: var(--color-surface);
+  stroke: var(--color-plan-soil-line);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.bed-slots__dragged {
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.veg-library {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--space-xs);
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.veg-library__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-xs);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--font-caption);
+  text-align: center;
+  cursor: grab;
+}
+
+.veg-library__item[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-surface-muted);
+  font: var(--font-label-strong);
+}
+
+.slot-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.slot-form .input {
+  width: 100%;
+  min-width: 0;
+}

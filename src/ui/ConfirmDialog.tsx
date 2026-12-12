@@ -6,13 +6,15 @@ interface ConfirmDialogProps {
   children: ReactNode;
   /** Infinitive verb: "Restaurer". */
   confirmLabel: string;
+  /** "Annuler" unless said otherwise ("Non"). */
+  cancelLabel?: string;
   busy?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
 /** Modal question (DESIGN.md: dark veil at 40 %, dialog corners). Escape cancels. */
-export function ConfirmDialog({ open, title, children, confirmLabel, busy = false, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel = 'Annuler', busy = false, onConfirm, onCancel }: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -37,7 +39,7 @@ export function ConfirmDialog({ open, title, children, confirmLabel, busy = fals
       <div className="dialog__body">{children}</div>
       <div className="button-row dialog__actions">
         <button type="button" className="button" disabled={busy} onClick={onCancel}>
-          Annuler
+          {cancelLabel}
         </button>
         <button type="button" className="button button--primary" disabled={busy} onClick={onConfirm}>
           {confirmLabel}

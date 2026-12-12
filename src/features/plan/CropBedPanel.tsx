@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { deletePlanting, endPlanting, useHarvests, type Catalog } from '../../data/index.ts';
 import { formatTotals, harvestTotals } from '../../domain/harvest.ts';
 import { HarvestDialog } from '../harvests/HarvestDialog.tsx';
@@ -86,10 +86,12 @@ interface Props {
   plantings: Planting[];
   today: IsoDate;
   onAddHere: () => void;
+  /** Lot P2: places and vegetable library, under the head of the bed. */
+  children?: ReactNode;
 }
 
 /** A bed clicked outside a placement: what grows there now, ending a crop, and its history. */
-export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAddHere }: Props) {
+export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAddHere, children }: Props) {
   const season = today.slice(0, 4);
   // A crop ended today is no longer listed: "Terminer la culture" takes it off at once.
   const inPlace = plantings
@@ -122,6 +124,7 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
   return (
     <section className="plan-panel__section" aria-labelledby="crop-bed-title">
       <BedHead bed={bed} gardenName={gardenName} />
+      {children}
       <h3 className="crop-panel__title">En place</h3>
       {inPlace.length === 0 ? (
         <p className="hint">Rien en place aujourd'hui.</p>
