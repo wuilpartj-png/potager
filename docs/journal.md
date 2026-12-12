@@ -486,3 +486,30 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 - Le fichier du dossier Drive passe au format 6 sans perte (ouvrir l'appli, attendre l'écriture).
 - L'export PDF montre une clôture.
 - La rotation par pas de 15° avec Maj, à la vraie souris (l'outil de test ne transmet pas Maj au glisser).
+
+## Lot H · Barre du haut
+
+204. **Plan du lot, fait le 12 décembre 2026** d'après la feuille de route (demande de Julien du 12 décembre) : H.1 la barre (saison et date, sauvegarde), H.2 fin du lot (version 0.10.0, documents). Pas de météo, aucun appel réseau.
+
+### La barre (étape H.1)
+
+205. **Où** : en haut de la zone de contenu de chaque écran, alignée à droite (`src/app/TopBar.tsx`, monté dans `AppLayout`), au-dessus du bandeau de mise à jour.
+206. **Saison astronomique** : `src/domain/astronomicalSeason.ts`, dates fixes (printemps 20 mars, été 21 juin, automne 22 septembre, hiver 21 décembre). Elle est distincte de la saison du jardin (R7 : l'année civile, `season.ts`). Test : « end criterion of lot H » (19 décembre automne, 21 décembre hiver).
+207. **Correction de l'exemple de la feuille de route** : « Hiver · samedi 12 décembre 2026 » ne suit pas la règle donnée juste après. Le 12 décembre est en automne (hiver à partir du 21). La règle gagne : la barre affiche « Automne · samedi 12 décembre 2026 ».
+208. **Changement de date** : un minuteur jusqu'à minuit, plus une vérification au retour sur la fenêtre (un PC mis en veille peut retarder le minuteur).
+209. **Sauvegarde** : à droite, l'état puis le bouton « Sauvegarder maintenant » (`folderSync.saveNow()`, l'enregistrement automatique 3 s après un changement reste). L'état dit « Sauvé le 12/12 à 15:04 » (`formatShortSavedTime`), ou « Enregistrement en cours… » avec l'icône qui tourne. L'état de la synchro gagne un champ `saving` (lecture ou écriture du fichier en cours, `src/data/sync.ts`) ; l'animation tourne aussi pendant l'attente de 3 s avant l'écriture automatique (changements pas encore dans le fichier), comme le texte du menu. Après un clic, elle dure au moins 0,8 s, sinon une écriture rapide ne se verrait pas.
+210. **`prefers-reduced-motion`** : l'icône ne tourne pas, le texte « Enregistrement en cours… » suffit.
+211. **Sans dossier (R17)** : à la place du bouton, un lien « Données dans ce navigateur seulement » (ou « Accès au dossier à autoriser ») avec l'icône d'alerte, vers les réglages. En échec d'écriture : « Enregistrement en échec » avec l'icône d'alerte, et le bouton reste pour réessayer.
+212. **État en bas du menu gardé** : la maquette le montre sur chaque écran (« Sauvé sur Drive à 14:02 »). Il fait doublon avec la barre ; à retirer au lot C si Julien le trouve de trop.
+213. **Bouton à 44 px** (pas la petite taille de 36 px), règle du DESIGN.md. Bouton ordinaire, pas orange : l'action orange de chaque écran reste la sienne.
+
+### Fin du lot H (étape H.2)
+
+214. **Critère de fin prouvé** : par les tests (`astronomicalSeason.test.ts` pour le 19 et le 21 décembre ; `sync.test.ts` « says it is saving while it writes the file ») et dans le navigateur, avec un dossier en mémoire dont l'écriture prend 1,5 s : un clic sur « Sauvegarder maintenant » écrit `potager.json` (3e écriture), montre « Enregistrement en cours… » avec l'icône, puis « Sauvé le 12/12 à 12:11 ». Sans dossier, le lien de la barre mène à `#/reglages`. La règle `prefers-reduced-motion` est lue dans les styles chargés.
+215. **Relecture** : faite par la session (pas d'agent relecteur ni verificateur lancé, lot court). Points vus : l'animation pendant l'attente de 3 s est voulue (entrée 209) ; aucun couple de couleurs nouveau (textes `text`, `text-muted`, `primary` sur le fond, déjà testés).
+216. **Version 0.10.0**, format de fichier 6 inchangé.
+
+### À vérifier par Julien (fin du lot H)
+
+- Avec le vrai dossier Drive : un clic sur « Sauvegarder maintenant » met à jour la date et l'heure, et `potager.json` change dans Drive.
+- Laisser l'appli ouverte après minuit : la date change sans recharger.
