@@ -3,6 +3,7 @@ import { VegetableGlyph, VegetableIcon } from '../../assets/vegetables.tsx';
 import type { Catalog } from '../../data/index.ts';
 import { freeSlots, slotLines, slotPositions } from '../../domain/bedSlots.ts';
 import { byName, searchKey } from '../../domain/catalogView.ts';
+import { clashesAmong } from '../../domain/companions.ts';
 import type { Bed, Id, Planting } from '../../domain/model.ts';
 import { plural } from '../../ui/format.ts';
 import { SPECIES_DRAG_TYPE } from './BedSlotsPanel.tsx';
@@ -19,6 +20,9 @@ interface Props {
   /** Icon of the vegetable dragged from the library, for the preview on the place. */
   draggedIcon: string | null;
   onPlant: (speciesId: Id, slot: number) => void;
+  /** Vegetable chosen (in the library or by a click on a planted one): its neighbours show on the right. */
+  selectedSpeciesId: Id | null;
+  onSelectSpecies: (speciesId: Id) => void;
   onClose: () => void;
 }
 
@@ -30,7 +34,7 @@ const HEIGHT = 190;
  * on an empty hole opens the list of vegetables to plant there; a vegetable of the library dropped
  * on a hole snaps to its center.
  */
-export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, onPlant, onClose }: Props) {
+export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, onPlant, selectedSpeciesId, onSelectSpecies, onClose }: Props) {
   const [picking, setPicking] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   useEffect(() => setPicking(null), [bed.id]);
@@ -44,6 +48,14 @@ export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, on
   const hole = spacing * 0.28;
   const plant = spacing * 0.44;
   const free = grid ? freeSlots(grid, used).length : 0;
+  const speciesOf = (planting: Planting) => {
+    const variety = catalog.varieties.find((v) => v.id === planting.varietyId);
+    return catalog.species.find((s) => s.id === variety?.speciesId) ?? null;
+  };
+  // Neighbours that do not get on: both are ringed in red, and the reason is written under the bed.
+  const clashes = clashesAmong([...used.values()].map((p) => speciesOf(p)?.icon ?? ''));
+  const clashing = new Set(clashes.flatMap((c) => [c.a, c.b]));
+  const nameOf = (icon: string) => catalog.species.find((s) => s.icon === icon)?.name ?? icon;
 
   return (
     <section className="bed-closeup card" aria-labelledby="bed-closeup-title">
@@ -84,9 +96,29 @@ export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, on
             {slotPositions(grid).map((s, index) => {
               const planting = used.get(index);
               if (planting) {
+                const sp = speciesOf(planting);
+                const bad = Boolean(sp && clashing.has(sp.icon));
+                const chosen = Boolean(sp && sp.id === selectedSpeciesId);
+                const label = `Emplacement ${index + 1} : ${sp?.name ?? 'occupé'}${bad ? ', mauvais voisinage' : ''}`;
                 return (
-                  <g key={index} role="img" aria-label={`Emplacement ${index + 1} : occupé`}>
+                  <g
+                    key={index}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={label}
+                    aria-pressed={chosen}
+                    className="bed-closeup__plant"
+                    onClick={() => sp && onSelectSpecies(sp.id)}
+                    onKeyDown={(event) => {
+                      if ((event.key === 'Enter' || event.key === ' ') && sp) {
+                        event.preventDefault();
+                        onSelectSpecies(sp.id);
+                      }
+                    }}
+                  >
                     <VegetableGlyph icon={iconOf(catalog, planting)} cx={s.y} cy={s.x} r={plant} />
+                    {chosen && <circle className="bed-closeup__chosen" cx={s.y} cy={s.x} r={plant * 1.12} />}
+                    {bad && <circle className="bed-closeup__clash" cx={s.y} cy={s.x} r={plant * 1.25} />}
                   </g>
                 );
               }
@@ -140,7 +172,22 @@ export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, on
               );
             })}
           </svg>
-          <p className="caption">Clique sur un trou pour y planter un légume, ou glisse un légume de la liste sur la planche.</p>
+          <p className="caption">Clique sur un trou pour y planter un légume, ou sur un légume pour voir ses bons voisins.</p>
+          {clashes.length > 0 && (
+            <div className="bed-closeup__clashes" role="status">
+              <p className="bed-closeup__clashes-title">Attention : mauvais voisinage sur cette planche</p>
+              <ul>
+                {clashes.map((c) => (
+                  <li key={`${c.a}-${c.b}`}>
+                    <strong>
+                      {nameOf(c.a)} et {nameOf(c.b).toLowerCase()}
+                    </strong>{' '}
+                    : {c.reason} Éloigne-les si tu peux.
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>
       )}
       <PickDialog

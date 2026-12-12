@@ -1122,6 +1122,72 @@
   width: min(560px, calc(100vw - 32px));
 }
 
+/* Associations (companions.ts): planted vegetable chosen, and bad neighbours ringed in red, dashed. */
+.bed-closeup__plant {
+  cursor: pointer;
+  outline: none;
+}
+
+.bed-closeup__chosen,
+.bed-closeup__clash {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.bed-closeup__chosen,
+.bed-closeup__plant:focus-visible .bed-closeup__chosen {
+  stroke: var(--color-primary);
+  stroke-width: 3px;
+}
+
+.bed-closeup__clash {
+  stroke: var(--color-status-danger-text);
+  stroke-width: 3px;
+  stroke-dasharray: 4 2;
+}
+
+.bed-closeup__clashes {
+  margin-top: var(--space-sm);
+  padding: var(--space-sm);
+  border: var(--border-width) solid var(--color-status-danger-text);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.bed-closeup__clashes ul {
+  margin: var(--space-xs) 0 0;
+  padding-left: 1.2em;
+}
+
+.bed-closeup__clashes-title,
+.companions__title--warn {
+  margin: 0;
+  color: var(--color-status-danger-text);
+  font: var(--font-label-strong);
+}
+
+.companions {
+  display: grid;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-sm);
+}
+
+.companions__title {
+  margin: 0;
+  font: var(--font-label-strong);
+}
+
+.veg-library.companions__list {
+  max-height: none;
+}
+
+.companions__bad {
+  margin: 0;
+  padding-left: 1.2em;
+  font: var(--font-caption);
+}
+
 .pick-dialog__list {
   max-height: 340px;
   margin-top: var(--space-sm);

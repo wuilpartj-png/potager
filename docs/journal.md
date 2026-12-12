@@ -616,6 +616,10 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 263. **Version 1.1.0** (demande de Julien, 12 décembre 2026) : elle regroupe le rendu du décor (entrées 249 à 252), la refonte de l'interface (253 à 257) et les retouches des légumes dans les planches (258 à 262). Format de fichier 7 inchangé.
 
+### Associations de cultures (après la version 1.1.0)
+
+264. **Bons et mauvais voisins** (demande de Julien, 12 décembre 2026) : en mode Cultiver, un légume choisi dans la bibliothèque ou cliqué sur la planche en grand montre, à droite, ses bons voisins (à glisser comme la bibliothèque), ceux absents du catalogue par leur nom (basilic, œillet d'Inde, capucine, aneth), et ceux à tenir éloignés avec la raison. Sur la planche, deux légumes qui ne s'entendent pas sont entourés de rouge en pointillé, et la raison est écrite sous la planche ; la pose d'un mauvais voisin ajoute un avertissement au message. L'appli prévient, elle n'interdit pas (R3). Voisinage = même planche (plus simple que la distance entre plants). Table dans `src/domain/companions.ts`, par clé d'icône du catalogue de départ : une espèce ajoutée par l'ami n'a pas d'associations. Source : tables usuelles des guides de jardinage français. Pas de changement de format.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.1.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.

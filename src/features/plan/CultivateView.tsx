@@ -2,11 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { addPlanting, harvestSlot, moveSlot, placeInSlots, updateBed, useCatalog, useCurrentSeason, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
 import { fromBed, insideBed, slotAt, slotCount, slotPositions, slotsInUse, withShownGrid } from '../../domain/bedSlots.ts';
 import { BedCloseUp } from './BedCloseUp.tsx';
+import { clash } from '../../domain/companions.ts';
 import { HarvestDialog } from '../harvests/HarvestDialog.tsx';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { plural } from '../../ui/format.ts';
 import { BedSlotsPanel, SPECIES_DRAG_TYPE } from './BedSlotsPanel.tsx';
-import { SlotsLayer, type DraggedPlant, type SlotTarget } from './SlotsLayer.tsx';
+import { SlotsLayer, iconOf, type DraggedPlant, type SlotTarget } from './SlotsLayer.tsx';
 import type { Bed, BedShare, Id, IsoDate, PlanBackground, Planting, Variety } from '../../domain/model.ts';
 import { alertSentences, inPlaceOn, rotation, seasonOf, type Placement } from '../../domain/rotation.ts';
 import { SHARE_LABELS, UNSPECIFIED_VARIETY, isIsoDate, overPlacing, plantsOf, todayIso } from '../../domain/sowing.ts';
@@ -188,7 +189,12 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
       const { created } = await placeInSlots({ bedId: bed.id, speciesId, slots, on: today, total: slotCount(grid), placedDespiteAlert: Boolean(alert) });
       const done = `${plural(slots.length, 'plant', 'plants')} de ${name} sur la planche ${bed.code}.`;
       const sentences = created && alert ? alertSentences(alert, name, seasonOf(today), currentSeason) : null;
-      setNotice(sentences ? `${done} ${sentences.title} ${sentences.detail}` : done);
+      const icon = iconOfSpecies(speciesId);
+      const neighbours = new Set([...(used.get(bed.id)?.values() ?? [])].map((p) => iconOf(catalog!, p)));
+      const enemy = [...neighbours].find((other) => clash(icon, other));
+      const enemyName = catalog!.species.find((s) => s.icon === enemy)?.name.toLowerCase();
+      const warn = enemy ? ` Attention : ${name} et ${enemyName} ne s'entendent pas, ${clash(icon, enemy)}` : '';
+      setNotice((sentences ? `${done} ${sentences.title} ${sentences.detail}` : done) + warn);
     } catch {
       setNotice("Impossible d'enregistrer. Réessaie.");
     } finally {
@@ -388,6 +394,8 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
               if (used.get(selected.id)?.has(slot)) return setNotice('Cet emplacement est déjà pris.');
               void placeOnBed(withShownGrid(selected), speciesId, [slot]);
             }}
+            selectedSpeciesId={librarySpeciesId}
+            onSelectSpecies={setLibrarySpeciesId}
             onClose={() => setSelectedId(null)}
           />
         )}

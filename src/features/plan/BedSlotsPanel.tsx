@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { updateBed, type Catalog } from '../../data/index.ts';
 import { MAX_SLOTS, freeSlots, gridOverflows, proposeGrid, slotCount, spreadGrid } from '../../domain/bedSlots.ts';
 import { byName, searchKey } from '../../domain/catalogView.ts';
-import type { Bed, BedGrid, Id, Planting } from '../../domain/model.ts';
+import { EXTRA_COMPANIONS, badNeighbours, goodNeighbours } from '../../domain/companions.ts';
+import type { Bed, BedGrid, Id, Planting, Species } from '../../domain/model.ts';
 import { plural } from '../../ui/format.ts';
 import { parseCount } from '../sowing/BatchDialogs.tsx';
 
@@ -102,6 +103,29 @@ export function BedSlotsPanel({ bed, catalog, used, speciesId, onSpecies, busy, 
   const list = [...catalog.species].sort(byName).filter((s) => !key || searchKey(s.name).includes(key));
   const name = species?.name.toLowerCase() ?? '';
 
+  /** A vegetable of the library: drag it onto a place, or click to choose it. */
+  const tile = (s: Species) => (
+      <button
+        type="button"
+        className="veg-library__item"
+        draggable
+        aria-pressed={s.id === speciesId}
+        onDragStart={(event) => {
+          event.dataTransfer.setData(SPECIES_DRAG_TYPE, s.id);
+          event.dataTransfer.setData('text/plain', s.name);
+          event.dataTransfer.effectAllowed = 'copy';
+          onSpecies(s.id);
+        }}
+        onClick={() => {
+          onSpecies(s.id);
+          setError(null);
+        }}
+      >
+        <VegetableIcon icon={s.icon} size={40} />
+        {s.name}
+      </button>
+  );
+
   return (
     <>
       <h3 className="crop-panel__title">Légumes</h3>
@@ -110,29 +134,10 @@ export function BedSlotsPanel({ bed, catalog, used, speciesId, onSpecies, busy, 
         Chercher un légume
         <input className="input" type="search" value={filter} onChange={(e) => setFilter(e.target.value)} />
       </label>
+      {species && <Companions species={species} catalog={catalog} tile={tile} />}
       <ul className="veg-library" aria-label="Bibliothèque des légumes">
         {list.map((s) => (
-          <li key={s.id}>
-            <button
-              type="button"
-              className="veg-library__item"
-              draggable
-              aria-pressed={s.id === speciesId}
-              onDragStart={(event) => {
-                event.dataTransfer.setData(SPECIES_DRAG_TYPE, s.id);
-                event.dataTransfer.setData('text/plain', s.name);
-                event.dataTransfer.effectAllowed = 'copy';
-                onSpecies(s.id);
-              }}
-              onClick={() => {
-                onSpecies(s.id);
-                setError(null);
-              }}
-            >
-              <VegetableIcon icon={s.icon} size={40} />
-              {s.name}
-            </button>
-          </li>
+          <li key={s.id}>{tile(s)}</li>
         ))}
       </ul>
       {bed.grid && (
@@ -203,5 +208,56 @@ export function BedSlotsPanel({ bed, catalog, used, speciesId, onSpecies, busy, 
         )}
       </div>
     </>
+  );
+}
+
+interface CompanionsProps {
+  species: Species;
+  catalog: Catalog;
+  tile: (s: Species) => ReactNode;
+}
+
+/** Good neighbours of the chosen vegetable (to drag like the library) and the ones to keep away. */
+function Companions({ species, catalog, tile }: CompanionsProps) {
+  const byIcon = new Map(catalog.species.map((s) => [s.icon, s]));
+  const good = goodNeighbours(species.icon);
+  const inCatalog = good.map((icon) => byIcon.get(icon)).filter((s): s is Species => Boolean(s)).sort(byName);
+  const others = good.filter((icon) => !byIcon.has(icon)).map((icon) => EXTRA_COMPANIONS[icon]).filter(Boolean);
+  // Same reason for several vegetables (all the cabbages): one line.
+  const bad = new Map<string, string[]>();
+  for (const b of badNeighbours(species.icon)) {
+    const found = byIcon.get(b.icon);
+    if (found) bad.set(b.reason, [...(bad.get(b.reason) ?? []), found.name]);
+  }
+  const name = species.name.toLowerCase();
+  if (good.length === 0 && bad.size === 0) return null;
+  return (
+    <section className="companions" aria-label={`Associations pour ${name}`}>
+      {good.length > 0 && (
+        <>
+          <h4 className="companions__title">Bons voisins de {name}</h4>
+          {inCatalog.length > 0 && (
+            <ul className="veg-library companions__list" aria-label={`Légumes recommandés avec ${name}`}>
+              {inCatalog.map((s) => (
+                <li key={s.id}>{tile(s)}</li>
+              ))}
+            </ul>
+          )}
+          {others.length > 0 && <p className="caption">Aussi : {others.join(', ').toLowerCase()} (absents de ta bibliothèque).</p>}
+        </>
+      )}
+      {bad.size > 0 && (
+        <>
+          <h4 className="companions__title companions__title--warn">À tenir éloignés</h4>
+          <ul className="companions__bad">
+            {[...bad].map(([reason, names]) => (
+              <li key={reason}>
+                <strong>{names.join(', ')}</strong> : {reason}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   );
 }
