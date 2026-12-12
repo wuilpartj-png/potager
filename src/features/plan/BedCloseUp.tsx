@@ -40,7 +40,10 @@ export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, on
   useEffect(() => setPicking(null), [bed.id]);
 
   const grid = bed.grid;
-  // Length across the screen: a point (x, y) of the bed is drawn at (y, x).
+  // Length across the screen, turned (never mirrored) like on the plan: the end of the bed that is on
+  // the left of the plan is on the left here too. A point (x, y) of the bed is drawn at (sy·y, sx·x).
+  const sy = Math.sin((bed.rotation * Math.PI) / 180) > 1e-6 ? -1 : 1;
+  const sx = -sy;
   const frame = 0.06;
   const w = bed.length + 2 * frame;
   const h = bed.width + 2 * frame;
@@ -91,9 +94,10 @@ export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, on
             <rect className="bed-closeup__frame" x={-w / 2} y={-h / 2} width={w} height={h} rx={frame} />
             <rect className="bed-closeup__soil" x={-bed.length / 2} y={-bed.width / 2} width={bed.length} height={bed.width} rx={frame / 2} />
             {slotLines(grid).map(([x1, y1, x2, y2], i) => (
-              <line key={i} className="bed-closeup__line" x1={y1} y1={x1} x2={y2} y2={x2} />
+              <line key={i} className="bed-closeup__line" x1={sy * y1} y1={sx * x1} x2={sy * y2} y2={sx * x2} />
             ))}
-            {slotPositions(grid).map((s, index) => {
+            {slotPositions(grid).map((raw, index) => {
+              const s = { x: sx * raw.x, y: sy * raw.y };
               const planting = used.get(index);
               if (planting) {
                 const sp = speciesOf(planting);
