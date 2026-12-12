@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
 import { followGarden, recutBeds, splitGarden } from '../domain/beds.ts';
 import { defaultCatalog } from '../domain/catalog.ts';
+import type { PlanEdit, PlanItems } from '../domain/planEdit.ts';
 import { currentSeason } from '../domain/season.ts';
 import { todayIso } from '../domain/sowing.ts';
 import {
@@ -318,6 +319,27 @@ export function updateBed(id: Id, update: (bed: Bed) => Bed): Promise<void> {
   return planHistory.change(async (db, now) => {
     const bed = await db.beds.get(id);
     if (bed) await db.beds.put({ ...update(bed), id, updatedAt: now });
+  });
+}
+
+/**
+ * Changes several things of the plan at once (selection of lot P1: paste, move, turn, delete),
+ * from the plan as it is in the database: one change, one "Annuler".
+ */
+export function editPlan(make: (items: PlanItems) => PlanEdit): Promise<void> {
+  return planHistory.change(async (db, now) => {
+    const items: PlanItems = {
+      decor: await db.decor.toArray(),
+      gardens: await db.gardens.toArray(),
+      beds: (await db.beds.toArray()).filter((b) => !b.archived),
+    };
+    const edit = make(items);
+    const stamp = <T>(rows: T[] = []) => rows.map((row) => ({ ...row, updatedAt: now }));
+    if (edit.removeDecor?.length) await db.decor.bulkDelete(edit.removeDecor);
+    if (edit.removeGardens?.length) await db.gardens.bulkDelete(edit.removeGardens);
+    await db.decor.bulkPut(stamp(edit.decor));
+    await db.gardens.bulkPut(stamp(edit.gardens));
+    await db.beds.bulkPut(stamp(edit.beds));
   });
 }
 

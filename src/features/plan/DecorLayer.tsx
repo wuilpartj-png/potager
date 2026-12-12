@@ -25,20 +25,20 @@ interface Props {
   /** Which layers: the ground objects, or texts and dimensions drawn on top of everything. */
   layers: 'ground' | 'top';
   px: number;
-  selectedId: string | null;
+  selected: ReadonlySet<string>;
   /** Objects can be clicked and dragged. */
   editable: boolean;
 }
 
 /** The decor on the plan, in meters. */
-export function DecorLayer({ items, layers, px, selectedId, editable }: Props) {
+export function DecorLayer({ items, layers, px, selected, editable }: Props) {
   const shown = items
     .filter((item) => (layers === 'top' ? LAYER[item.kind] === 3 : LAYER[item.kind] < 3))
     .sort((a, b) => LAYER[a.kind] - LAYER[b.kind]);
   return (
     <g className={editable ? 'decor decor--editable' : 'decor'}>
       {shown.map((item) => (
-        <DecorShape key={item.id} item={item} px={px} selected={item.id === selectedId} editable={editable} />
+        <DecorShape key={item.id} item={item} px={px} selected={selected.has(item.id)} editable={editable} />
       ))}
     </g>
   );

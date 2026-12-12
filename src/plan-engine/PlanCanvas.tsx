@@ -27,9 +27,15 @@ import './PlanCanvas.css';
 
 /** What a pointer press on the plan turns into, when the screen handles it (moving an object…). */
 export interface DragHandler {
-  move(p: Point): void;
+  /** keys: modifier keys held now (Maj for steps, Alt to switch the magnet off…). */
+  move(p: Point, keys: DragKeys): void;
   /** moved: false for a simple click. */
   end(p: Point, moved: boolean): void;
+}
+
+export interface DragKeys {
+  shift: boolean;
+  alt: boolean;
 }
 
 export interface PlanCanvasHandle {
@@ -208,7 +214,7 @@ export function PlanCanvas({
     if (current.kind === 'pan') {
       setView(pan(current.view, screen, event.clientX - current.start.x, event.clientY - current.start.y));
     } else {
-      current.handler.move(p);
+      current.handler.move(p, { shift: event.shiftKey, alt: event.altKey });
     }
   }
 

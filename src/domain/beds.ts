@@ -45,7 +45,8 @@ export function newLoneBed(beds: Bed[], at: Point): Omit<Bed, 'updatedAt'> {
   };
 }
 
-function nextCode(beds: Bed[], letter: string): string {
+/** The first free code of a letter: A1, A2… */
+export function nextCode(beds: Bed[], letter: string): string {
   const used = new Set(beds.filter((b) => !b.archived).map((b) => b.code));
   let n = 1;
   while (used.has(`${letter}${n}`)) n++;

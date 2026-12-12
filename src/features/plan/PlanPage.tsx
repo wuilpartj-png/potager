@@ -7,6 +7,7 @@ import {
   archiveBed,
   changeTerrain,
   cutGarden,
+  editPlan,
   removeGarden,
   updateBed,
   updateGarden,
@@ -21,18 +22,35 @@ import {
 } from '../../data/index.ts';
 import { decorType, newDecor, newDimension, newText } from '../../domain/decor.ts';
 import { newGarden, newLoneBed } from '../../domain/beds.ts';
-import type { Bed, DecorItem, Garden, PlanBackground } from '../../domain/model.ts';
+import type { DecorItem, Id, PlanBackground } from '../../domain/model.ts';
+import {
+  applyEdit,
+  copyItems,
+  idsInBox,
+  moveItems,
+  normalizeSelection,
+  pasteItems,
+  removeItems,
+  rotateItems,
+  selectionBox,
+  type Clipboard,
+  type PlanEdit,
+  type PlanItems,
+} from '../../domain/planEdit.ts';
 import { alignReference, calibrate, fitImage, worldToImage } from '../../plan-engine/background.ts';
 import {
+  boundsOf,
   cornerName,
   distance,
   rectangleCorners,
   setSideLength,
   snap,
   snapToPoints,
+  type Box,
   type Point,
 } from '../../plan-engine/geometry.ts';
-import { PlanCanvas, type DragHandler, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
+import { boxLines, mergeLines, snapBox, type SnapLines } from '../../plan-engine/snapping.ts';
+import { PlanCanvas, type DragHandler, type DragKeys, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
 import { makePlanPdf, pdfLayout, printableSvg, printPixel, type PdfLayout } from '../../plan-engine/pdfExport.ts';
 import { PictureError, readPicture } from '../../plan-engine/pictureImport.ts';
 import { downloadFile, fileSlug } from '../../ui/download.ts';
@@ -48,6 +66,7 @@ import { DecorPanel } from './DecorPanel.tsx';
 import { ExportDialog, type ExportChoice } from './ExportDialog.tsx';
 import { OutlinePanel } from './OutlinePanel.tsx';
 import { PlanDrawing } from './PlanDrawing.tsx';
+import { SelectionLayer } from './SelectionLayer.tsx';
 import { planBounds } from './planBounds.ts';
 import { TerrainPanel } from './TerrainPanel.tsx';
 import './plan.css';
@@ -58,6 +77,11 @@ type Tool = 'select' | 'reference' | 'outline' | 'dimension' | 'text' | 'place';
 
 /** Corners of the outline are placed to the 10 cm: precise enough on a capture. */
 const OUTLINE_STEP = 0.1;
+/** Magnetic construction lines catch within this many screen pixels. */
+const MAGNET_PIXELS = 8;
+
+/** Copied things, kept while the app is open (also when leaving the plan screen). */
+let clipboard: { clip: Clipboard; pastes: number; cut: boolean } | null = null;
 
 /**
  * "Mon jardin" (mockup: Terrain, Amenager, StyleC). Mode and step are in the address: #/plan?etape=decor,
@@ -76,10 +100,12 @@ export function PlanPage() {
   const [preview, setPreview] = useState<PlanBackground | null>(null);
   const [outlinePreview, setOutlinePreview] = useState<Point[] | null>(null);
   const [selectedCorner, setSelectedCorner] = useState<number | null>(null);
-  const [selectedDecor, setSelectedDecor] = useState<string | null>(null);
-  const [movingDecor, setMovingDecor] = useState<DecorItem | null>(null);
-  const [movingGarden, setMovingGarden] = useState<Garden | null>(null);
-  const [movingBed, setMovingBed] = useState<Bed | null>(null);
+  const [chosen, setSelection] = useState<Id[]>([]);
+  const [planPreview, setPlanPreview] = useState<PlanEdit | null>(null);
+  const [guides, setGuides] = useState<{ x: number | null; y: number | null } | null>(null);
+  const [marquee, setMarquee] = useState<Box | null>(null);
+  const [turning, setTurning] = useState<{ at: Point; degrees: number } | null>(null);
+  const [hasClipboard, setHasClipboard] = useState(clipboard !== null);
   const [placing, setPlacing] = useState<PlaceKind | null>(null);
   const [askText, setAskText] = useState<Point | null>(null);
   const [moveBackground, setMoveBackground] = useState(false);
@@ -102,6 +128,10 @@ export function PlanPage() {
   const background = preview ?? stored;
   const backgroundUrl = useBackgroundPicture(stored?.file);
   const outline = plan?.terrain?.outline ?? [];
+  const items: PlanItems | null = plan ? { decor: plan.decor, gardens: plan.gardens, beds: plan.beds } : null;
+  // What is still on the plan (an "Annuler" may have taken it away); the beds of a selected garden go with it.
+  const selection = useMemo(() => (items ? normalizeSelection(items, chosen) : []), [plan, chosen]);
+  const selectedDecor = selection.length === 1 ? selection[0]! : null;
 
   // Keys while drawing: Escape stops, Enter closes the outline, Backspace removes the last point.
   useEffect(() => {
@@ -119,20 +149,29 @@ export function PlanPage() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  // Delete removes the selected object of the decor.
+  // Step 2: Ctrl+C, Ctrl+X, Ctrl+V copy, cut and paste; Delete removes the selection.
   useEffect(() => {
-    if (!selectedDecor || step !== 'decor') return;
+    if (step !== 'decor' || mode !== 'amenager') return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement) return;
-      if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (document.querySelector('dialog[open]')) return;
+      const key = event.key.toLowerCase();
+      const ctrl = event.ctrlKey || event.metaKey;
+      if (ctrl && (key === 'c' || key === 'x') && selection.length) {
         event.preventDefault();
-        removeSelected(selectedDecor);
+        copySelection(key === 'x');
+      } else if (ctrl && key === 'v' && clipboard) {
+        event.preventDefault();
+        pasteClipboard();
+      } else if ((key === 'delete' || key === 'backspace') && selection.length && tool === 'select') {
+        event.preventDefault();
+        removeSelection();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [selectedDecor, step]);
+  });
 
   // PDF: once the plan is drawn off screen for print, turn it into a PDF.
   useEffect(() => {
@@ -172,7 +211,7 @@ export function PlanPage() {
     if (s === 'decor') search.etape = s;
     setParams(search, { replace: true });
     choose('select');
-    setSelectedDecor(null);
+    setSelection([]);
   }
 
   function choose(next: Tool) {
@@ -180,13 +219,13 @@ export function PlanPage() {
     setDraft([]);
     setHover(null);
     setSelectedCorner(null);
-    if (next !== 'select') setSelectedDecor(null);
+    if (next !== 'select') setSelection([]);
     if (next !== 'place') setPlacing(null);
   }
 
   /** Places a new object and selects it. */
   function place(item: Omit<DecorItem, 'updatedAt'>) {
-    void addDecor(item).then(() => setSelectedDecor(item.id));
+    void addDecor(item).then(() => setSelection([item.id]));
     choose('select');
   }
 
@@ -196,11 +235,11 @@ export function PlanPage() {
     const at = { x: snap(p.x, 0.1), y: snap(p.y, 0.1) };
     if (kind === 'garden') {
       const garden = newGarden(plan.gardens, at);
-      void addGarden(garden).then(() => setSelectedDecor(garden.id));
+      void addGarden(garden).then(() => setSelection([garden.id]));
       choose('select');
     } else if (kind === 'bed') {
       const bed = newLoneBed(plan.beds, at);
-      void addBed(bed).then(() => setSelectedDecor(bed.id));
+      void addBed(bed).then(() => setSelection([bed.id]));
       choose('select');
     } else if (decorType(kind)) {
       place(newDecor(kind, at));
@@ -212,7 +251,118 @@ export function PlanPage() {
     if (plan?.decor.some((d) => d.id === id)) void removeDecor(id);
     else if (plan?.gardens.some((g) => g.id === id)) void removeGarden(id);
     else if (plan?.beds.some((b) => b.id === id)) void archiveBed(id);
-    setSelectedDecor(null);
+    setSelection([]);
+  }
+
+  /** Copies the selection (Ctrl+C); cutting also takes it off the plan (Ctrl+X). */
+  function copySelection(cut: boolean) {
+    if (!items || !selection.length) return;
+    clipboard = { clip: copyItems(items, selection), pastes: 0, cut };
+    setHasClipboard(true);
+    if (cut) removeSelection();
+  }
+
+  /** Pastes the clipboard (Ctrl+V), 1 m further each time (in place, the first time after a cut), and selects the copy. */
+  function pasteClipboard() {
+    const board = clipboard;
+    if (!board) return;
+    board.pastes += 1;
+    const shift = board.cut ? board.pastes - 1 : board.pastes;
+    let ids: Id[] = [];
+    void editPlan((current) => {
+      const pasted = pasteItems(current, board.clip, { x: shift, y: shift });
+      ids = pasted.ids;
+      return pasted.edit;
+    }).then(() => setSelection(ids));
+  }
+
+  /** Takes the selection off the plan: objects and gardens removed, beds archived (R5). Can be undone. */
+  function removeSelection() {
+    const ids = selection;
+    if (!ids.length) return;
+    void editPlan((current) => removeItems(current, ids));
+    setSelection([]);
+  }
+
+  const metersPerPixel = () => canvas.current?.px() ?? 0.05;
+
+  /** Moves the selection; its box sticks to the edges and centers of the other things and of the land (Alt: no magnet). */
+  function groupMove(p: Point, ids: Id[]): DragHandler | null {
+    if (!items) return null;
+    const base = items;
+    const box = selectionBox(base, ids);
+    if (!box) return null;
+    const moving = new Set(normalizeSelection(base, ids));
+    const carried = new Set(base.gardens.filter((g) => moving.has(g.id)).map((g) => g.id));
+    const others = [
+      ...base.decor.map((d) => d.id),
+      ...base.gardens.map((g) => g.id),
+      ...base.beds.filter((b) => !(b.gardenId && carried.has(b.gardenId))).map((b) => b.id),
+    ].filter((id) => !moving.has(id));
+    const lines = mergeLines([
+      ...others.map((id) => selectionBox(base, [id])).filter((b): b is Box => b !== null).map(boxLines),
+      ...outlineLines(outline),
+    ]);
+    let delta: Point = { x: 0, y: 0 };
+    return {
+      move: (q, keys) => {
+        const raw = { x: q.x - p.x, y: q.y - p.y };
+        const hit = keys.alt ? null : snapBox({ ...box, x: box.x + raw.x, y: box.y + raw.y }, lines, MAGNET_PIXELS * metersPerPixel());
+        delta = {
+          x: hit?.x != null ? raw.x + hit.dx : snap(raw.x, 0.1),
+          y: hit?.y != null ? raw.y + hit.dy : snap(raw.y, 0.1),
+        };
+        setGuides(hit && (hit.x !== null || hit.y !== null) ? { x: hit.x, y: hit.y } : null);
+        setPlanPreview(moveItems(base, ids, delta));
+      },
+      end: (_q, didMove) => {
+        setGuides(null);
+        if (!didMove) return setPlanPreview(null);
+        const d = delta;
+        void editPlan((current) => moveItems(current, ids, d)).finally(() => setPlanPreview(null));
+      },
+    };
+  }
+
+  /** Turns the selection around the center of its box, by the degree (Maj, held now or at the start: by 15°). */
+  function groupTurn(p: Point, ids: Id[], pressed: DragKeys): DragHandler | null {
+    if (!items) return null;
+    const base = items;
+    const box = selectionBox(base, ids);
+    if (!box) return null;
+    const center = { x: box.x + box.w / 2, y: box.y + box.h / 2 };
+    const start = Math.atan2(p.y - center.y, p.x - center.x);
+    let degrees = 0;
+    return {
+      move: (q, keys) => {
+        const raw = ((Math.atan2(q.y - center.y, q.x - center.x) - start) * 180) / Math.PI;
+        const step = keys.shift || pressed.shift ? 15 : 1;
+        degrees = ((((Math.round(raw / step) * step + 540) % 360) + 360) % 360) - 180;
+        setTurning({ at: q, degrees });
+        setPlanPreview(rotateItems(base, ids, center, degrees));
+      },
+      end: (_q, didMove) => {
+        setTurning(null);
+        if (!didMove || degrees === 0) return setPlanPreview(null);
+        const d = degrees;
+        void editPlan((current) => rotateItems(current, ids, center, d)).finally(() => setPlanPreview(null));
+      },
+    };
+  }
+
+  /** Maj and drag on an empty place: selects what lies entirely inside the rectangle (added to the selection). */
+  function marqueeSelect(p: Point): DragHandler {
+    let box: Box | null = null;
+    return {
+      move: (q) => {
+        box = { x: Math.min(p.x, q.x), y: Math.min(p.y, q.y), w: Math.abs(q.x - p.x), h: Math.abs(q.y - p.y) };
+        setMarquee(box);
+      },
+      end: (_q, didMove) => {
+        setMarquee(null);
+        if (didMove && box && items) setSelection(normalizeSelection(items, [...new Set([...selection, ...idsInBox(items, box)])]));
+      },
+    };
   }
 
   /** Points a dimension can hook onto: corners of the land and of the objects. */
@@ -228,57 +378,42 @@ export function PlanPage() {
     return snapToPoints(p, candidates, 12 * (canvas.current?.px() ?? 0.05), 0.1);
   }
 
-  /** Step 2, selection tool: pick an object, move it, or move a dimension aside. */
-  function pressDecor(p: Point, handle: string): DragHandler | null {
-    const shift = (q: Point, from: Point) => ({ x: snap(from.x + q.x - p.x, 0.1), y: snap(from.y + q.y - p.y, 0.1) });
-    if (handle.startsWith('garden-')) {
-      const garden = plan?.gardens.find((g) => g.id === handle.slice('garden-'.length));
-      if (!garden) return null;
-      setSelectedDecor(garden.id);
-      const moved = (q: Point) => ({ ...garden, position: shift(q, garden.position) });
-      return {
-        move: (q) => setMovingGarden(moved(q)),
-        end: (q, didMove) => {
-          if (didMove) void updateGarden(garden.id, () => moved(q)).finally(() => setMovingGarden(null));
-        },
-      };
-    }
-    if (handle.startsWith('bed-')) {
-      const bed = plan?.beds.find((b) => b.id === handle.slice('bed-'.length));
-      if (!bed) return null;
-      setSelectedDecor(bed.id);
-      const moved = (q: Point) => ({ ...bed, position: shift(q, bed.position) });
-      return {
-        move: (q) => setMovingBed(moved(q)),
-        end: (q, didMove) => {
-          if (didMove) void updateBed(bed.id, () => moved(q)).finally(() => setMovingBed(null));
-        },
-      };
-    }
-    const item = handle.startsWith('decor-') ? plan?.decor.find((d) => d.id === handle.slice('decor-'.length)) : undefined;
-    if (!item) {
-      setSelectedDecor(null);
+  /**
+   * Step 2, selection tool: pick an object (Maj: add or take it out of the selection), move the
+   * selection, turn it, move a dimension aside, or draw a selection rectangle (Maj on an empty place).
+   */
+  function pressDecor(p: Point, handle: string, keys: DragKeys): DragHandler | null {
+    if (!plan) return null;
+    if (handle === 'sel-move') return groupMove(p, selection);
+    if (handle === 'sel-rotate') return groupTurn(p, selection, keys);
+    const id = /^(garden|bed|decor)-/.test(handle) ? handle.replace(/^(garden|bed|decor)-/, '') : null;
+    if (!id) {
+      if (keys.shift) return marqueeSelect(p);
+      setSelection([]);
       return null;
     }
-    setSelectedDecor(item.id);
-    let moved: (q: Point) => DecorItem;
-    if (item.shape.kind === 'segment') {
-      const { end } = item.shape;
-      const length = Math.hypot(end.x, end.y) || 1;
-      const normal = { x: -end.y / length, y: end.x / length };
-      moved = (q) => ({
-        ...item,
-        shape: { kind: 'segment', end, offset: snap((q.x - item.position.x) * normal.x + (q.y - item.position.y) * normal.y, 0.1) },
-      });
-    } else {
-      moved = (q) => ({ ...item, position: { x: snap(item.position.x + q.x - p.x, 0.1), y: snap(item.position.y + q.y - p.y, 0.1) } });
+    if (keys.shift) {
+      setSelection(selection.includes(id) ? selection.filter((other) => other !== id) : [...selection, id]);
+      return { move: () => {}, end: () => {} };
     }
+    if (selection.includes(id) && selection.length > 1) return groupMove(p, selection);
+    setSelection([id]);
+    const item = plan.decor.find((d) => d.id === id);
+    if (item?.shape.kind !== 'segment') return groupMove(p, [id]);
+    // A dimension is dragged aside: its offset changes.
+    const { end } = item.shape;
+    const length = Math.hypot(end.x, end.y) || 1;
+    const normal = { x: -end.y / length, y: end.x / length };
+    const moved = (q: Point): DecorItem => ({
+      ...item,
+      shape: { kind: 'segment', end, offset: snap((q.x - item.position.x) * normal.x + (q.y - item.position.y) * normal.y, 0.1) },
+    });
     return {
-      move: (q) => setMovingDecor(moved(q)),
+      move: (q) => setPlanPreview({ decor: [moved(q)] }),
       end: (q, didMove) => {
         if (!didMove) return;
         const next = moved(q);
-        void updateDecor(item.id, () => next).finally(() => setMovingDecor(null));
+        void updateDecor(item.id, () => next).finally(() => setPlanPreview(null));
       },
     };
   }
@@ -314,7 +449,7 @@ export function PlanPage() {
   function onPress(p: Point, event: React.PointerEvent<SVGSVGElement>): DragHandler | null {
     if (tool !== 'select') return null;
     const handle = (event.target as Element).closest('[data-handle]')?.getAttribute('data-handle') ?? '';
-    if (step === 'decor') return pressDecor(p, handle);
+    if (step === 'decor') return pressDecor(p, handle, { shift: event.shiftKey, alt: event.altKey });
     const [kind, index] = handle.split('-') as [string, string | undefined];
 
     if (kind === 'corner') {
@@ -469,6 +604,16 @@ export function PlanPage() {
                 <button type="button" className="plan-tool" aria-pressed={tool === 'text'} onClick={() => choose('text')}>
                   Texte
                 </button>
+                <hr />
+                <button type="button" className="plan-tool" disabled={!selection.length} title="Ctrl+C" onClick={() => copySelection(false)}>
+                  Copier
+                </button>
+                <button type="button" className="plan-tool" disabled={!selection.length} title="Ctrl+X" onClick={() => copySelection(true)}>
+                  Couper
+                </button>
+                <button type="button" className="plan-tool" disabled={!hasClipboard} title="Ctrl+V" onClick={pasteClipboard}>
+                  Coller
+                </button>
               </>
             )}
             {step === 'terrain' && (
@@ -546,14 +691,13 @@ export function PlanPage() {
               onDropData={(_type, kind, p) => placeKind(kind as PlaceKind, p)}
             >
               {(ctx) => (
+                <>
                 <PlanDrawing
                   plan={plan}
                   ctx={ctx}
                   step={step}
-                  movingDecor={movingDecor}
-                  movingGarden={movingGarden}
-                  movingBed={movingBed}
-                  selectedDecor={selectedDecor}
+                  preview={planPreview}
+                  selected={step === 'decor' ? selection : []}
                   outline={outlinePreview ?? undefined}
                   background={background}
                   backgroundUrl={backgroundUrl}
@@ -563,6 +707,19 @@ export function PlanPage() {
                   editable={tool === 'select'}
                   selectedCorner={selectedCorner}
                 />
+                {step === 'decor' && items && (
+                  <SelectionLayer
+                    box={selection.length ? selectionBox(planPreview ? applyEdit(items, planPreview) : items, selection) : null}
+                    group={selection.length > 1}
+                    handles={tool === 'select' && !marquee}
+                    guides={guides}
+                    marquee={marquee}
+                    turning={turning}
+                    px={ctx.px}
+                    view={ctx.view}
+                  />
+                )}
+                </>
               )}
             </PlanCanvas>
           </div>
@@ -629,15 +786,31 @@ export function PlanPage() {
                 onChange={(update) => void updateDecor(selected.id, update)}
                 onRemove={() => {
                   void removeDecor(selected.id);
-                  setSelectedDecor(null);
+                  setSelection([]);
                 }}
               />
+            ) : selection.length > 1 ? (
+              <section className="plan-panel__section">
+                <h2>{selection.length} éléments sélectionnés</h2>
+                <p className="hint">
+                  Glisse la flèche en croix pour les déplacer, la flèche ronde pour les faire pivoter. Maj donne des pas de 15°.
+                </p>
+                <button type="button" className="link-button link-button--danger" onClick={removeSelection}>
+                  Retirer du plan
+                </button>
+              </section>
             ) : (
               <section className="plan-panel__section">
                 <h2>Potagers, arbres et décor</h2>
                 <p className="hint">
                   Glisse un objet de la liste sur le plan, ou clique-le puis clique sur le plan. Clique ensuite sur un objet pour
                   le régler ici : nom, taille, rotation.
+                </p>
+                <p className="hint">
+                  Maj+clic ajoute un objet à la sélection. Maj+glisser sur un endroit vide trace un rectangle de sélection.
+                </p>
+                <p className="hint">
+                  En déplaçant, l’objet s’aligne sur les bords et les centres des autres. Alt coupe l’aimant.
                 </p>
               </section>
             )}
@@ -668,7 +841,7 @@ export function PlanPage() {
             hover={null}
             editable={false}
             selectedCorner={null}
-            selectedDecor={null}
+            selected={[]}
           />
         </svg>
       )}
@@ -750,7 +923,7 @@ function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, pl
       : 'Clique le second point. Glisse ensuite la cote pour l’écarter.';
   }
   if (step === 'decor') {
-    return 'Glisse un objet de la liste sur le plan. Clique un objet pour le régler, glisse-le pour le déplacer. Pour un potager, prends-le par son nom.';
+    return 'Clique un objet pour le régler, glisse-le pour le déplacer. Maj+clic ou Maj+glisser pour en prendre plusieurs.';
   }
   if (tool === 'reference') {
     return points === 0
@@ -771,6 +944,12 @@ function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, pl
     return 'Clique une longueur bleue pour taper ta mesure. Glisse un coin pour le déplacer.';
   }
   return 'Glisse le plan pour te déplacer. Molette, pincement ou boutons + et − pour zoomer.';
+}
+
+/** Magnetic lines of the land: its corners, and the edges and center of its box. */
+function outlineLines(points: Point[]): SnapLines[] {
+  const box = points.length >= 3 ? boundsOf(points) : null;
+  return box ? [boxLines(box), { xs: points.map((p) => p.x), ys: points.map((p) => p.y) }] : [];
 }
 
 /** Lines of the PDF legend: gardens and their beds. */

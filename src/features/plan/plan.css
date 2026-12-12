@@ -725,3 +725,67 @@
 .crop-list .button-row {
   margin-top: var(--space-xs);
 }
+
+/* Lot P1: handles of the selection (cross arrows: move; round arrow: turn), drawn at a fixed screen size. */
+.plan-grip {
+  cursor: move;
+}
+
+.plan-grip--turn {
+  cursor: grab;
+}
+
+.plan-grip__hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.plan-grip__disc {
+  fill: var(--color-surface);
+  stroke: var(--color-plan-selection);
+  stroke-width: 2;
+}
+
+.plan-grip__icon {
+  fill: var(--color-plan-selection);
+}
+
+.plan-grip__arc {
+  fill: none;
+  stroke: var(--color-plan-selection);
+  stroke-width: 2.5;
+}
+
+.plan-grip:hover .plan-grip__disc,
+.plan-grip:active .plan-grip__disc {
+  fill: var(--color-surface-muted);
+  stroke-width: 3;
+}
+
+.plan-grip__angle {
+  fill: var(--color-plan-selection);
+  font-family: var(--font-family);
+  font-weight: 800;
+  stroke: var(--color-surface);
+  paint-order: stroke;
+  pointer-events: none;
+}
+
+/* Magnetic construction lines while moving: dashed, across the view. */
+.plan-guide {
+  stroke: var(--color-accent-strong);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+/* Selection rectangle (Maj and drag on an empty place). */
+.plan-marquee {
+  fill: none;
+  stroke: var(--color-plan-selection);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}

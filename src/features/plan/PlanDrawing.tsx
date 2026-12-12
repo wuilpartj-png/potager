@@ -1,6 +1,6 @@
 import type { Plan } from '../../data/index.ts';
-import { followGarden } from '../../domain/beds.ts';
-import type { Bed, DecorItem, Garden, PlanBackground } from '../../domain/model.ts';
+import type { Id, PlanBackground } from '../../domain/model.ts';
+import { applyEdit, type PlanEdit } from '../../domain/planEdit.ts';
 import { imageToWorld } from '../../plan-engine/background.ts';
 import { Dimension } from '../../plan-engine/Dimension.tsx';
 import { cornerName, distance, signedArea, type Point } from '../../plan-engine/geometry.ts';
@@ -15,10 +15,8 @@ interface Props {
   step: 'terrain' | 'decor';
   /** The outline as shown now (a corner may be moving); the stored one when undefined. */
   outline?: Point[] | undefined;
-  /** An object, a garden (with its beds) or a bed being moved, shown in place of the stored one. */
-  movingDecor?: DecorItem | null | undefined;
-  movingGarden?: Garden | null | undefined;
-  movingBed?: Bed | null | undefined;
+  /** Things being moved or turned, shown in place of the stored ones. */
+  preview?: PlanEdit | null | undefined;
   /** The background as shown now (it may be moving). */
   background: PlanBackground | null;
   backgroundUrl: string | null;
@@ -30,8 +28,8 @@ interface Props {
   /** Handles can be dragged and objects clicked (selection tool). */
   editable: boolean;
   selectedCorner: number | null;
-  /** Id of the selected object, garden or bed. */
-  selectedDecor: string | null;
+  /** Ids of the selected objects, gardens and beds. */
+  selected: readonly Id[];
   /** Drawing for the PDF: measured sides of the land, no handles, no reference line. */
   print?: boolean | undefined;
 }
@@ -45,17 +43,9 @@ export function PlanDrawing(props: Props) {
   const { px } = ctx;
   const outline = props.outline ?? plan.terrain?.outline ?? [];
   const reference = background?.reference;
-  const moving = props.movingDecor;
-  const decor = moving ? plan.decor.map((item) => (item.id === moving.id ? moving : item)) : plan.decor;
+  const { decor, gardens, beds } = props.preview ? applyEdit(plan, props.preview) : plan;
   const decorEditable = editable && step === 'decor';
-  const movingGarden = props.movingGarden;
-  const stored = movingGarden ? plan.gardens.find((g) => g.id === movingGarden.id) : undefined;
-  const gardens = movingGarden ? plan.gardens.map((g) => (g.id === movingGarden.id ? movingGarden : g)) : plan.gardens;
-  let beds = props.movingBed ? plan.beds.map((b) => (b.id === props.movingBed!.id ? props.movingBed! : b)) : plan.beds;
-  if (movingGarden && stored) {
-    const moved = new Map(followGarden(stored, movingGarden, beds.filter((b) => b.gardenId === stored.id)).map((b) => [b.id, b]));
-    beds = beds.map((b) => moved.get(b.id) ?? b);
-  }
+  const selected = new Set(props.selected);
 
   return (
     <g>
@@ -76,9 +66,9 @@ export function PlanDrawing(props: Props) {
 
       {outline.length >= 3 && <polygon className="plan-outline" points={outline.map((p) => `${p.x},${p.y}`).join(' ')} />}
 
-      <DecorLayer items={decor} layers="ground" px={px} selectedId={props.selectedDecor} editable={decorEditable} />
-      <GardenLayer gardens={gardens} beds={beds} px={px} selectedId={props.selectedDecor} editable={decorEditable} />
-      <DecorLayer items={decor} layers="top" px={px} selectedId={props.selectedDecor} editable={decorEditable} />
+      <DecorLayer items={decor} layers="ground" px={px} selected={selected} editable={decorEditable} />
+      <GardenLayer gardens={gardens} beds={beds} px={px} selected={selected} editable={decorEditable} />
+      <DecorLayer items={decor} layers="top" px={px} selected={selected} editable={decorEditable} />
 
       {(step === 'terrain' || props.print) && outline.length >= 3 && (
         <OutlineDetails outline={outline} px={px} editable={editable && !props.print} selectedCorner={props.selectedCorner} />

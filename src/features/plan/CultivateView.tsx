@@ -212,7 +212,7 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
                 hover={null}
                 editable={false}
                 selectedCorner={null}
-                selectedDecor={null}
+                selected={[]}
               />
               <RotationLayer beds={plan.beds} px={ctx.px} looks={looks} selectedId={selectedId} />
             </>

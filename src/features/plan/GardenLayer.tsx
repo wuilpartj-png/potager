@@ -4,12 +4,12 @@ interface Props {
   gardens: Garden[];
   beds: Bed[];
   px: number;
-  selectedId: string | null;
+  selected: ReadonlySet<string>;
   editable: boolean;
 }
 
 /** Gardens ("bed-zone", name above) and their beds (soil with lines, code), DESIGN.md › Plan du jardin. */
-export function GardenLayer({ gardens, beds, px, selectedId, editable }: Props) {
+export function GardenLayer({ gardens, beds, px, selected, editable }: Props) {
   return (
     <g className={editable ? 'gardens gardens--editable' : 'gardens'}>
       {gardens.map((garden) => {
@@ -24,7 +24,7 @@ export function GardenLayer({ gardens, beds, px, selectedId, editable }: Props) 
             <text className="garden-name" x={-w / 2} y={-l / 2 - 6 * px} fontSize={11 * px} strokeWidth={3 * px}>
               {garden.name}
             </text>
-            {garden.id === selectedId && <Selection w={w} l={l} px={px} />}
+            {selected.has(garden.id) && <Selection w={w} l={l} px={px} />}
           </g>
         );
       })}
@@ -53,7 +53,7 @@ export function GardenLayer({ gardens, beds, px, selectedId, editable }: Props) 
             >
               {bed.code}
             </text>
-            {bed.id === selectedId && <Selection w={w} l={l} px={px} />}
+            {selected.has(bed.id) && <Selection w={w} l={l} px={px} />}
           </g>
         );
       })}

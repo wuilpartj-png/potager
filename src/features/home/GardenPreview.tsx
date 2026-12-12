@@ -61,7 +61,7 @@ export function GardenPreview({ plan, byBed }: { plan: Plan; byBed: Map<Id, Crop
         hover={null}
         editable={false}
         selectedCorner={null}
-        selectedDecor={null}
+        selected={[]}
       />
       <defs>
         <pattern id={plantsId} patternUnits="userSpaceOnUse" width={7 * px} height={7 * px}>
