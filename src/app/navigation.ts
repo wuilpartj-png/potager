@@ -27,7 +27,7 @@ export const navItems: readonly NavItem[] = [
   { path: '/semis', label: 'Semis', icon: SowingIcon },
   { path: '/recoltes', label: 'Récoltes', icon: HarvestIcon },
   { path: '/rotations', label: 'Rotations', icon: RotationIcon },
-  { path: '/frise', label: 'Frise', icon: TimelineIcon, hidden: true },
+  { path: '/frise', label: 'Calendrier', icon: TimelineIcon },
   { path: '/catalogue', label: 'Catalogue', icon: CatalogueIcon },
   { path: '/reglages', label: 'Réglages', icon: SettingsIcon },
 ];
