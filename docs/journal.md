@@ -614,9 +614,11 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 261. **Photos des légumes détourées** : les 54 illustrations avaient un fond blanc opaque ; il est rendu transparent (remplissage depuis les bords, bord adouci) et le rond blanc derrière un légume du plan est retiré.
 262. **Corrections** : une culture posée sur des emplacements affiche son nombre de plants au lieu d'une part de planche ; `spreadGrid` arrondit l'écart vers le bas (400 cm / 13 donnait 31 cm et une fausse alerte « dépassent de la planche ») ; le message des plants hors de la grille dit comment les retrouver.
 
+263. **Version 1.1.0** (demande de Julien, 12 décembre 2026) : elle regroupe le rendu du décor (entrées 249 à 252), la refonte de l'interface (253 à 257) et les retouches des légumes dans les planches (258 à 262). Format de fichier 7 inchangé.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
-Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.0.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.
+Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.1.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.
 
 **Données et sauvegarde**
 - L'appli s'ouvre sans erreur ; `potager.json` passe au format 7 sans perte (préférences avec `openedSeason`, espèces ajoutées par l'ami sans espacement).
