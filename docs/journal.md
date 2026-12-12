@@ -583,3 +583,38 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
      - **sans objet** : médias (1.2), authentification (3.3.8), données personnelles à saisir (1.3.5), aide (3.2.6) ;
      - **écart connu, laissé** : 2.5.7, déplacer ou tourner un objet du plan demande de le glisser (les tailles et la rotation ont des champs, pas la position). Option recommandée : ne rien changer avant le gel (l'ami utilise une souris) et l'ajouter au lot « Retours » de janvier.
 245. **Pas vérifiable ici, donc à vérifier par Julien** : l'installation de l'appli (le navigateur de test ne l'offre pas), le vrai dossier Drive et un profil Chrome neuf.
+
+### Fin du lot C (étape C.4)
+
+246. **Lot C terminé le 12 décembre 2026, version 1.0.0** (format de fichier 7 inchangé), avant le gel du 21 décembre. Contenu : Frise masquée du menu, état de la sauvegarde retiré du bas du menu, guide d'une page (`docs/guide.md`), procédure de transfert (`docs/transfert-du-terrain.md`), recette sur un profil vierge, relecture WCAG 2.2 et trois corrections. Critère de fin prouvé (entrée 242), sauf l'installation, à vérifier par Julien.
+247. **Relecture** : faite par la session (pas d'agent relecteur ni verificateur, préférence globale de Julien). Aucun nouveau couple texte / fond. Les données de test (dossiers simulés et base du navigateur) sont effacées.
+248. **Laissé pour plus tard** : position d'un objet du plan sans glisser (WCAG 2.5.7, entrée 244), au lot « Retours ».
+
+### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
+
+Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.0.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.
+
+**Données et sauvegarde**
+- L'appli s'ouvre sans erreur ; `potager.json` passe au format 7 sans perte (préférences avec `openedSeason`, espèces ajoutées par l'ami sans espacement).
+- « Sauvegarder maintenant » met à jour la date et l'heure en haut à droite, et `potager.json` change dans Drive.
+- Une récolte saisie arrive dans `potager.json` (table `harvests`).
+- Laisser l'appli ouverte après minuit : la date change sans recharger.
+
+**Remise (lot C)**
+- Le transfert du terrain (`docs/transfert-du-terrain.md`) sur un **profil Chrome neuf** : dossier collé dans Drive, « Choisir le dossier », plan et fond de plan retrouvés.
+- L'installation de l'appli depuis la barre d'adresse (icône « Installer »), puis son ouverture hors ligne.
+- Le guide (`docs/guide.md`) relu une fois, en le suivant.
+
+**Plan et cultures, avec le vrai terrain**
+- Un semis, un repiquage, puis « Mettre en place sur le plan » sur une planche du vrai terrain ; une culture de 2026 notée de mémoire puis terminée apparaît dans l'historique de la planche et dans Rotations.
+- Rotations reste lisible avec les quatre potagers (filtre « Potager ») ; l'aperçu de l'Accueil aussi (taille des codes, cadrage).
+- « Ouvrir la saison 2027 » liste les vivaces et les cultures d'hiver de l'ami, et Rotations montre 2027 en cours. **À faire après la saisie de la saison 2026, et pas avant le 25 décembre si l'ami veut le faire lui-même.**
+- L'export PDF montre une clôture.
+- À la vraie souris : la rotation par pas de 15° avec Maj ; le glisser-déposer d'un légume sur une planche tournée.
+
+**Écrans et saisie**
+- Saisie des récoltes au clavier dans Chrome ou Edge : Tab après la date va sur la culture, Maj+Tab revient sur le jour, Entrée ajoute la ligne.
+- L'Accueil reste lisible avec quatre compteurs à la largeur de son écran.
+
+**Avec l'ami, après la remise**
+- Les espacements de départ (entrée 219) sur deux ou trois légumes qu'il connaît bien.
