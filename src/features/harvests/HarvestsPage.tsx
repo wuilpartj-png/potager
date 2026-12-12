@@ -155,43 +155,45 @@ export function HarvestsPage() {
               : `Aucune récolte notée en ${season}. Ajoute la première avec le formulaire ci-dessus.`}
           </p>
         ) : (
-          <table className="data-table harvest-table">
-            <thead>
-              <tr>
-                <th scope="col">Date</th>
-                <th scope="col">Culture</th>
-                <th scope="col">Planche</th>
-                <th scope="col" className="harvest-table__quantity">
-                  Quantité
-                </th>
-                <th scope="col">Note</th>
-                <th scope="col">
-                  <span className="visually-hidden">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map((row) => (
-                <tr key={row.harvest.id}>
-                  <td>{formatDay(row.harvest.harvestedOn, Number(row.harvest.harvestedOn.slice(0, 4)) !== season)}</td>
-                  <td className="harvest-table__name">{row.name}</td>
-                  <td>{row.bedCode ? <span className="badge-plot">{row.bedCode}</span> : <span className="hint">–</span>}</td>
-                  <td className="harvest-table__quantity">{formatQuantity(row.harvest.quantity, row.harvest.unit)}</td>
-                  <td className="harvest-table__note">{row.harvest.note}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="link-button"
-                      aria-label={`Supprimer la récolte : ${row.name}, ${formatDay(row.harvest.harvestedOn)}`}
-                      onClick={() => setDeleting(row)}
-                    >
-                      Supprimer
-                    </button>
-                  </td>
+          <div className="table-scroll">
+            <table className="data-table harvest-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Culture</th>
+                  <th scope="col">Planche</th>
+                  <th scope="col" className="harvest-table__quantity">
+                    Quantité
+                  </th>
+                  <th scope="col">Note</th>
+                  <th scope="col">
+                    <span className="visually-hidden">Actions</span>
+                  </th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {visible.map((row) => (
+                  <tr key={row.harvest.id}>
+                    <td>{formatDay(row.harvest.harvestedOn, Number(row.harvest.harvestedOn.slice(0, 4)) !== season)}</td>
+                    <td className="harvest-table__name">{row.name}</td>
+                    <td>{row.bedCode ? <span className="badge-plot">{row.bedCode}</span> : <span className="hint">–</span>}</td>
+                    <td className="harvest-table__quantity">{formatQuantity(row.harvest.quantity, row.harvest.unit)}</td>
+                    <td className="harvest-table__note">{row.harvest.note}</td>
+                    <td>
+                      <button
+                        type="button"
+                        className="link-button"
+                        aria-label={`Supprimer la récolte : ${row.name}, ${formatDay(row.harvest.harvestedOn)}`}
+                        onClick={() => setDeleting(row)}
+                      >
+                        Supprimer
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
         {!showAll && shown.length > FIRST_ROWS && (
           <button type="button" className="link-button" onClick={() => setShowAll(true)}>

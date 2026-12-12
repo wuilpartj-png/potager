@@ -127,7 +127,7 @@
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: var(--space-lg);
   align-items: start;
 }
@@ -309,6 +309,11 @@
 }
 
 /* Tables */
+/* A wide table scrolls by itself on a narrow window, not the whole page (WCAG 1.4.10, lot C). */
+.table-scroll {
+  overflow-x: auto;
+}
+
 .data-table {
   width: 100%;
   border-collapse: collapse;

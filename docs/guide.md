@@ -36,8 +36,8 @@ Après un redémarrage du PC, l'appli peut te demander d'« Autoriser l'accès �
 Les alertes de rotation ont besoin de savoir ce qui a poussé où. Note ce que tu as cultivé cette année.
 
 1. Ouvre **Plan**, puis le mode **Cultiver**.
-2. Clique sur **Ajouter une culture**. Choisis le légume, « Plants achetés » ou « Semis direct », et la date de plantation de 2026.
-3. Clique sur « Choisir la planche », puis sur la planche, puis sur « Planter ici ».
+2. Clique sur **Ajouter une culture**. Choisis « Plants achetés » ou « Semis direct », puis le légume. Clique sur « Choisir la planche ».
+3. Sous le plan, mets la date de 2026 dans « Mise en place le ». Clique sur la planche, puis sur « Planter ici ».
 4. Si la culture est finie, choisis la planche, puis **Terminer la culture**, avec sa date de fin.
 
 Recommence pour chaque planche. Ce qui n'est pas fini (ail, fraisiers…) continuera en 2027.
@@ -45,9 +45,9 @@ Recommence pour chaque planche. Ce qui n'est pas fini (ail, fraisiers…) contin
 ## 5. Placer un premier semis
 
 1. Ouvre **Semis**, puis **Nouveau semis**. Choisis le légume, la date et le nombre de graines. Clique sur « Enregistrer ».
-2. Quand les plants sont prêts (après le repiquage, s'il y en a un), clique sur **Mettre en place sur le plan** sur la ligne du semis.
-3. Sur le plan, les planches vertes conviennent. Une planche **orange hachurée** donne une alerte de rotation :
-   la même famille y a poussé il y a peu. L'appli te dit quand y revenir. Tu peux quand même planter.
+2. Quand les plants sont prêts (après le repiquage, s'il y en a un), clique sur **Mettre en place sur le plan**.
+3. Sous le plan, mets la date prévue dans « Mise en place le » (au printemps, par exemple). Les planches vertes conviennent. Une planche **orange hachurée** donne une alerte de rotation :
+   la même famille y a poussé il y a peu. Choisis-la : l'appli te dit quand y revenir. « Planter quand même » reste possible.
 
 ## Si quelque chose ne va pas
 
