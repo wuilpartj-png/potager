@@ -590,6 +590,12 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 247. **Relecture** : faite par la session (pas d'agent relecteur ni verificateur, préférence globale de Julien). Aucun nouveau couple texte / fond. Les données de test (dossiers simulés et base du navigateur) sont effacées.
 248. **Laissé pour plus tard** : position d'un objet du plan sans glisser (WCAG 2.5.7, entrée 244), au lot « Retours ».
 
+### Rendu du décor (après la version 1.0.0)
+
+249. **Décor plus illustré, demandé et validé par Julien le 12 décembre 2026** (« ça fait vraiment plat », maquette `potager-pack/maquette/rendu-decor.html`). Ombre portée vers le bas-droite, une silhouette par type d'arbre (feuillu en lobes, fruitier avec fruits, conifère en étoile, arbuste en grappe, haie bosselée), une matière par objet (toit en quatre pans avec tuiles et cheminée, abri en planches, serre vitrée, terrasse en dalles, allée en gravier, mare avec margelle, clôture à poteaux et lattes). Version d'avant : tag local `v1.0.0-avant-rendu-decor`.
+250. **Ombres sans filtre ni dégradé** : copie de la silhouette décalée (`plan.shadow` à 22 %), dans la même direction quelle que soit la rotation de l'objet. Raison : svg2pdf.js ne garde pas les filtres ; l'export PDF a été vérifié avec tous les types posés.
+251. **L'abri passe du gris au bois** (validé par Julien avec la maquette). Le token `plan.shed` n'est plus utilisé (gardé dans DESIGN.md et tokens.css pour ne rien casser) ; la vignette de l'abri dans la bibliothèque passe aussi en `plan.wood`. 24 tokens `plan.*` ajoutés (DESIGN.md puis tokens.css), aucun texte sur ces couleurs, donc aucun nouveau couple de contraste.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.0.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.

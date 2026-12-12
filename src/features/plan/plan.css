@@ -356,7 +356,7 @@
 .decor-swatch--shrub { width: 14px; height: 14px; margin: 3px; background: var(--color-plan-tree-light); }
 .decor-swatch--hedge { height: 8px; background: var(--color-plan-hedge); }
 .decor-swatch--house { border-radius: var(--radius-xs); background: var(--color-plan-roof); }
-.decor-swatch--shed { border-radius: var(--radius-xs); background: var(--color-plan-shed); }
+.decor-swatch--shed { border-radius: var(--radius-xs); background: var(--color-plan-wood); }
 .decor-swatch--greenhouse { border-radius: var(--radius-xs); background: var(--color-surface); border: 2px solid var(--color-plan-water); }
 .decor-swatch--terrace { border-radius: var(--radius-xs); background: var(--color-plan-terrace); }
 .decor-swatch--water { background: var(--color-plan-water); }
@@ -368,43 +368,133 @@
   cursor: move;
 }
 
-.decor-tree circle { fill: var(--color-plan-tree); }
-.decor-tree .decor-tree__light { fill: var(--color-plan-tree-light); }
-.decor-tree--conifer circle { fill: var(--color-plan-hedge); }
-.decor-tree--shrub circle { fill: var(--color-plan-tree-light); }
-.decor-tree--shrub .decor-tree__light { fill: var(--color-plan-tree); }
-.decor-tree .decor-tree__fruit { fill: var(--color-accent-strong); }
+/* Shadow: a copy of the silhouette moved down-right (no filter: the PDF export keeps it). */
+.decor-shadow { fill: var(--color-plan-shadow); opacity: 0.22; pointer-events: none; }
 
-.decor-water {
-  fill: var(--color-plan-water);
-}
-
-.decor-house rect { fill: var(--color-plan-roof); }
-.decor-house .decor-house__shade { fill: var(--color-plan-roof-shade); }
-.decor-house line {
-  stroke: var(--color-plan-soil-line);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.decor-block { fill: var(--color-plan-shed); }
-.decor-block--hedge { fill: var(--color-plan-hedge); }
-.decor-block--terrace { fill: var(--color-plan-terrace); }
-.decor-block--compost { fill: var(--color-plan-soil); }
-.decor-block--greenhouse {
-  fill: var(--color-plan-water);
-  fill-opacity: 0.35;
-  stroke: var(--color-plan-water);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-.decor-block--path {
-  fill: var(--color-plan-gravel);
-  stroke: var(--color-plan-bed-zone-border);
+/* Thin darker outline: every object stands out from the lawn. */
+.decor-edge {
+  fill: none;
   stroke-width: 1.5;
-  stroke-dasharray: 4 3;
   vector-effect: non-scaling-stroke;
 }
+
+/* Trees and shrubs: one silhouette per kind. */
+.decor-tree__crown,
+.decor-tree__crown circle {
+  fill: var(--color-plan-tree);
+  stroke: var(--color-plan-tree-dark);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.decor-tree__light { fill: var(--color-plan-tree-light); opacity: 0.6; }
+.decor-tree__trunk { fill: var(--color-plan-wood-dark); opacity: 0.7; }
+.decor-tree__fruit {
+  fill: var(--color-accent-strong);
+  stroke: var(--color-plan-roof-edge);
+  stroke-width: 0.6;
+  vector-effect: non-scaling-stroke;
+}
+.decor-tree--conifer .decor-tree__crown { fill: var(--color-plan-hedge); stroke: var(--color-plan-conifer-dark); stroke-width: 1; }
+.decor-tree__ray {
+  stroke: var(--color-plan-tree-light);
+  stroke-width: 1;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.decor-tree--shrub .decor-tree__crown circle { fill: var(--color-plan-tree-light); stroke-width: 1; }
+.decor-tree__berry { fill: var(--color-plan-berry); }
+
+/* Water: stone rim, pool and two glints. */
+.decor-water__rim {
+  fill: var(--color-plan-rim);
+  stroke: var(--color-plan-gravel-edge);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.decor-water__pool { fill: var(--color-plan-water); stroke: var(--color-plan-water-dark); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.decor-water__glint {
+  fill: none;
+  stroke: var(--color-plan-water-light);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* House: hipped roof, tiles, light ridge, chimney. */
+.decor-house__north { fill: var(--color-plan-roof-light); }
+.decor-house__south { fill: var(--color-plan-roof-shade); }
+.decor-house__west { fill: var(--color-plan-roof); }
+.decor-house__east { fill: var(--color-plan-roof-dark); }
+.decor-house__tiles line {
+  stroke: var(--color-plan-roof-edge);
+  stroke-width: 0.6;
+  opacity: 0.45;
+  vector-effect: non-scaling-stroke;
+}
+.decor-house__hips {
+  fill: none;
+  stroke: var(--color-plan-roof-edge);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.decor-house__ridge {
+  stroke: var(--color-plan-ridge);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.decor-house__chimney {
+  fill: var(--color-plan-stone);
+  stroke: var(--color-plan-stone-edge);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.decor-house__edge { stroke: var(--color-plan-roof-edge); }
+
+/* Shed: wooden planks. */
+.decor-shed__roof { fill: var(--color-plan-wood); }
+.decor-shed__light { fill: var(--color-plan-wood-light); }
+.decor-shed__planks line { stroke: var(--color-plan-wood-line); stroke-width: 0.8; vector-effect: non-scaling-stroke; }
+.decor-shed__edge { stroke: var(--color-plan-wood-edge); }
+
+/* Greenhouse: glass panes on a white frame. */
+.decor-greenhouse__glass { fill: var(--color-plan-glass); fill-opacity: 0.85; }
+.decor-greenhouse__shine { fill: var(--color-surface); fill-opacity: 0.35; }
+.decor-greenhouse__frame line { stroke: var(--color-surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.decor-greenhouse__frame .decor-greenhouse__ridge { stroke-width: 2.5; }
+.decor-greenhouse__edge { stroke: var(--color-plan-glass-edge); }
+
+/* Terrace: 1 m slabs. */
+.decor-terrace__slabs { fill: var(--color-plan-terrace); }
+.decor-terrace__joints line { stroke: var(--color-plan-terrace-line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.decor-terrace__edge { stroke: var(--color-plan-terrace-edge); }
+
+/* Compost: wooden frame, dark heap. */
+.decor-compost__frame { fill: var(--color-plan-wood); }
+.decor-compost__heap { fill: var(--color-plan-slot); }
+.decor-compost__edge { stroke: var(--color-plan-wood-edge); }
+
+/* Path: gravel dots and darker borders. */
+.decor-path__gravel { fill: var(--color-plan-gravel); }
+.decor-path__dots line {
+  stroke: var(--color-plan-gravel-dot);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0 6;
+  vector-effect: non-scaling-stroke;
+}
+.decor-path__edge { fill: none; stroke: var(--color-plan-gravel-edge); stroke-width: 2; vector-effect: non-scaling-stroke; }
+
+/* Hedge: shrubs side by side, bumpy edge. */
+.decor-hedge__bushes circle {
+  fill: var(--color-plan-hedge);
+  stroke: var(--color-plan-conifer-dark);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.decor-hedge__light circle { fill: var(--color-plan-tree-light); opacity: 0.6; }
+
+.decor-block { fill: var(--color-plan-wood); }
 
 .decor-text,
 .decor-name {
@@ -790,7 +880,7 @@
   pointer-events: none;
 }
 
-/* Fence (lot P1): a broken line with its posts. */
+/* Fence (lot P1): a light rail on a dark line, slats and square posts. */
 .decor-fence__hit {
   fill: none;
   stroke: transparent;
@@ -799,15 +889,36 @@
 
 .decor-fence__line {
   fill: none;
-  stroke: var(--color-plan-soil-line);
-  stroke-width: 2.5;
-  stroke-dasharray: 10 3;
+  stroke: var(--color-plan-wood-edge);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.decor-fence__rail {
+  fill: none;
+  stroke: var(--color-plan-wood-light);
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.decor-fence__slats {
+  fill: none;
+  stroke: var(--color-plan-wood-dark);
+  stroke-width: 5;
+  stroke-dasharray: 1.5 4;
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
 
 .decor-fence__post {
-  fill: var(--color-plan-soil-line);
+  fill: var(--color-plan-wood-dark);
+  stroke: var(--color-plan-wood-edge);
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
 
@@ -833,6 +944,84 @@
 .bed-slots__dragged {
   opacity: 0.85;
   pointer-events: none;
+}
+
+/* Light brown lines between the places; the place a vegetable snaps to. */
+.bed-slot-line {
+  stroke: var(--color-plan-bed-zone-border);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.bed-slot--target {
+  stroke: var(--color-plan-bed-zone);
+  stroke-width: 3px;
+}
+
+.bed-slots__ghost {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* The chosen bed, large, under the plan. */
+.plan-center--closeup .plan-canvas {
+  height: max(360px, calc(100vh - 520px));
+}
+
+.bed-closeup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.bed-closeup__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.bed-closeup__head h2,
+.bed-closeup__head h3 {
+  margin: 0;
+}
+
+.bed-closeup__head .caption {
+  flex: 1;
+  margin: 0;
+}
+
+.bed-closeup__svg {
+  width: 100%;
+  height: auto;
+  max-height: 260px;
+}
+
+.bed-closeup__bed {
+  fill: var(--color-plan-soil);
+}
+
+.bed-closeup__slot {
+  cursor: pointer;
+}
+
+.bed-closeup__slot:focus-visible {
+  outline: none;
+}
+
+.bed-closeup__slot:focus-visible .bed-slot {
+  stroke: var(--color-primary);
+  stroke-width: 3px;
+}
+
+.bed-closeup__catch {
+  fill: transparent;
+}
+
+.veg-library--wide {
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  max-height: 220px;
 }
 
 .veg-library {

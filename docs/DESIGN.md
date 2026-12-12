@@ -53,6 +53,30 @@ colors:
     hedge: "#4E8240"
     shed: "#8FA3AE"
     terrace: "#D9B98E"
+    shadow: "#1F2D1A" # rendu du décor : ombre portée, opacité 22 %
+    roof-light: "#CF7553"
+    roof-dark: "#9C4B33"
+    roof-edge: "#6E3322" # rendu du décor : rives et tuiles
+    ridge: "#F0B496" # rendu du décor : faîtage
+    stone: "#8A8580" # rendu du décor : cheminée
+    stone-edge: "#5C5652"
+    rim: "#BCAE95" # rendu du décor : margelle
+    wood: "#9A8466" # rendu du décor : abri, compost
+    wood-light: "#B29B7B"
+    wood-line: "#6E5A40" # rendu du décor : planches
+    wood-dark: "#6B4A30" # rendu du décor : poteaux, tronc
+    wood-edge: "#54432E"
+    glass: "#D8EEF6" # rendu du décor : serre
+    glass-edge: "#5E8FA8"
+    terrace-line: "#C4A173" # rendu du décor : joints des dalles
+    terrace-edge: "#A9875A"
+    gravel-dot: "#C9B898"
+    gravel-edge: "#A99474" # rendu du décor : bords d'allée
+    tree-dark: "#3A6B2C" # rendu du décor : contour des arbres
+    conifer-dark: "#1D401E"
+    berry: "#7A2A5A" # rendu du décor : baies d'arbuste
+    water-light: "#E6F4FB" # rendu du décor : reflets
+    water-dark: "#3F7FA6"
     rotation-ok: "#2E9C46"
     rotation-ok-fill: "#9BE39F"
     rotation-warn: "#E8742A"
@@ -388,7 +412,7 @@ Seule exception : une fenêtre de dialogue s'affiche sur un voile sombre à 40 %
 | `dialog` | 24 px | Fenêtres de dialogue, carte de l'assistant |
 | `full` | 999 px | Points de récolte, pastilles rondes |
 
-Les formes du plan restent simples : rectangles arrondis pour les planches et les bâtiments, cercles superposés pour les arbres, trait épais arrondi pour les haies.
+Les formes du plan restent simples pour les planches (rectangles arrondis). Le décor est plus illustré pour se reconnaître d'un coup d'œil (maquette « rendu-decor » validée le 12 décembre 2026) : ombre portée douce vers le bas-droite (`plan.shadow` à 22 %, copie décalée de la silhouette, sans filtre ni dégradé pour rester exportable en PDF), une silhouette par type d'arbre (feuillu en lobes, fruitier avec fruits, conifère en étoile, arbuste en grappe, haie bosselée), une matière par objet (tuiles, planches, vitres, dalles, gravier, reflets) et un contour fin plus foncé.
 
 ## Motion & Micro-interaction
 
@@ -432,8 +456,8 @@ Les formes du plan restent simples : rectangles arrondis pour les planches et le
 **Plan du jardin.** Les calques se dessinent dans cet ordre :
 
 1. pelouse (`plan.lawn` avec des points `plan.lawn-dot`), gravier, terrasse ;
-2. bâtiments : toit en deux pans (`roof`, `roof-shade`), faîtage plus foncé, nom dans une étiquette blanche arrondie ;
-3. arbres (deux cercles superposés `tree` et `tree-light`), haies, eau, abri, compost ;
+2. bâtiments : maison au toit en quatre pans (`roof-light`, `roof-shade`, `roof`, `roof-dark`), tuiles et rives `roof-edge`, faîtage clair `ridge`, cheminée `stone` ; abri en planches `wood` ; serre `glass` à montants blancs ; nom dans une étiquette blanche arrondie ;
+3. arbres (silhouette `tree`, reflet `tree-light`, contour `tree-dark` ; conifère `hedge` et `conifer-dark`), haies, eau (margelle `rim`, reflets `water-light`), compost, clôture (rail `wood-light`, lattes et poteaux `wood-dark`) ;
 4. zones de potager (`bed-zone`, bordure `bed-zone-border`, nom au-dessus en `micro`) ;
 5. planches en terre (`soil` avec des lignes `soil-line`), plantes vues du dessus en motif répété (ail : bulbes clairs ; poireau : traits verts ; fraisier : feuilles et fruits rouges) ;
 6. états de rotation pendant un placement : vert `rotation-ok` (contour 3 px et voile vert à 35 %) ou orange `rotation-warn` (contour 3 px et hachures `rotation-warn-hatch`) ;
