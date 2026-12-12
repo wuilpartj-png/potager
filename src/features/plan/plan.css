@@ -985,10 +985,7 @@
 }
 
 .veg-glyph__round {
-  fill: var(--color-surface);
-  stroke: var(--color-plan-soil-line);
-  stroke-width: 1px;
-  vector-effect: non-scaling-stroke;
+  fill: transparent;
 }
 
 .bed-slots__dragged {

@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { addPlanting, harvestSlot, placeInSlots, useCatalog, useCurrentSeason, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
-import { insideBed, slotAt, slotCount, slotsInUse } from '../../domain/bedSlots.ts';
+import { addPlanting, harvestSlot, moveSlot, placeInSlots, updateBed, useCatalog, useCurrentSeason, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
+import { fromBed, insideBed, slotAt, slotCount, slotPositions, slotsInUse, withShownGrid } from '../../domain/bedSlots.ts';
+import { BedCloseUp } from './BedCloseUp.tsx';
 import { HarvestDialog } from '../harvests/HarvestDialog.tsx';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { plural } from '../../ui/format.ts';
 import { BedSlotsPanel, SPECIES_DRAG_TYPE } from './BedSlotsPanel.tsx';
-import { SlotsLayer, type DraggedPlant } from './SlotsLayer.tsx';
+import { SlotsLayer, type DraggedPlant, type SlotTarget } from './SlotsLayer.tsx';
 import type { Bed, BedShare, Id, IsoDate, PlanBackground, Planting, Variety } from '../../domain/model.ts';
-import { alertSentences, rotation, seasonOf, type Placement } from '../../domain/rotation.ts';
+import { alertSentences, inPlaceOn, rotation, seasonOf, type Placement } from '../../domain/rotation.ts';
 import { SHARE_LABELS, UNSPECIFIED_VARIETY, isIsoDate, overPlacing, plantsOf, todayIso } from '../../domain/sowing.ts';
 import { pointInPolygon, rectangleCorners, type Box, type Point } from '../../plan-engine/geometry.ts';
 import { PlanCanvas, type DragHandler, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
@@ -63,6 +64,9 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
   const [dragged, setDragged] = useState<DraggedPlant | null>(null);
   const [leaving, setLeaving] = useState<{ planting: Planting; slot: number; bed: Bed } | null>(null);
   const [harvesting, setHarvesting] = useState<Planting | null>(null);
+  /** The free place under a vegetable being dragged, and "Déplacer le légume ?". */
+  const [dropTarget, setTarget] = useState<SlotTarget | null>(null);
+  const [moving, setMoving] = useState<{ planting: Planting; from: number; to: number; bed: Bed } | null>(null);
   const today = todayIso();
   // R15: the season opened ahead of time, or the year of today.
   const currentSeason = useCurrentSeason() ?? seasonOf(today);
@@ -92,6 +96,13 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [placing, dialogOpen]);
+
+  // A drag of the library given up (Escape, dropped elsewhere): no place stays lit.
+  useEffect(() => {
+    const clear = () => setTarget(null);
+    window.addEventListener('dragend', clear);
+    return () => window.removeEventListener('dragend', clear);
+  }, []);
 
   if (!catalog || !growing) return <p className="hint">Chargement des cultures…</p>;
 
@@ -134,10 +145,31 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
 
   /** Crops in place today on each bed, by place (lot P2). */
   const used = new Map(plan.beds.map((b) => [b.id, slotsInUse(growing.plantings, b.id, today)]));
+  /** Every bed shows its places: a bed not cut yet shows the default grid (saved with its first plant). */
+  const shownBeds = plan.beds.map(withShownGrid);
+  const byPriority = () => [...shownBeds].sort((a, b) => Number(b.id === selectedId) - Number(a.id === selectedId));
+  const iconOfSpecies = (id: Id | null) => catalog.species.find((s) => s.id === id)?.icon ?? '';
+
+  /** The free place of a bed under a point, if any. */
+  function freeSlotAt(p: Point, only?: Bed): { bed: Bed; slot: number } | null {
+    for (const bed of only ? [only] : byPriority()) {
+      const slot = slotAt(bed, p);
+      if (slot !== null && !used.get(bed.id)?.has(slot)) return { bed, slot };
+    }
+    return null;
+  }
+
+  /** A vegetable of the library over the plan: it snaps to the free place under it. */
+  function onDragOverPoint(p: Point | null) {
+    const hit = p && !placing ? freeSlotAt(p) : null;
+    const next = hit ? { bedId: hit.bed.id, slot: hit.slot, icon: iconOfSpecies(librarySpeciesId) } : null;
+    if (next?.bedId !== dropTarget?.bedId || next?.slot !== dropTarget?.slot) setTarget(next);
+  }
 
   /** Lot P2: plants of a species on places of a bed; creates or completes its crop (R2, R3, R9). */
   async function placeOnBed(bed: Bed, speciesId: Id, slots: number[]) {
     if (!bed.grid || slots.length === 0) return;
+    const grid = bed.grid;
     const name = catalog!.species.find((s) => s.id === speciesId)?.name.toLowerCase() ?? '';
     const stand = rotationVariety(catalog!, { speciesId, varietyName: '' });
     const alert = rotation({
@@ -151,7 +183,9 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
     setBusy(true);
     setError(null);
     try {
-      const { created } = await placeInSlots({ bedId: bed.id, speciesId, slots, on: today, total: slotCount(bed.grid), placedDespiteAlert: Boolean(alert) });
+      // The default grid shown on a bed not cut yet becomes its own.
+      if (!plan.beds.find((b) => b.id === bed.id)?.grid) await updateBed(bed.id, (b) => (b.grid ? b : { ...b, grid }));
+      const { created } = await placeInSlots({ bedId: bed.id, speciesId, slots, on: today, total: slotCount(grid), placedDespiteAlert: Boolean(alert) });
       const done = `${plural(slots.length, 'plant', 'plants')} de ${name} sur la planche ${bed.code}.`;
       const sentences = created && alert ? alertSentences(alert, name, seasonOf(today), currentSeason) : null;
       setNotice(sentences ? `${done} ${sentences.title} ${sentences.detail}` : done);
@@ -165,7 +199,7 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
   /** A species dropped from the library on a place of a bed. */
   function onDropSpecies(speciesId: string, p: Point) {
     if (placing) return;
-    const order = [...plan.beds].sort((a, b) => Number(b.id === selectedId) - Number(a.id === selectedId));
+    const order = byPriority();
     const bed = order.find((b) => b.grid && slotAt(b, p) !== null);
     if (!bed) {
       const under = order.find((b) => insideBed(b, p));
@@ -184,21 +218,42 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
   /** A press on a vegetable of the plan: it follows the pointer; let go outside its bed to harvest it. */
   function onPress(p: Point): DragHandler | null {
     if (placing) return null;
-    const order = [...plan.beds].sort((a, b) => Number(b.id === selectedId) - Number(a.id === selectedId));
-    for (const bed of order) {
+    for (const bed of byPriority()) {
       const slot = slotAt(bed, p);
       const planting = slot === null ? undefined : used.get(bed.id)?.get(slot);
-      if (slot === null || !planting) continue;
+      if (slot === null || !planting || !bed.grid) continue;
+      const centers = slotPositions(bed.grid);
       return {
-        move: (q) => setDragged({ plantingId: planting.id, bedId: bed.id, slot, p: q }),
+        move: (q) => {
+          // Over a free place of its bed, the vegetable snaps to its center.
+          const hit = freeSlotAt(q, bed);
+          const center = hit ? centers[hit.slot] : undefined;
+          setDragged({ plantingId: planting.id, bedId: bed.id, slot, p: center ? fromBed(bed, center) : q });
+          setTarget(hit ? { bedId: bed.id, slot: hit.slot, icon: '' } : null);
+        },
         end: (q, moved) => {
           setDragged(null);
+          setTarget(null);
           if (!moved) return onClickPoint(q);
-          if (!insideBed(bed, q)) setLeaving({ planting, slot, bed });
+          const hit = freeSlotAt(q, bed);
+          if (hit) setMoving({ planting, from: slot, to: hit.slot, bed });
+          else if (!insideBed(bed, q)) setLeaving({ planting, slot, bed });
         },
       };
     }
     return null;
+  }
+
+  async function confirmMove() {
+    if (!moving) return;
+    const { planting, from, to, bed } = moving;
+    setMoving(null);
+    try {
+      const done = await moveSlot(planting.id, from, to);
+      setNotice(done ? `Légume déplacé sur la planche ${bed.code}.` : 'Cet emplacement est déjà pris.');
+    } catch {
+      setNotice("Impossible d'enregistrer. Réessaie.");
+    }
   }
 
   async function harvestLeaving() {
@@ -295,6 +350,7 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
           onPress={onPress}
           dropTypes={[SPECIES_DRAG_TYPE]}
           onDropData={(_type, value, p) => onDropSpecies(value, p)}
+          onDragOverPoint={onDragOverPoint}
         >
           {(ctx) => (
             <>
@@ -312,10 +368,29 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
                 selected={[]}
               />
               <RotationLayer beds={plan.beds} px={ctx.px} looks={looks} selectedId={selectedId} />
-              {!placing && <SlotsLayer beds={plan.beds} used={used} catalog={catalog} px={ctx.px} selectedId={selectedId} dragged={dragged} />}
+              {!placing && (
+                <SlotsLayer beds={shownBeds} used={used} catalog={catalog} px={ctx.px} selectedId={selectedId} dragged={dragged} target={dropTarget} />
+              )}
             </>
           )}
         </PlanCanvas>
+        {!placing && selected && (
+          <BedCloseUp
+            bed={withShownGrid(selected)}
+            catalog={catalog}
+            used={used.get(selected.id) ?? new Map()}
+            wholeBed={growing.plantings
+              .filter((p) => p.bedId === selected.id && p.slots.length === 0 && inPlaceOn(p, today))
+              .map((p) => `${plantingName(catalog, p)} (${SHARE_LABELS[p.share].toLowerCase()})`)}
+            busy={busy}
+            draggedIcon={librarySpeciesId ? iconOfSpecies(librarySpeciesId) : null}
+            onPlant={(speciesId, slot) => {
+              if (used.get(selected.id)?.has(slot)) return setNotice('Cet emplacement est déjà pris.');
+              void placeOnBed(withShownGrid(selected), speciesId, [slot]);
+            }}
+            onClose={() => setSelectedId(null)}
+          />
+        )}
         {placing && (
           <ul className="plan-legend" aria-label="Légende">
             {(['free', 'too-early', 'occupied'] as const).map((status) => (
@@ -386,13 +461,13 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
             onAddHere={() => openDialog(selected.id)}
           >
             <BedSlotsPanel
-              bed={selected}
+              bed={withShownGrid(selected)}
               catalog={catalog}
               used={used.get(selected.id) ?? new Map()}
               speciesId={librarySpeciesId}
               onSpecies={setLibrarySpeciesId}
               busy={busy}
-              onPlace={(speciesId, slots) => void placeOnBed(selected, speciesId, slots)}
+              onPlace={(speciesId, slots) => void placeOnBed(withShownGrid(selected), speciesId, slots)}
             />
           </CropBedPanel>
         ) : (
@@ -409,6 +484,18 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
         onCancel={() => setLeaving(null)}
       >
         <p>Il quitte son emplacement de la planche {leaving?.bed.code}. Le dernier plant termine la culture, qui reste dans l'historique.</p>
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={moving !== null}
+        title={`Déplacer le légume ${moving ? plantingName(catalog, moving.planting).toLowerCase() : ''} ?`}
+        confirmLabel="Déplacer"
+        cancelLabel="Annuler"
+        onConfirm={() => void confirmMove()}
+        onCancel={() => setMoving(null)}
+      >
+        <p>
+          Il passe de l'emplacement {moving ? moving.from + 1 : ''} à l'emplacement {moving ? moving.to + 1 : ''} de la planche {moving?.bed.code}.
+        </p>
       </ConfirmDialog>
       <HarvestDialog
         planting={harvesting}

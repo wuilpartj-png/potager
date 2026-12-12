@@ -2,6 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { defaultCatalog } from './catalog.ts';
 import {
   fitGrid,
+  fromBed,
+  gridOf,
+  movedSlots,
+  slotLines,
+  toBed,
   freeSlots,
   gridOverflows,
   insideBed,
@@ -58,6 +63,10 @@ describe('places of the plants on a bed', () => {
   it('keeps at least one row and one plant, and spreads a grid evenly', () => {
     expect(fitGrid({ width: 0.5, length: 0.5 }, 120, 150)).toMatchObject({ rows: 1, perRow: 1 });
     expect(spreadGrid(bed, 3, 5)).toEqual({ rows: 3, perRow: 5, rowSpacing: 40, plantSpacing: 100 });
+    // 400 cm in 13 plants: 30 cm, never 31 (the places would stick out of the bed).
+    const p1 = { width: 1.2, length: 4 };
+    expect(spreadGrid(p1, 3, 13).plantSpacing).toBe(30);
+    expect(gridOverflows(p1, spreadGrid(p1, 3, 13))).toBe(false);
     expect(gridOverflows(bed, bed.grid!)).toBe(false);
     expect(gridOverflows(bed, { ...bed.grid!, rows: 4 })).toBe(true);
   });
@@ -92,5 +101,27 @@ describe('places of the plants on a bed', () => {
     expect(shareOfSlots(5, 15)).toBe('third');
     expect(shareOfSlots(10, 15)).toBe('whole');
     expect(shareOfSlots(7, 15)).toBe('half');
+  });
+});
+
+describe('places shown on a bed', () => {
+  const bed = { position: { x: 2, y: 3 }, rotation: 90, width: 1.2, length: 4, grid: null };
+  it('proposes the default grid until the bed is cut', () => {
+    expect(gridOf(bed)).toEqual({ rows: 4, perRow: 13, rowSpacing: 30, plantSpacing: 30 });
+    expect(gridOf({ ...bed, width: 100, length: 100 })).toBeNull();
+  });
+  it('turns a point of the bed back onto the plan', () => {
+    const p = fromBed(bed, { x: 0.3, y: -1 });
+    const q = toBed(bed, p);
+    expect(q.x).toBeCloseTo(0.3);
+    expect(q.y).toBeCloseTo(-1);
+  });
+  it('draws the lines between the places, and moves a plant', () => {
+    expect(slotLines({ rows: 2, perRow: 3, rowSpacing: 50, plantSpacing: 100 })).toEqual([
+      [0, -1.5, 0, 1.5],
+      [-0.5, -0.5, 0.5, -0.5],
+      [-0.5, 0.5, 0.5, 0.5],
+    ]);
+    expect(movedSlots([1, 4, 9], 4, 2)).toEqual([1, 2, 9]);
   });
 });

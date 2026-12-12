@@ -74,6 +74,8 @@ interface Props {
   /** Data types that can be dropped on the plan (drag and drop from a list). */
   dropTypes?: readonly string[] | undefined;
   onDropData?: ((type: string, value: string, p: Point) => void) | undefined;
+  /** Something droppable moves over the plan (null when it leaves): the data is not readable yet. */
+  onDragOverPoint?: ((p: Point | null) => void) | undefined;
   /** CSS cursor while no drag is running. */
   cursor?: string | undefined;
   handle?: Ref<PlanCanvasHandle> | undefined;
@@ -100,6 +102,7 @@ export function PlanCanvas({
   handle,
   dropTypes = [],
   onDropData,
+  onDragOverPoint,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [screen, setScreen] = useState<ScreenSize>({ width: 0, height: 0 });
@@ -258,12 +261,17 @@ export function PlanCanvas({
         if (dropTypes.some((type) => event.dataTransfer.types.includes(type))) {
           event.preventDefault();
           event.dataTransfer.dropEffect = 'copy';
+          onDragOverPoint?.(toWorld(event.clientX, event.clientY));
         }
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onDragOverPoint?.(null);
       }}
       onDrop={(event) => {
         const type = dropTypes.find((t) => event.dataTransfer.types.includes(t));
         if (!type) return;
         event.preventDefault();
+        onDragOverPoint?.(null);
         onDropData?.(type, event.dataTransfer.getData(type), toWorld(event.clientX, event.clientY));
       }}
     >

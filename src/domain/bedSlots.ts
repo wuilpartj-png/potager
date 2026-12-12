@@ -33,8 +33,9 @@ export function spreadGrid(bed: Pick<Bed, 'width' | 'length'>, rows: number, per
   return {
     rows,
     perRow,
-    rowSpacing: Math.max(1, Math.round((bed.width * 100) / rows)),
-    plantSpacing: Math.max(1, Math.round((bed.length * 100) / perRow)),
+    // Rounded down: rounded up, the places would stick out of the bed (400 cm / 13 = 31 × 13 = 403).
+    rowSpacing: Math.max(1, Math.floor((bed.width * 100 + 1e-6) / rows)),
+    plantSpacing: Math.max(1, Math.floor((bed.length * 100 + 1e-6) / perRow)),
   };
 }
 
@@ -68,6 +69,48 @@ export function toBed(bed: Pick<Bed, 'position' | 'rotation'>, p: Point): Point 
   const dx = p.x - bed.position.x;
   const dy = p.y - bed.position.y;
   return { x: dx * Math.cos(a) - dy * Math.sin(a), y: dx * Math.sin(a) + dy * Math.cos(a) };
+}
+
+/** A point of the bed (its own frame) on the plan (terrain frame): the reverse of toBed. */
+export function fromBed(bed: Pick<Bed, 'position' | 'rotation'>, q: Point): Point {
+  const a = (bed.rotation * Math.PI) / 180;
+  return { x: bed.position.x + q.x * Math.cos(a) - q.y * Math.sin(a), y: bed.position.y + q.x * Math.sin(a) + q.y * Math.cos(a) };
+}
+
+/**
+ * The places shown on a bed: its own grid, or the one proposed with the default spacing until the
+ * bed is cut (the first plant put on it saves it). Null when the bed is too big for MAX_SLOTS.
+ */
+export function gridOf(bed: Pick<Bed, 'grid' | 'width' | 'length'>): BedGrid | null {
+  if (bed.grid) return bed.grid;
+  const grid = proposeGrid(bed, null);
+  return slotCount(grid) <= MAX_SLOTS ? grid : null;
+}
+
+/** The bed with the places it shows (gridOf). */
+export function withShownGrid(bed: Bed): Bed {
+  return bed.grid ? bed : { ...bed, grid: gridOf(bed) };
+}
+
+/** Lines between the places, on the bed, in meters: [x1, y1, x2, y2]. */
+export function slotLines(grid: BedGrid): [number, number, number, number][] {
+  const w = (grid.rows * grid.rowSpacing) / 200;
+  const l = (grid.perRow * grid.plantSpacing) / 200;
+  const lines: [number, number, number, number][] = [];
+  for (let row = 1; row < grid.rows; row++) {
+    const x = -w + (row * grid.rowSpacing) / 100;
+    lines.push([x, -l, x, l]);
+  }
+  for (let i = 1; i < grid.perRow; i++) {
+    const y = -l + (i * grid.plantSpacing) / 100;
+    lines.push([-w, y, w, y]);
+  }
+  return lines;
+}
+
+/** Moves a plant from one place to another (the list stays sorted). */
+export function movedSlots(slots: readonly number[], from: number, to: number): number[] {
+  return [...new Set(slots.map((s) => (s === from ? to : s)))].sort((a, b) => a - b);
 }
 
 export function insideBed(bed: Pick<Bed, 'position' | 'rotation' | 'width' | 'length'>, p: Point): boolean {

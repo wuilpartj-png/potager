@@ -606,6 +606,14 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 256. **Écran Plan** : barre d'outils horizontale avec icônes (Sélection, Cote, Texte, Clôture ; copier, couper, coller et annuler, rétablir en icônes seules ; Tout voir ; Exporter en PDF au bout), bibliothèque en tuiles sur 3 colonnes avec les vignettes de l'entrée 252, aide en encart blanc sur le coin du plan (plus de bandeau jaune), zoom en bas à droite et échelle en bas à gauche. Sous la sélection, une barre d'actions : Pivoter de 15° (un seul objet du décor), Dupliquer (copier puis coller), Retirer du plan. Panneau d'un objet à deux onglets, Général (nom) et Dimensions (taille, rotation).
 257. **Laissé de côté (gel du code le 21 décembre)** : les fonctions de la maquette qui n'existent pas encore (verrouiller, mettre devant, hauteur d'un arbre, note, onglets Apparence, Culture et Infos), les raccourcis Ctrl+Z / Ctrl+Y, et le même style pour les autres écrans (ils prennent seulement la palette et la police). Les panneaux du terrain, d'un potager et d'une planche n'ont pas encore d'onglets.
 
+### Légumes dans les planches, retouches (après la version 1.0.0)
+
+258. **Emplacements visibles sans découpage** (demande de Julien, 12 décembre 2026) : une planche jamais découpée montre la grille proposée par défaut (30 cm, `gridOf`) ; le premier légume posé l'enregistre dans `Bed.grid`. Les trous sont petits (on voit la terre), séparés par des lignes brun clair en pointillés.
+259. **Aimantation et déplacement** : un légume glissé (depuis la bibliothèque ou depuis le plan) se cale au centre du trou libre sous le pointeur. Lâché sur un autre trou libre de sa planche, il demande « Déplacer le légume … ? » (`moveSlot`) ; hors de sa planche, il propose toujours la récolte. Pas de déplacement d'une planche à l'autre.
+260. **La planche en grand sous le plan** (`BedCloseUp`) : cadre, terre, trous ; un clic sur un trou vide ouvre une fenêtre de choix du légume ; les cultures sans emplacement y sont rappelées avec leur part de planche.
+261. **Photos des légumes détourées** : les 54 illustrations avaient un fond blanc opaque ; il est rendu transparent (remplissage depuis les bords, bord adouci) et le rond blanc derrière un légume du plan est retiré.
+262. **Corrections** : une culture posée sur des emplacements affiche son nombre de plants au lieu d'une part de planche ; `spreadGrid` arrondit l'écart vers le bas (400 cm / 13 donnait 31 cm et une fausse alerte « dépassent de la planche ») ; le message des plants hors de la grille dit comment les retrouver.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.0.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.

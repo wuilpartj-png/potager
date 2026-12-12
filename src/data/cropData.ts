@@ -1,4 +1,4 @@
-import { shareOfSlots } from '../domain/bedSlots.ts';
+import { movedSlots, shareOfSlots } from '../domain/bedSlots.ts';
 import { UNSPECIFIED_VARIETY, batchProgress, endDateError, isCount, isIsoDate } from '../domain/sowing.ts';
 import { newId, type Id, type IsoDate, type Planting, type SowingBatch } from '../domain/model.ts';
 import type { PotagerDatabase } from './db.ts';
@@ -230,5 +230,17 @@ export function harvestSlot(store: DataStore, plantingId: Id, slot: number, on: 
     const endOn = ended ? (planting.startOn > on ? planting.startOn : on) : planting.endOn;
     await db.plantings.put({ ...planting, slots, endOn, updatedAt: now });
     return { ended };
+  });
+}
+
+/** "Déplacer le légume ?" (lot P2): a plant goes to a free place of its bed. */
+export function moveSlot(store: DataStore, plantingId: Id, from: number, to: number): Promise<boolean> {
+  check(Number.isInteger(to) && to >= 0, 'places');
+  const { db } = store;
+  return store.commit([db.plantings], async (now) => {
+    const planting = await db.plantings.get(plantingId);
+    if (!planting || !planting.slots.includes(from) || planting.slots.includes(to)) return false;
+    await db.plantings.put({ ...planting, slots: movedSlots(planting.slots, from, to), updatedAt: now });
+    return true;
   });
 }

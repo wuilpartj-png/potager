@@ -409,16 +409,17 @@ export function VegetableIcon({ icon, size = 44 }: { icon: string; size?: number
 }
 
 /**
- * A vegetable on the plan (lot P2): its illustration, or its drawing, in a white round, inside an
+ * A vegetable on the plan (lot P2): its illustration (transparent background), or its drawing, inside an
  * SVG. Centered on (cx, cy), radius r, in the units of the plan (meters).
  */
 export function VegetableGlyph({ icon, cx, cy, r }: { icon: string; cx: number; cy: number; r: number }) {
   const photo = photoOf(icon);
   return (
     <g className="veg-glyph">
+      {/* A round as large as the vegetable catches the pointer; nothing is drawn behind the vegetable. */}
       <circle className="veg-glyph__round" cx={cx} cy={cy} r={r} />
       {photo ? (
-        <image href={photo} x={cx - r * 0.86} y={cy - r * 0.86} width={r * 1.72} height={r * 1.72} preserveAspectRatio="xMidYMid meet" />
+        <image href={photo} x={cx - r} y={cy - r} width={r * 2} height={r * 2} preserveAspectRatio="xMidYMid meet" />
       ) : (
         <svg x={cx - r} y={cy - r} width={r * 2} height={r * 2} viewBox="0 0 44 44">
           {DRAWINGS[icon] ?? FALLBACK}

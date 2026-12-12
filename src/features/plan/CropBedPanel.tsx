@@ -6,7 +6,7 @@ import type { Bed, IsoDate, Planting } from '../../domain/model.ts';
 import { SHARE_LABELS, cropName, endDateError } from '../../domain/sowing.ts';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { FormDialog } from '../../ui/FormDialog.tsx';
-import { formatDay, formatMeters } from '../../ui/format.ts';
+import { formatDay, formatMeters, plural } from '../../ui/format.ts';
 
 /** "Tomate Cœur de bœuf" for a crop on a bed. */
 export function plantingName(catalog: Catalog, planting: Planting): string {
@@ -134,7 +134,8 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
             <li key={planting.id}>
               <strong>{plantingName(catalog, planting)}</strong>
               <span className="caption">
-                Depuis le {formatDay(planting.startOn, planting.startOn.slice(0, 4) !== season)} · {SHARE_LABELS[planting.share]}
+                Depuis le {formatDay(planting.startOn, planting.startOn.slice(0, 4) !== season)} ·{' '}
+                {planting.slots.length > 0 ? plural(planting.slots.length, 'plant', 'plants') : SHARE_LABELS[planting.share]}
                 {harvestedOf(planting)}
               </span>
               <span className="button-row">

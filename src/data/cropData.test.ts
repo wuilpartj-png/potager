@@ -7,6 +7,7 @@ import {
   deletePlanting,
   endPlanting,
   harvestSlot,
+  moveSlot,
   placeInSlots,
   recordLoss,
   saveBatch,
@@ -171,5 +172,13 @@ describe('plants on the places of a bed (lot P2)', () => {
     expect(await db.plantings.get(plantingId)).toMatchObject({ slots: [1], endOn: null, plantCount: 2 });
     expect(await harvestSlot(store, plantingId, 1, '2027-06-02')).toEqual({ ended: true });
     expect(await db.plantings.get(plantingId)).toMatchObject({ slots: [], endOn: '2027-06-02', plantCount: 2 });
+  });
+
+  it('moves a plant to a free place, never onto a taken one', async () => {
+    await endPlanting(store, 'pl-1', '2026-10-01');
+    const { plantingId } = await placeInSlots(store, { ...base, slots: [0, 1] });
+    expect(await moveSlot(store, plantingId, 0, 7)).toBe(true);
+    expect(await db.plantings.get(plantingId)).toMatchObject({ slots: [1, 7], plantCount: 2 });
+    expect(await moveSlot(store, plantingId, 1, 7)).toBe(false);
   });
 });

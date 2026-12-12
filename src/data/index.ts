@@ -194,6 +194,7 @@ export const endPlanting = (id: Id, endOn: string | null) => cropData.endPlantin
 /** False when the crop has harvests: it then stays. */
 export const deletePlanting = (id: Id) => cropData.deletePlanting(dataStore, id);
 export const placeInSlots = (input: cropData.SlotPlacement) => cropData.placeInSlots(dataStore, input);
+export const moveSlot = (plantingId: Id, from: number, to: number) => cropData.moveSlot(dataStore, plantingId, from, to);
 export const harvestSlot = (plantingId: Id, slot: number, on: string) => cropData.harvestSlot(dataStore, plantingId, slot, on);
 export type { BatchInput, CropChoice, PlantingInput, SlotPlacement } from './cropData.ts';
 

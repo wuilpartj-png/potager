@@ -182,7 +182,13 @@ export function BedSlotsPanel({ bed, catalog, used, speciesId, onSpecies, busy, 
         </label>
       </div>
       {grid && gridOverflows(bed, grid) && <p className="field__warn">Avec ces écarts, les emplacements dépassent de la planche.</p>}
-      {lost > 0 && <p className="field__warn">{plural(lost, 'plant posé sort', 'plants posés sortent')} de la grille : ils ne se verront plus sur le plan.</p>}
+      {lost > 0 && (
+        <p className="field__warn">
+          {changed
+            ? `${plural(lost, 'plant posé sort', 'plants posés sortent')} de la grille : ils ne se verront plus sur le plan.`
+            : `${plural(lost, 'plant posé est', 'plants posés sont')} hors de la grille, donc invisible${lost > 1 ? 's' : ''} sur le plan. Ajoute des rangs ou des plants par rang pour ${lost > 1 ? 'les' : 'le'} retrouver.`}
+        </p>
+      )}
       {(changed || !bed.grid) && (
         <button type="button" className="button button--strong-border" onClick={() => void saveGrid()}>
           {bed.grid ? 'Enregistrer les emplacements' : 'Découper en emplacements'}
