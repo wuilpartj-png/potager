@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { VEGETABLE_ICONS, VegetableIcon } from '../../assets/vegetables.tsx';
+import { PHOTO_LABELS, VEGETABLE_ICONS, VegetableIcon } from '../../assets/vegetables.tsx';
 import { saveSpecies, type Catalog, type SpeciesInput } from '../../data/index.ts';
 import { defaultCatalog } from '../../domain/catalog.ts';
 import { DEMAND_LABELS, KIND_LABELS, byCommonName, searchKey } from '../../domain/catalogView.ts';
@@ -7,7 +7,10 @@ import type { Demand, Id, Species, SpeciesKind } from '../../domain/model.ts';
 import { FormDialog } from '../../ui/FormDialog.tsx';
 
 /** Name of each pictogram, for screen readers: the species it was drawn for. */
-const ICON_LABELS = new Map(defaultCatalog().species.map((s) => [s.icon, s.name]));
+const ICON_LABELS = new Map([
+  ...Object.entries(PHOTO_LABELS),
+  ...defaultCatalog().species.map((s) => [s.icon, s.name] as const),
+]);
 const LEAF_ICON = 'leaf';
 
 interface Props {

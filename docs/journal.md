@@ -436,3 +436,7 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 180. Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 0.8.0 :
      - le fichier `potager.json` passe au format 5 sans perte (préférences avec `openedSeason`) ;
      - avec les cultures de 2026 notées de mémoire, « Ouvrir la saison 2027 » liste bien les vivaces et les cultures d'hiver de l'ami, et Rotations montre 2027 en cours.
+
+### Bibliothèque d'illustrations des légumes (12 décembre 2026)
+
+181. **Illustrations des légumes** : Julien fournit une planche de 54 légumes illustrés. Elle est découpée en une image par légume (`src/assets/photos/<clé>.webp`, 176 px, 344 Ko en tout). Quand une clé a son image, `VegetableIcon` la montre dans le rond blanc ; sinon le dessin reste (pomme de terre, courge, persil, fève, maïs doux, fraisier). Haricots nain et à rames, et la ciboule, prennent l'image du haricot et de l'oignon. Les 12 images sans espèce du catalogue (asperge, patate douce, pourpier, champignons…) sont proposées comme pictogrammes à l'ajout d'une espèce. Le service worker garde les `.webp` hors ligne.

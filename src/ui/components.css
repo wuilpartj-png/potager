@@ -268,6 +268,20 @@
   background: var(--color-surface-muted);
 }
 
+/* An illustration from the library: a picture on white, shown whole in the round. */
+.veg-icon--photo {
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.veg-icon--photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(0.86);
+}
+
 /* Tabs (role="tablist"): the current one is underlined and bold, not only colored. */
 .tabs {
   display: flex;

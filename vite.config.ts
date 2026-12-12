@@ -40,7 +40,7 @@ export default defineConfig({
       workbox: {
         // Everything the app needs offline. Chrome and Edge only need the woff2 fonts.
         // .mjs: the pdf.js worker, to read a PDF capture offline.
-        globPatterns: ['**/*.{html,js,mjs,css,svg,png,woff2}'],
+        globPatterns: ['**/*.{html,js,mjs,css,svg,png,webp,woff2}'],
         // Optional parts of jsPDF, loaded only by doc.html() and SVG-as-image, which the app does
         // not use (the PDF export goes through svg2pdf.js): about 380 KB kept out of the offline cache.
         globIgnores: ['**/html2canvas-*.js', '**/purify.es-*.js', '**/index.es-*.js'],

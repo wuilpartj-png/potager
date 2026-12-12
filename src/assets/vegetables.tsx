@@ -353,10 +353,55 @@ const FALLBACK = (
   </>
 );
 
+/**
+ * Illustrations of the vegetable library (src/assets/photos, one file per key). When a key has
+ * one, it replaces the drawing; the drawings stay for the species without an illustration.
+ */
+const PHOTOS: Record<string, string> = Object.fromEntries(
+  Object.entries(
+    import.meta.glob<string>('./photos/*.webp', { eager: true, query: '?url', import: 'default' }),
+  ).map(([path, url]) => [path.slice('./photos/'.length, -'.webp'.length), url]),
+);
+
+/** Species of the catalogue that share an illustration with another key. */
+const PHOTO_ALIASES: Record<string, string> = {
+  'bush-bean': 'bean',
+  'pole-bean': 'bean',
+  'welsh-onion': 'onion',
+};
+
+/** Names of the illustrations that are not a species of the starting catalogue. */
+export const PHOTO_LABELS: Record<string, string> = {
+  asparagus: 'Asperge',
+  bean: 'Haricot',
+  'bean-sprouts': 'Germe de soja',
+  'celery-white': 'Céleri blanc',
+  escarole: 'Scarole',
+  'leaf-celery': 'Céleri vert',
+  mushroom: 'Champignon de Paris',
+  'oyster-mushroom': 'Pleurote',
+  purslane: 'Pourpier',
+  salad: 'Salade',
+  'sweet-potato': 'Patate douce',
+  'white-cabbage': 'Chou blanc',
+};
+
+function photoOf(icon: string): string | undefined {
+  return PHOTOS[icon] ?? PHOTOS[PHOTO_ALIASES[icon] ?? ''];
+}
+
 /** Keys offered when adding a species (lot 2, step 2.4). */
-export const VEGETABLE_ICONS = Object.keys(DRAWINGS);
+export const VEGETABLE_ICONS = [...new Set([...Object.keys(DRAWINGS), ...Object.keys(PHOTOS)])];
 
 export function VegetableIcon({ icon, size = 44 }: { icon: string; size?: number }) {
+  const photo = photoOf(icon);
+  if (photo) {
+    return (
+      <span className="veg-icon veg-icon--photo" style={{ width: size, height: size }} aria-hidden="true">
+        <img src={photo} width={size} height={size} alt="" loading="lazy" decoding="async" />
+      </span>
+    );
+  }
   return (
     <span className="veg-icon" style={{ width: size, height: size }} aria-hidden="true">
       <svg width={size} height={size} viewBox="0 0 44 44" focusable="false">
