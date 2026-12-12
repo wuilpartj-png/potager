@@ -31,6 +31,7 @@ const bed = (id: string, replacesBedIds: string[] = [], archived = false): Bed =
   rotation: 0,
   archived,
   replacesBedIds,
+  grid: null,
 });
 
 let count = 0;
@@ -46,6 +47,7 @@ const planting = (bedId: string, varietyId: string, startOn: string, endOn: stri
   share: 'whole',
   plantCount: null,
   placedDespiteAlert: false,
+  slots: [],
 });
 
 function input(plantings: Planting[], beds: Bed[] = [bed('A1')]): RotationInput {

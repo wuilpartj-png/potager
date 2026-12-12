@@ -25,6 +25,7 @@ const bed = (id: string, x: number, archived = false): Bed => ({
   rotation: 0,
   archived,
   replacesBedIds: [],
+  grid: null,
 });
 
 describe('gardens and beds', () => {

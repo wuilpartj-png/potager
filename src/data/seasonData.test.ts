@@ -22,6 +22,7 @@ const bed = (code: string): Bed => ({
   rotation: 0,
   archived: false,
   replacesBedIds: [],
+  grid: null,
 });
 const planting = (id: string, key: string, code: string, startOn: string, endOn: string | null): Planting => ({
   id,
@@ -35,6 +36,7 @@ const planting = (id: string, key: string, code: string, startOn: string, endOn:
   share: 'whole',
   plantCount: null,
   placedDespiteAlert: false,
+  slots: [],
 });
 
 let db: PotagerDatabase;

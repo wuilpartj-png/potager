@@ -42,6 +42,7 @@ export function newLoneBed(beds: Bed[], at: Point): Omit<Bed, 'updatedAt'> {
     rotation: 0,
     archived: false,
     replacesBedIds: [],
+    grid: null,
   };
 }
 
@@ -108,6 +109,7 @@ export function recutBeds(
     gardenId: garden.id,
     archived: false,
     replacesBedIds: old.filter((o) => convexPolygonsOverlap(bedCorners(o), bedCorners(b))).map((o) => o.id),
+    grid: null,
   }));
   return { archived: old.map((b) => ({ ...b, archived: true })), created };
 }

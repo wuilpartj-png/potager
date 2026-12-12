@@ -3,6 +3,8 @@
  * and by the browser database (db.ts › upgrade), so that both stay the same.
  */
 
+import { defaultSpacing } from '../domain/catalog.ts';
+
 type Row = Record<string, unknown>;
 
 function isObject(value: unknown): value is Row {
@@ -94,6 +96,23 @@ export function decorV6(row: Row): Row {
   return row;
 }
 
+/** Version 7 (lot P2): species get their spacing, filled for the starting species. */
+export function speciesV7(row: Row): Row {
+  if ('plantSpacing' in row) return row;
+  const spacing = typeof row.id === 'string' ? defaultSpacing(row.id) : null;
+  return { ...row, plantSpacing: spacing?.plantSpacing ?? null, rowSpacing: spacing?.rowSpacing ?? null, spacingSource: spacing?.spacingSource ?? '' };
+}
+
+/** Version 7 (lot P2): a bed is not cut into places yet. */
+export function bedV7(row: Row): Row {
+  return 'grid' in row ? row : { ...row, grid: null };
+}
+
+/** Version 7 (lot P2): a crop has no plant on a place yet. */
+export function plantingV7(row: Row): Row {
+  return Array.isArray(row.slots) ? row : { ...row, slots: [] };
+}
+
 function mapRows(data: Row, table: string, change: (row: Row, index: number) => Row): unknown {
   const rows = data[table];
   return Array.isArray(rows) ? rows.map((row: unknown, i) => (isObject(row) ? change(row, i) : row)) : rows;
@@ -111,4 +130,10 @@ export const FILE_MIGRATIONS: Readonly<Record<number, (data: Row) => Row>> = {
   3: (data) => ({ ...data, sowingBatches: mapRows(data, 'sowingBatches', sowingBatchV4) }),
   4: (data) => ({ ...data, settings: mapRows(data, 'settings', settingsV5) }),
   5: (data) => ({ ...data, decor: mapRows(data, 'decor', decorV6) }),
+  6: (data) => ({
+    ...data,
+    species: mapRows(data, 'species', speciesV7),
+    beds: mapRows(data, 'beds', bedV7),
+    plantings: mapRows(data, 'plantings', plantingV7),
+  }),
 };

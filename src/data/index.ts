@@ -193,7 +193,9 @@ export const addPlanting = (input: cropData.PlantingInput) => cropData.addPlanti
 export const endPlanting = (id: Id, endOn: string | null) => cropData.endPlanting(dataStore, id, endOn);
 /** False when the crop has harvests: it then stays. */
 export const deletePlanting = (id: Id) => cropData.deletePlanting(dataStore, id);
-export type { BatchInput, CropChoice, PlantingInput } from './cropData.ts';
+export const placeInSlots = (input: cropData.SlotPlacement) => cropData.placeInSlots(dataStore, input);
+export const harvestSlot = (plantingId: Id, slot: number, on: string) => cropData.harvestSlot(dataStore, plantingId, slot, on);
+export type { BatchInput, CropChoice, PlantingInput, SlotPlacement } from './cropData.ts';
 
 /** Every harvest, kept up to date; undefined while loading. */
 export function useHarvests(): Harvest[] | undefined {

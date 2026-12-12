@@ -513,3 +513,20 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 - Avec le vrai dossier Drive : un clic sur « Sauvegarder maintenant » met à jour la date et l'heure, et `potager.json` change dans Drive.
 - Laisser l'appli ouverte après minuit : la date change sans recharger.
+
+## Lot P2 · Plan : légumes dans les planches
+
+217. **Plan du lot, fait le 12 décembre 2026** d'après la feuille de route (demande de Julien du 12 décembre) :
+     - **P2.1 Données** : espacement par espèce, emplacements d'une planche, plants posés sur les emplacements (format de fichier 7) ;
+     - **P2.2 Plan** : bibliothèque des légumes, ronds des emplacements, glisser-déposer, « x plants de … », récolte en glissant hors de la planche ;
+     - **P2.3 Fin du lot** : version 0.11.0, documents, critère de fin prouvé dans le navigateur.
+
+### Données (étape P2.1)
+
+218. **Espacement par espèce** : deux nombres en centimètres, entre les plants d'un rang et entre les rangs, plus leur source. Modifiables dans « Modifier la fiche » ; la fiche plante a une carte « Espacement ». Les 54 espèces de départ sont remplies.
+219. **Source de l'espacement** : écartements usuels des guides de jardinage et des sachets de graines, pour un climat tempéré (laitue 30 × 30 cm, poireau 12 × 30 cm, tomate 50 × 80 cm…). Aucune source unique belge ne donne les 54 espèces ; la fiche le dit (« À adapter à la variété »). **À vérifier par Julien** avec l'ami.
+220. **Emplacements d'une planche** (`Bed.grid`) : nombre de rangs, plants par rang, écart entre rangs et entre plants (cm). Les rangs suivent la longueur de la planche et se rangent dans sa largeur ; la grille est centrée. Numéro d'emplacement = rang × plants par rang + place dans le rang (`src/domain/bedSlots.ts`).
+221. **Proposition d'après l'espèce** : autant de rangs et de plants que la planche en contient avec l'espacement de l'espèce (30 cm s'il manque). Sur une planche de 1,20 × 5 m, la laitue (30 × 30) donne 4 rangs de 16 plants.
+222. **Plants posés** (`Planting.slots`) : les emplacements où la culture a encore des plants. Poser un légume complète la culture de cette espèce en place sur la planche (pas terminée), sinon en crée une. Elle vient du dernier lot de semis de l'espèce qui a encore des plants (R9), sinon ce sont des plants achetés, variété « Non précisée ». La part de planche (R8) suit la part des emplacements pris.
+223. **Récolter un plant** : il quitte son emplacement ; le nombre de plants posés ne baisse pas (R9 compte ce qui a été placé). Le dernier plant termine la culture ce jour-là, elle reste dans l'historique.
+224. **Format de fichier 7** : migration 6 → 7 (`speciesV7`, `bedV7`, `plantingV7`) ; les espèces de départ reçoivent leur espacement, les espèces ajoutées par l'ami restent sans espacement. Base du navigateur en version 7 avec la même migration. Test : `src/data/fileFormat.test.ts` (« reads a version 6 file »).

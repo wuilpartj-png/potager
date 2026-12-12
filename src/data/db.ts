@@ -1,6 +1,6 @@
 import { Dexie, type Table } from 'dexie';
 import type { Id } from '../domain/model.ts';
-import { decorV3, decorV6, gardenV3, settingsV5, sowingBatchV4, speciesV2, terrainV3 } from './migrations.ts';
+import { bedV7, decorV3, decorV6, plantingV7, speciesV7, gardenV3, settingsV5, sowingBatchV4, speciesV2, terrainV3 } from './migrations.ts';
 import { DATA_TABLES, type DataRows } from './schema.ts';
 
 /** Browser-only state, never written to potager.json (folder handle, save dates). */
@@ -10,7 +10,7 @@ export interface LocalRecord {
 }
 
 /**
- * IndexedDB database (Dexie). Version 5 of the browser schema.
+ * IndexedDB database (Dexie). Version 7 of the browser schema.
  * The browser schema version is independent from the file format version (fileFormat.ts).
  * Screens never use it directly: they go through DataStore (store.ts).
  */
@@ -69,6 +69,14 @@ export class PotagerDatabase extends Dexie {
     this.version(6)
       .stores({})
       .upgrade((tx) => replaceRows(tx.table('decor'), (row) => decorV6(row)));
+    // Version 7 (file format 7, lot P2): spacing of the species, places of the plants on a bed.
+    this.version(7)
+      .stores({})
+      .upgrade(async (tx) => {
+        await replaceRows(tx.table('species'), (row) => speciesV7(row));
+        await replaceRows(tx.table('beds'), (row) => bedV7(row));
+        await replaceRows(tx.table('plantings'), (row) => plantingV7(row));
+      });
   }
 
   dataTables(): Table[] {

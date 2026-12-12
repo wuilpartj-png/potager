@@ -26,6 +26,7 @@ const bed = (code: string, patch: Partial<Bed> = {}): Bed => ({
   rotation: 0,
   archived: false,
   replacesBedIds: [],
+  grid: null,
   ...patch,
 });
 
@@ -58,6 +59,7 @@ const planting = (bedId: string, varietyId: string, startOn: string, endOn: stri
   share: 'whole',
   plantCount: null,
   placedDespiteAlert: false,
+  slots: [],
   ...patch,
 });
 

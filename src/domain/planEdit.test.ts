@@ -35,6 +35,7 @@ const bed = (id: string, code: string, x: number, gardenId: string | null = 'g1'
   rotation: 0,
   archived: false,
   replacesBedIds: ['old'],
+  grid: null,
 });
 
 const items: PlanItems = {

@@ -67,17 +67,38 @@ export function PlantPage() {
         </div>
         <div className="plant__side">
           <GardenCard species={species} catalog={catalog} />
+          <SpacingCard species={species} />
           <aside className="card plant__later" aria-labelledby="plant-later-title">
             <h2 id="plant-later-title">Prévu pour la V2</h2>
             <ul>
               <li>Associations, avec leur source et leur niveau de preuve</li>
               <li>Périodes de semis et de plantation</li>
-              <li>Espacement et rendement attendu</li>
+              <li>Rendement attendu</li>
             </ul>
           </aside>
         </div>
       </div>
     </div>
+  );
+}
+
+/** Spacing of the plants (lot P2): proposed when a bed is cut into places. */
+function SpacingCard({ species }: { species: Species }) {
+  const { plantSpacing, rowSpacing, spacingSource } = species;
+  return (
+    <section className="card" aria-labelledby="spacing-title">
+      <h2 id="spacing-title">Espacement</h2>
+      {plantSpacing === null && rowSpacing === null ? (
+        <p className="hint">Pas encore d'espacement. Ajoute-le avec « Modifier la fiche ».</p>
+      ) : (
+        <p>
+          {plantSpacing !== null && `${plantSpacing} cm entre les plants`}
+          {plantSpacing !== null && rowSpacing !== null && ', '}
+          {rowSpacing !== null && `${rowSpacing} cm entre les rangs`}.
+        </p>
+      )}
+      {spacingSource && <p className="hint">Source : {spacingSource}</p>}
+    </section>
   );
 }
 

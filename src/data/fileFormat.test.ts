@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { decorV6, settingsV5, sowingBatchV4 } from './migrations.ts';
+import { bedV7, decorV6, plantingV7, settingsV5, sowingBatchV4, speciesV7 } from './migrations.ts';
 import {
   CURRENT_FORMAT_VERSION,
   FileFormatError,
@@ -44,7 +44,7 @@ describe('potager.json format', () => {
   it('writes the app name, the format version and every table', () => {
     const file = JSON.parse(serialize(emptySnapshot(), changedAt, '0.2.0'));
     expect(file.app).toBe('mon-potager');
-    expect(file.formatVersion).toBe(6);
+    expect(file.formatVersion).toBe(7);
     expect(file.changedAt).toBe('2026-12-01T14:02:00.000Z');
     expect(Object.keys(file.data)).toEqual([...DATA_TABLES]);
   });
@@ -163,6 +163,27 @@ describe('potager.json format', () => {
     expect(decorV6(fence)).toEqual(fence);
     // A version 6 file is refused by an app that reads version 5 only.
     expect(() => parse(fileText({ formatVersion: 6 }), { currentVersion: 5 })).toThrow(MESSAGES.newer);
+  });
+
+  it('reads a version 6 file: species get their spacing, beds and crops their places', () => {
+    const leek = { id: 'species-leek', updatedAt: 3, name: 'Poireau', notes: '' };
+    const own = { id: 'sp-own', updatedAt: 3, name: 'Oca', notes: '' };
+    const bed = { id: 'b1', updatedAt: 1, code: 'A1' };
+    const crop = { id: 'p1', updatedAt: 1, bedId: 'b1', plantCount: 6 };
+    const parsed = parse(fileText({ formatVersion: 6, data: { species: [leek, own], beds: [bed], plantings: [crop] } }));
+    expect(parsed.formatVersion).toBe(6);
+    expect(parsed.data.species).toEqual([
+      { ...leek, plantSpacing: 12, rowSpacing: 30, spacingSource: expect.stringContaining('guides') },
+      { ...own, plantSpacing: null, rowSpacing: null, spacingSource: '' },
+    ]);
+    expect(parsed.data.beds).toEqual([{ ...bed, grid: null }]);
+    expect(parsed.data.plantings).toEqual([{ ...crop, slots: [] }]);
+    // Values already there are kept.
+    const changed = { ...leek, plantSpacing: 15, rowSpacing: 35, spacingSource: 'Mon expérience' };
+    expect(speciesV7(changed)).toEqual(changed);
+    expect(bedV7({ ...bed, grid: { rows: 3 } })).toEqual({ ...bed, grid: { rows: 3 } });
+    expect(plantingV7({ ...crop, slots: [2] })).toEqual({ ...crop, slots: [2] });
+    expect(() => parse(fileText({ formatVersion: 7 }), { currentVersion: 6 })).toThrow(MESSAGES.newer);
   });
 
   it('refuses an older file when a migration step is missing', () => {

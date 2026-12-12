@@ -31,6 +31,9 @@ function emptyInput(catalog: Catalog): SpeciesInput {
     perennial: false,
     icon: LEAF_ICON,
     notes: '',
+    plantSpacing: null,
+    rowSpacing: null,
+    spacingSource: '',
   };
 }
 
@@ -39,6 +42,8 @@ export function SpeciesDialog({ open, catalog, species, onClose }: Props) {
   const [input, setInput] = useState<SpeciesInput>(() => emptyInput(catalog));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** Spacing as typed, in centimeters (lot P2); empty when not known. */
+  const [spacing, setSpacing] = useState({ plant: '', row: '' });
 
   // Start from the sheet (or an empty one) each time the window opens.
   useEffect(() => {
@@ -47,8 +52,10 @@ export function SpeciesDialog({ open, catalog, species, onClose }: Props) {
     if (species) {
       const { id: _id, updatedAt: _updatedAt, ...rest } = species;
       setInput(rest);
+      setSpacing({ plant: species.plantSpacing?.toString() ?? '', row: species.rowSpacing?.toString() ?? '' });
     } else {
       setInput(emptyInput(catalog));
+      setSpacing({ plant: '', row: '' });
     }
   }, [open]); // only on opening
 
@@ -60,9 +67,14 @@ export function SpeciesDialog({ open, catalog, species, onClose }: Props) {
     const twin = catalog.species.find((s) => s.id !== species?.id && searchKey(s.name) === searchKey(name));
     if (twin) return setError(`${twin.name} est déjà dans le catalogue.`);
     if (!catalog.families.some((f) => f.id === input.familyId)) return setError('Choisis la famille de la plante.');
+    const plantSpacing = parseSpacing(spacing.plant);
+    const rowSpacing = parseSpacing(spacing.row);
+    if (plantSpacing === undefined || rowSpacing === undefined) {
+      return setError("Tape l'espacement en centimètres, de 1 à 500, ou laisse vide.");
+    }
     setBusy(true);
     try {
-      const id = await saveSpecies({ ...input, id: species?.id });
+      const id = await saveSpecies({ ...input, plantSpacing, rowSpacing, spacingSource: input.spacingSource.trim(), id: species?.id });
       onClose(id);
     } finally {
       setBusy(false);
@@ -143,6 +155,37 @@ export function SpeciesDialog({ open, catalog, species, onClose }: Props) {
         <input type="checkbox" checked={input.perennial} onChange={(event) => set('perennial', event.target.checked)} />
         Vivace : reste en place plusieurs saisons, hors rotation
       </label>
+      <div className="species-form__row">
+        <label className="field">
+          Entre les plants (cm)
+          <input
+            className="input"
+            inputMode="numeric"
+            value={spacing.plant}
+            placeholder="30"
+            onChange={(event) => setSpacing({ ...spacing, plant: event.target.value })}
+          />
+        </label>
+        <label className="field">
+          Entre les rangs (cm)
+          <input
+            className="input"
+            inputMode="numeric"
+            value={spacing.row}
+            placeholder="40"
+            onChange={(event) => setSpacing({ ...spacing, row: event.target.value })}
+          />
+        </label>
+      </div>
+      <label className="field">
+        Source de l'espacement (facultatif)
+        <input
+          className="input"
+          value={input.spacingSource}
+          maxLength={200}
+          onChange={(event) => set('spacingSource', event.target.value)}
+        />
+      </label>
       <fieldset className="species-form__icons">
         <legend>Pictogramme</legend>
         {icons.map((icon) => (
@@ -161,4 +204,13 @@ export function SpeciesDialog({ open, catalog, species, onClose }: Props) {
       </fieldset>
     </FormDialog>
   );
+}
+
+/** Centimeters typed for a spacing: null when empty, undefined when it cannot be read. */
+export function parseSpacing(text: string): number | null | undefined {
+  const typed = text.trim();
+  if (typed === '') return null;
+  if (!/^\d+$/.test(typed)) return undefined;
+  const value = Number(typed);
+  return value >= 1 && value <= 500 ? value : undefined;
 }

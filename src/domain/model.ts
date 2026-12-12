@@ -1,5 +1,5 @@
 /**
- * Data model (docs/cahier-des-charges.md › Modèle de données), file format 6 (src/data/fileFormat.ts).
+ * Data model (docs/cahier-des-charges.md › Modèle de données), file format 7 (src/data/fileFormat.ts).
  * Pure types and defaults: no React, no Dexie.
  *
  * Every object has a unique id and a modification date, to prepare the PC/phone sync of V2.
@@ -154,6 +154,21 @@ export interface Bed extends Entity {
   archived: boolean;
   /** R5: the beds this one replaces, whose history it takes over. */
   replacesBedIds: Id[];
+  /** Places of the plants (lot P2, file format 7); null until the bed is cut into places. */
+  grid: BedGrid | null;
+}
+
+/**
+ * Places of the plants on a bed (lot P2): rows along the length of the bed, side by side across its
+ * width, centered. Place number = row × perRow + place in the row, from 0.
+ */
+export interface BedGrid {
+  rows: number;
+  perRow: number;
+  /** Centimeters between two rows (across the width). */
+  rowSpacing: number;
+  /** Centimeters between two plants of a row (along the length). */
+  plantSpacing: number;
 }
 
 /** Botanical family: carries the rotation rule. */
@@ -183,6 +198,12 @@ export interface Species extends Entity {
   icon: string;
   /** "Mes notes" of the plant page (file format 2). */
   notes: string;
+  /** Centimeters between two plants of a row; null when not known (lot P2, file format 7). */
+  plantSpacing: number | null;
+  /** Centimeters between two rows; null when not known. */
+  rowSpacing: number | null;
+  /** Where the spacing comes from (like the rotation delays, R6). */
+  spacingSource: string;
 }
 
 export interface Variety extends Entity {
@@ -231,6 +252,8 @@ export interface Planting extends Entity {
   plantCount: number | null;
   /** R3: placed although the rotation alert was shown; stays hatched in the history. */
   placedDespiteAlert: boolean;
+  /** Places of the bed grid where its plants still are (lot P2, file format 7); empty when not placed one by one. */
+  slots: number[];
 }
 
 export type HarvestUnit = 'kg' | 'g' | 'pieces' | 'bunches';

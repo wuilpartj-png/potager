@@ -6,6 +6,8 @@ import {
   deleteBatch,
   deletePlanting,
   endPlanting,
+  harvestSlot,
+  placeInSlots,
   recordLoss,
   saveBatch,
   transplantBatch,
@@ -132,5 +134,42 @@ describe('sowing batches and crops in the database', () => {
     const id = await saveBatch(store, tomatoes);
     expect(await deleteBatch(store, id)).toBe(true);
     expect(await db.sowingBatches.get(id)).toBeUndefined();
+  });
+});
+
+describe('plants on the places of a bed (lot P2)', () => {
+  const base = { bedId: 'bed-a1', speciesId: 'sp-tomato', on: '2027-05-10', total: 15, placedDespiteAlert: false };
+
+  it('creates a crop of bought plants, then completes it', async () => {
+    await endPlanting(store, 'pl-1', '2026-10-01');
+    const first = await placeInSlots(store, { ...base, slots: [0] });
+    expect(first.created).toBe(true);
+    const second = await placeInSlots(store, { ...base, slots: [1, 2, 3, 4] });
+    expect(second).toEqual({ plantingId: first.plantingId, created: false });
+    expect(await db.plantings.get(first.plantingId)).toMatchObject({
+      origin: 'bought',
+      slots: [0, 1, 2, 3, 4],
+      plantCount: 5,
+      share: 'third',
+      startOn: '2027-05-10',
+    });
+    const planting = await db.plantings.get(first.plantingId);
+    expect((await db.varieties.get(planting!.varietyId))?.name).toBe(UNSPECIFIED_VARIETY);
+  });
+
+  it('takes the plants from a batch of the species that still has some (R9)', async () => {
+    await endPlanting(store, 'pl-1', '2026-10-01');
+    const batchId = await saveBatch(store, { ...tomatoes, toTransplant: false, seedsSown: 10 });
+    const { plantingId } = await placeInSlots(store, { ...base, slots: [5, 6] });
+    expect(await db.plantings.get(plantingId)).toMatchObject({ origin: 'batch', batchId, plantCount: 2 });
+  });
+
+  it('ends the crop with its last plant, and keeps the count of plants', async () => {
+    await endPlanting(store, 'pl-1', '2026-10-01');
+    const { plantingId } = await placeInSlots(store, { ...base, slots: [0, 1] });
+    expect(await harvestSlot(store, plantingId, 0, '2027-06-01')).toEqual({ ended: false });
+    expect(await db.plantings.get(plantingId)).toMatchObject({ slots: [1], endOn: null, plantCount: 2 });
+    expect(await harvestSlot(store, plantingId, 1, '2027-06-02')).toEqual({ ended: true });
+    expect(await db.plantings.get(plantingId)).toMatchObject({ slots: [], endOn: '2027-06-02', plantCount: 2 });
   });
 });

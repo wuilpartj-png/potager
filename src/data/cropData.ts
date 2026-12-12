@@ -1,4 +1,5 @@
-import { UNSPECIFIED_VARIETY, endDateError, isCount, isIsoDate } from '../domain/sowing.ts';
+import { shareOfSlots } from '../domain/bedSlots.ts';
+import { UNSPECIFIED_VARIETY, batchProgress, endDateError, isCount, isIsoDate } from '../domain/sowing.ts';
 import { newId, type Id, type IsoDate, type Planting, type SowingBatch } from '../domain/model.ts';
 import type { PotagerDatabase } from './db.ts';
 import type { DataStore } from './store.ts';
@@ -17,7 +18,7 @@ export interface CropChoice {
 export type BatchInput = Omit<SowingBatch, 'id' | 'updatedAt' | 'varietyId' | 'transplantedOn' | 'plantsTransplanted' | 'losses'> &
   CropChoice;
 
-export type PlantingInput = Omit<Planting, 'id' | 'updatedAt' | 'varietyId'> & ({ varietyId: Id } | CropChoice);
+export type PlantingInput = Omit<Planting, 'id' | 'updatedAt' | 'varietyId' | 'slots'> & { slots?: number[] } & ({ varietyId: Id } | CropChoice);
 
 /** The screens check what is typed; this refuses, without writing, what would break the count of plants (R9). */
 function check(ok: boolean, what: string): void {
@@ -129,6 +130,7 @@ export async function addPlanting(store: DataStore, input: PlantingInput): Promi
       share: input.share,
       plantCount: input.plantCount,
       placedDespiteAlert: input.placedDespiteAlert,
+      slots: input.slots ?? [],
     });
     return id;
   });
@@ -151,4 +153,82 @@ export async function deletePlanting(store: DataStore, id: Id): Promise<boolean>
   if ((await db.harvests.where('plantingId').equals(id).count()) > 0) return false;
   await store.commit([db.plantings], () => db.plantings.delete(id));
   return true;
+}
+
+/** Plants put on places of a bed (lot P2): by drag and drop, or "x plants de …". */
+export interface SlotPlacement {
+  bedId: Id;
+  speciesId: Id;
+  /** Free places of the bed grid. */
+  slots: number[];
+  on: IsoDate;
+  /** Places of the bed grid, for the share of the bed (R8). */
+  total: number;
+  /** R3: a new crop placed although the rotation alert was shown. */
+  placedDespiteAlert: boolean;
+}
+
+/**
+ * Puts plants of a species on places of a bed. A crop of that species already in place on the bed
+ * (not ended) is completed; otherwise a crop is created, from the latest batch of the species that
+ * still has plants (R9), else as bought plants ("Non précisée" variety).
+ */
+export async function placeInSlots(store: DataStore, input: SlotPlacement): Promise<{ plantingId: Id; created: boolean }> {
+  check(isIsoDate(input.on) && input.slots.length > 0 && input.slots.every((s) => Number.isInteger(s) && s >= 0), 'places');
+  const { db } = store;
+  return store.commit([db.varieties, db.plantings, db.sowingBatches], async (now) => {
+    const varietyIds = new Set((await db.varieties.where('speciesId').equals(input.speciesId).toArray()).map((v) => v.id));
+    const plantings = await db.plantings.toArray();
+    const existing = plantings
+      .filter((p) => p.bedId === input.bedId && varietyIds.has(p.varietyId) && p.endOn === null && p.startOn <= input.on)
+      .sort((a, b) => b.slots.length - a.slots.length || b.startOn.localeCompare(a.startOn))[0];
+    if (existing) {
+      const slots = [...new Set([...existing.slots, ...input.slots])].sort((a, b) => a - b);
+      const added = slots.length - existing.slots.length;
+      await db.plantings.put({
+        ...existing,
+        slots,
+        plantCount: (existing.plantCount ?? existing.slots.length) + added,
+        share: shareOfSlots(slots.length, input.total),
+        updatedAt: now,
+      });
+      return { plantingId: existing.id, created: false };
+    }
+    const batch = (await db.sowingBatches.toArray())
+      .filter((b) => varietyIds.has(b.varietyId) && b.sownOn <= input.on && batchProgress(b, plantings).remaining > 0)
+      .sort((a, b) => b.sownOn.localeCompare(a.sownOn))[0];
+    const id = newId();
+    await db.plantings.put({
+      id,
+      updatedAt: now,
+      varietyId: batch ? batch.varietyId : await varietyFor(db, { speciesId: input.speciesId, varietyName: '' }, now),
+      bedId: input.bedId,
+      origin: batch ? 'batch' : 'bought',
+      batchId: batch?.id ?? null,
+      startOn: input.on,
+      endOn: null,
+      share: shareOfSlots(input.slots.length, input.total),
+      plantCount: input.slots.length,
+      placedDespiteAlert: input.placedDespiteAlert,
+      slots: [...input.slots].sort((a, b) => a - b),
+    });
+    return { plantingId: id, created: true };
+  });
+}
+
+/**
+ * "Récolter le légume ?" (lot P2): the plant leaves its place. The count of plants placed stays
+ * (R9); the last plant ends the crop on that day, and it stays in the history of the bed.
+ */
+export function harvestSlot(store: DataStore, plantingId: Id, slot: number, on: IsoDate): Promise<{ ended: boolean }> {
+  const { db } = store;
+  return store.commit([db.plantings], async (now) => {
+    const planting = await db.plantings.get(plantingId);
+    if (!planting || !planting.slots.includes(slot)) return { ended: false };
+    const slots = planting.slots.filter((s) => s !== slot);
+    const ended = slots.length === 0 && planting.endOn === null;
+    const endOn = ended ? (planting.startOn > on ? planting.startOn : on) : planting.endOn;
+    await db.plantings.put({ ...planting, slots, endOn, updatedAt: now });
+    return { ended };
+  });
 }

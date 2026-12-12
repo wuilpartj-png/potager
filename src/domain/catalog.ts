@@ -130,6 +130,78 @@ const SPECIES: Array<[string, string, string, FamilyKey, SpeciesKind, Demand, bo
   ['purslane', 'Pourpier', 'Portulaca oleracea', 'portulacaceae', 'leaf', 'low', false],
 ];
 
+/**
+ * Spacing of the starting species, in centimeters: [between two plants of a row, between two rows]
+ * (lot P2). Usual values of garden guides and seed packets for a temperate climate (Belgium);
+ * they depend on the variety and stay editable on the plant page.
+ */
+const SPACING: Record<string, [number, number]> = {
+  tomato: [50, 80],
+  potato: [35, 65],
+  pepper: [45, 60],
+  eggplant: [50, 70],
+  cabbage: [50, 60],
+  cauliflower: [60, 60],
+  broccoli: [50, 60],
+  'brussels-sprouts': [60, 70],
+  radish: [3, 15],
+  turnip: [10, 25],
+  rocket: [10, 25],
+  kale: [50, 60],
+  'red-cabbage': [50, 60],
+  'savoy-cabbage': [50, 60],
+  kohlrabi: [25, 30],
+  'chinese-cabbage': [35, 40],
+  'black-radish': [10, 30],
+  cress: [10, 20],
+  mizuna: [20, 30],
+  mustard: [20, 30],
+  'bush-bean': [10, 40],
+  'pole-bean': [10, 60],
+  pea: [5, 40],
+  'broad-bean': [15, 45],
+  garlic: [12, 25],
+  onion: [10, 25],
+  shallot: [15, 25],
+  leek: [12, 30],
+  'welsh-onion': [15, 25],
+  carrot: [4, 25],
+  parsnip: [10, 30],
+  celery: [35, 40],
+  celeriac: [40, 50],
+  fennel: [25, 40],
+  parsley: [15, 25],
+  chervil: [10, 25],
+  zucchini: [90, 100],
+  squash: [120, 150],
+  pumpkin: [120, 150],
+  'red-kuri': [100, 120],
+  cucumber: [50, 100],
+  beetroot: [10, 30],
+  chard: [30, 40],
+  spinach: [10, 30],
+  lettuce: [30, 30],
+  chicory: [35, 35],
+  witloof: [10, 35],
+  'jerusalem-artichoke': [40, 70],
+  'lambs-lettuce': [5, 15],
+  'sweet-corn': [30, 70],
+  strawberry: [30, 50],
+  asparagus: [40, 120],
+  'sweet-potato': [40, 80],
+  purslane: [15, 25],
+};
+
+/** Source written on the plant page for the spacing of the starting species. */
+export const SPACING_SOURCE =
+  'Écartements usuels des guides de jardinage et des sachets de graines. À adapter à la variété.';
+
+/** Spacing of a starting species, by id ("species-leek"); null for a species added by the gardener. */
+export function defaultSpacing(speciesId: string): { plantSpacing: number; rowSpacing: number; spacingSource: string } | null {
+  const found = SPACING[speciesId.replace(/^species-/, '')];
+  return found ? { plantSpacing: found[0], rowSpacing: found[1], spacingSource: SPACING_SOURCE } : null;
+}
+
 /** The starting catalogue, as stored (updatedAt 0: never changed by the user). */
 export function defaultCatalog(): { families: Family[]; species: Species[] } {
   return {
@@ -153,6 +225,9 @@ export function defaultCatalog(): { families: Family[]; species: Species[] } {
       perennial,
       icon: key,
       notes: '',
+      plantSpacing: SPACING[key]?.[0] ?? null,
+      rowSpacing: SPACING[key]?.[1] ?? null,
+      spacingSource: SPACING[key] ? SPACING_SOURCE : '',
     })),
   };
 }

@@ -23,6 +23,9 @@ export function sampleSnapshot(updatedAt = 1_000): Snapshot {
     perennial: false,
     icon: 'tomato',
     notes: '',
+    plantSpacing: null,
+    rowSpacing: null,
+    spacingSource: '',
   });
   snapshot.varieties.push({ id: 'var-1', updatedAt, speciesId: 'sp-tomato', name: 'Variété test', notes: '' });
   snapshot.gardens.push({
@@ -47,6 +50,7 @@ export function sampleSnapshot(updatedAt = 1_000): Snapshot {
     rotation: 0,
     archived: false,
     replacesBedIds: [],
+    grid: null,
   });
   snapshot.plantings.push({
     id: 'pl-1',
@@ -60,6 +64,7 @@ export function sampleSnapshot(updatedAt = 1_000): Snapshot {
     share: 'half',
     plantCount: 6,
     placedDespiteAlert: false,
+    slots: [],
   });
   snapshot.harvests.push({
     id: 'h-1',

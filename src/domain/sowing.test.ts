@@ -31,6 +31,7 @@ const planting = (plantCount: number | null, batchId: string | null = 'lot-1', s
   share: 'whole',
   plantCount,
   placedDespiteAlert: false,
+  slots: [],
 });
 
 describe('sowing batches (R9)', () => {

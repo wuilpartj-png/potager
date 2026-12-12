@@ -38,6 +38,9 @@ describe('catalogue changes', () => {
       perennial: false,
       icon: 'parsley',
       notes: '',
+      plantSpacing: 25,
+      rowSpacing: 30,
+      spacingSource: 'Test',
     });
     expect(await db.species.get(id)).toMatchObject({ name: 'Cerfeuil', familyId: 'family-apiaceae' });
 

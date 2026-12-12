@@ -16,19 +16,19 @@ import type { Bed, Family, Harvest, Planting, Species, Variety } from './model.t
 // Invented garden (public repository).
 const family: Family = { id: 'f', updatedAt: 0, commonName: 'Solanacées', botanicalName: '', returnYears: 4, returnSource: '', colorKey: 'solanaceae' };
 const species: Species[] = [
-  { id: 'sp-tomato', updatedAt: 0, name: 'Tomate', latinName: '', familyId: 'f', kind: 'fruit', demand: 'high', perennial: false, icon: '', notes: '' },
-  { id: 'sp-lettuce', updatedAt: 0, name: 'Laitue', latinName: '', familyId: 'f', kind: 'leaf', demand: 'low', perennial: false, icon: '', notes: '' },
+  { id: 'sp-tomato', updatedAt: 0, name: 'Tomate', latinName: '', familyId: 'f', kind: 'fruit', demand: 'high', perennial: false, icon: '', notes: '', plantSpacing: null, rowSpacing: null, spacingSource: '' },
+  { id: 'sp-lettuce', updatedAt: 0, name: 'Laitue', latinName: '', familyId: 'f', kind: 'leaf', demand: 'low', perennial: false, icon: '', notes: '', plantSpacing: null, rowSpacing: null, spacingSource: '' },
 ];
 const varieties: Variety[] = [
   { id: 'v-tomato', updatedAt: 0, speciesId: 'sp-tomato', name: 'Rose test', notes: '' },
   { id: 'v-lettuce', updatedAt: 0, speciesId: 'sp-lettuce', name: 'Non précisée', notes: '' },
 ];
 function bed(id: string, code: string): Bed {
-  return { id, updatedAt: 0, gardenId: null, code, length: 4, width: 1, position: { x: 0, y: 0 }, rotation: 0, archived: false, replacesBedIds: [] };
+  return { id, updatedAt: 0, gardenId: null, code, length: 4, width: 1, position: { x: 0, y: 0 }, rotation: 0, archived: false, replacesBedIds: [], grid: null };
 }
 const beds = [bed('b1', 'A1'), bed('b2', 'A2')];
 function planting(id: string, varietyId: string, bedId: string, startOn: string, endOn: string | null): Planting {
-  return { id, updatedAt: 0, varietyId, bedId, origin: 'bought', batchId: null, startOn, endOn, share: 'whole', plantCount: null, placedDespiteAlert: false };
+  return { id, updatedAt: 0, varietyId, bedId, origin: 'bought', batchId: null, startOn, endOn, share: 'whole', plantCount: null, placedDespiteAlert: false, slots: [] };
 }
 const plantings = [
   planting('p-tomato', 'v-tomato', 'b1', '2027-05-15', null),
