@@ -400,3 +400,39 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
      - une récolte saisie dans l'écran Récoltes arrive dans `potager.json` du dossier Drive (table `harvests`) ;
      - la saisie au clavier dans Chrome ou Edge sur son PC : Tab après la date va sur la culture, Maj+Tab revient sur le jour, Entrée ajoute la ligne ;
      - l'Accueil reste lisible avec quatre compteurs à la largeur de son écran.
+
+## Lot 6b · Ouverture de saison
+
+167. **Plan du lot, fait le 12 décembre 2026** d'après la feuille de route, le cahier des charges (R7, R15, parcours 5) et la maquette (Réglages, carte « Saison ») :
+     - **6b.1 Règles et données de la saison** (`src/domain/season.ts`, `src/data/seasonData.ts`, format de fichier 5) avec leurs tests ;
+     - **6b.2 Carte « Saison » des réglages** et écrans qui suivent la saison ouverte ;
+     - **6b.3 Fin du lot** : version 0.8.0, documents, critère de fin prouvé par un test et dans le navigateur.
+
+### Règles et données de la saison (étape 6b.1)
+
+168. **Saison en cours** : la saison ouverte en avance (« Ouvrir la saison »), sinon l'année du jour (R7). Elle se calcule par `currentSeason(openedSeason, aujourd'hui)` : le plus grand des deux. Le 1er janvier, la saison change donc d'elle-même, sans action ; le bouton sert à préparer l'année suivante dès décembre.
+169. **Format de fichier 5** : les préférences gardent `openedSeason` (année, ou `null`). Migration 4 → 5 du fichier et version 5 de la base du navigateur (`settingsV5`), avec leurs tests. La lecture des préférences complète les champs manquants par les valeurs par défaut, et une saison illisible compte comme aucune.
+170. **Reconduire sans copier** : une culture sans date de fin compte déjà dans toutes les saisons jusqu'à la saison en cours (R7, `plantingSeasons`). Ouvrir 2027 suffit donc à reconduire les vivaces et les cultures en place, sans dupliquer de mise en place : l'historique et les récoltes restent attachés à la même culture.
+171. **Cultures à reconduire** (`cropsToCarry`) : celles plantées avant la fin de la saison et pas terminées dans la saison. Les vivaces d'abord, puis par date de mise en place. Dans la fenêtre, toutes sont cochées ; une culture décochée (finie mais oubliée) se termine le 31 décembre de la saison quittée.
+172. **Contrôles** (`openSeason`) : la saison est relue dans la même écriture (un autre onglet a pu l'ouvrir) ; on n'ouvre que la saison qui suit, et au plus un an d'avance sur aujourd'hui (2028 attend le 1er janvier 2027). Les cultures déjà terminées sont laissées telles quelles.
+173. **Relecture de l'étape par l'agent relecteur** (accepté cette fois) : appliqué : saison relue dans l'écriture, plafond d'un an d'avance, saison illisible ignorée, test de la migration de la base. Le reste (branchement des écrans, journal) est fait aux étapes suivantes.
+
+### Carte « Saison » des réglages (étape 6b.2)
+
+174. **Carte « Saison »** (`src/features/settings/SeasonCard.tsx`), d'après la maquette : « Saison en cours : 2026 », la phrase sur ce qui passe dans la nouvelle saison, et « Ouvrir la saison 2027 » (bouton vert plein : l'écran n'a pas d'action orange). La fenêtre liste les cultures reconduites (« Fraisier · A3 · vivace », « Ail · A2 · en place depuis le 20 octobre ») avec une case à cocher chacune. Après l'ouverture : « La saison 2027 est ouverte. 2026 reste consultable. », et une phrase dit que 2028 s'ouvrira à partir du 1er janvier 2027. La phrase provisoire « L'ouverture d'une saison… arrive au lot 6 » est retirée.
+175. **Saison précédente consultable** (R15) : rien n'est effacé. Rotations montre les quatre dernières saisons ; Semis et Récoltes ont leur choix de saison. La carte donne les liens vers la saison précédente.
+176. **Écrans qui suivent la saison ouverte** : Rotations (colonne « en cours » et familles à éviter l'année suivante) et le plan en mode Cultiver (cultures reconduites, alerte « cette année »). **Semis, Récoltes et Accueil restent sur la date du jour** : ils notent des faits datés (un semis, une récolte de décembre comptent en 2026), et l'Accueil montre aujourd'hui (entrée 139). Raison : en décembre, après l'ouverture de 2027, une récolte de poireaux du 20 décembre aurait disparu d'un tableau réglé sur 2027. L'alerte d'une mise en place se juge toujours sur l'année de sa date (R7).
+
+### Fin du lot 6b (étape 6b.3)
+
+177. **Lot 6b terminé le 12 décembre 2026, version 0.8.0** (format de fichier 5). Critère de fin vérifié :
+     - par un test (`src/data/seasonData.test.ts`, « end criterion of lot 6b ») : avec une saison 2026 inventée (tomates terminées en septembre sur A1, ail planté le 20 octobre sur A2, fraisiers vivaces sur A3, poireaux et laitues oubliées sur A4), ouvrir 2027 en décochant les laitues reconduit l'ail (« suite de la saison précédente »), les fraisiers et les poireaux ; les laitues se terminent le 31 décembre 2026 et restent dans 2026 ; une tomate sur A1 en 2027 donne l'alerte « Solanacées en 2026, retour en 2030 » ;
+     - dans le navigateur, avec les mêmes données inventées : la fenêtre « Ouvrir la saison 2027 » liste fraisier, laitue, poireau et ail ; après l'ouverture, Rotations montre « 2027 · en cours » avec « → Ail », le fraisier et « → Poireau », la laitue seulement en 2026 ; en mode Cultiver, une tomate datée du 15 avril 2027 sur A1 affiche « Pas de tomate ici cette année. Des Solanacées y ont poussé en 2026. Attends 2030 pour y revenir. »
+178. **Vérification indépendante faite par l'agent verificateur** : tous les critères OK (tests du lot relancés, carte montée dans les réglages, cultures reconduites, saison précédente consultable, format 5 et ses migrations). Il relève que la carte « Saison » n'a pas de test de composant (vérifiée dans le navigateur) et que le plafond d'un an d'avance est un ajout (entrée 172).
+179. **Laissé pour plus tard** : revenir sur une ouverture faite par erreur (pas prévu : il suffit d'attendre, la saison du jour reprend le 1er janvier ; sinon restaurer la copie faite avant) ; le sélecteur de saison de l'Accueil (entrée 139).
+
+### À vérifier par Julien (lot 6b)
+
+180. Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 0.8.0 :
+     - le fichier `potager.json` passe au format 5 sans perte (préférences avec `openedSeason`) ;
+     - avec les cultures de 2026 notées de mémoire, « Ouvrir la saison 2027 » liste bien les vivaces et les cultures d'hiver de l'ami, et Rotations montre 2027 en cours.
