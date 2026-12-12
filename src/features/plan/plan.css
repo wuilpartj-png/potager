@@ -25,7 +25,7 @@
   margin-left: auto;
 }
 
-/* Steps 1 and 2: the current one has a filled number and bold words. */
+/* Steps 1 → 2 → 3 (terrain, potagers and décor, cultiver): the current one has a filled number and bold words. */
 .plan-steps {
   margin: 0;
   padding: 0;
@@ -56,6 +56,17 @@
 .plan-steps button[aria-current='step'] {
   color: var(--color-primary);
   font: var(--font-label-strong);
+}
+
+.plan-steps li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xxs);
+}
+
+.plan-steps__arrow {
+  flex: none;
+  color: var(--color-text-muted);
 }
 
 .plan-steps__number {

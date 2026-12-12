@@ -76,6 +76,7 @@ import {
   SelectToolIcon,
   TextToolIcon,
   UndoIcon,
+  ChevronIcon,
 } from '../../ui/icons.tsx';
 import { SelectionActions } from './SelectionActions.tsx';
 import { BedPanel } from './BedPanel.tsx';
@@ -613,28 +614,36 @@ export function PlanPage() {
   const head = (
     <div className="plan-page__head">
       <h1 tabIndex={-1}>Mon jardin</h1>
-      <div className="segmented" role="group" aria-label="Mode du plan">
-        <button type="button" aria-pressed={mode === 'amenager'} onClick={() => go({ mode: 'amenager' })}>
-          Aménager
-        </button>
-        <button type="button" aria-pressed={mode === 'cultiver'} onClick={() => go({ mode: 'cultiver' })}>
-          Cultiver
-        </button>
-      </div>
-      {mode === 'amenager' && (
-        <ol className="plan-steps" aria-label="Étapes de l'aménagement">
-          <li>
-            <button type="button" aria-current={step === 'terrain' ? 'step' : undefined} onClick={() => go({ step: 'terrain' })}>
-              <span className="plan-steps__number">1</span> Terrain
-            </button>
-          </li>
-          <li>
-            <button type="button" aria-current={step === 'decor' ? 'step' : undefined} onClick={() => go({ step: 'decor' })}>
-              <span className="plan-steps__number">2</span> Potagers, arbres et décor
-            </button>
-          </li>
-        </ol>
-      )}
+      <ol className="plan-steps" aria-label="Étapes du plan">
+        <li>
+          <button
+            type="button"
+            aria-current={mode === 'amenager' && step === 'terrain' ? 'step' : undefined}
+            onClick={() => go({ mode: 'amenager', step: 'terrain' })}
+          >
+            <span className="plan-steps__number">1</span>
+            Aménager le terrain
+          </button>
+        </li>
+        <li>
+          <ChevronIcon className="plan-steps__arrow" />
+          <button
+            type="button"
+            aria-current={mode === 'amenager' && step === 'decor' ? 'step' : undefined}
+            onClick={() => go({ mode: 'amenager', step: 'decor' })}
+          >
+            <span className="plan-steps__number">2</span>
+            Aménager les potagers, arbres et décor
+          </button>
+        </li>
+        <li>
+          <ChevronIcon className="plan-steps__arrow" />
+          <button type="button" aria-current={mode === 'cultiver' ? 'step' : undefined} onClick={() => go({ mode: 'cultiver' })}>
+            <span className="plan-steps__number">3</span>
+            Cultiver
+          </button>
+        </li>
+      </ol>
       {mode === 'cultiver' && (
         <button type="button" className="button button--accent plan-page__add" onClick={() => setAddRequest((n) => n + 1)}>
           Ajouter une culture
