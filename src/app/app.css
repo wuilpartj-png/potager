@@ -2,7 +2,7 @@
 .app {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
 }
 
 .app__main {
@@ -43,12 +43,13 @@
   top: var(--space-md);
 }
 
-/* Menu */
+/* Menu: narrowed to its icons by default, opened with « Ouvrir » (DESIGN.md › Layout). */
 .sidebar {
   position: sticky;
   top: 0;
+  width: var(--nav-width-narrow);
   height: 100vh;
-  padding: 22px 14px;
+  padding: var(--space-md) var(--space-xs);
   display: flex;
   flex-direction: column;
   gap: var(--space-xxs);
@@ -57,19 +58,39 @@
   overflow-y: auto;
 }
 
+.sidebar--open {
+  width: var(--nav-width);
+  padding: var(--space-md);
+}
+
 .sidebar__brand {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-sm);
-  padding: 0 6px 18px;
-  font: 800 21px/1.2 var(--font-family);
+  padding: var(--space-xxs) 0 var(--space-lg);
+  font: 700 19px/1.2 var(--font-family);
   color: var(--color-on-primary);
+}
+
+.sidebar--open .sidebar__brand {
+  justify-content: flex-start;
+  padding-left: var(--space-xs);
 }
 
 .sidebar__mark {
   flex: none;
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
+}
+
+.sidebar:not(.sidebar--open) .sidebar__name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .sidebar__list {
@@ -77,47 +98,86 @@
   margin: 0;
   padding: 0;
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-xxs);
 }
 
-.sidebar__item {
+.sidebar__item,
+.sidebar__toggle {
   min-height: var(--control-height);
-  padding: 10px 12px;
+  padding: var(--space-sm) var(--space-xxs) var(--space-xs);
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  border-radius: var(--radius-lg);
-  font: var(--font-body);
+  gap: 3px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: 500 12px/1.2 var(--font-family);
   color: var(--color-nav-text);
   text-decoration: none;
+  cursor: pointer;
   transition: background-color var(--motion-fast);
 }
 
-.sidebar__item:hover {
+.sidebar--open .sidebar__item,
+.sidebar--open .sidebar__toggle {
+  flex-direction: row;
+  gap: 10px;
+  padding: 10px 12px;
+  font: var(--font-body);
+}
+
+.sidebar__item:hover,
+.sidebar__toggle:hover {
   background: rgb(255 255 255 / 0.1);
 }
 
 .sidebar__item[aria-current='page'] {
   background: var(--color-nav-active-background);
   color: var(--color-nav-active-text);
-  font: var(--font-body-strong);
+  font-weight: 600;
 }
 
-.sidebar__item:focus-visible {
+.sidebar__item:focus-visible,
+.sidebar__toggle:focus-visible {
   outline-color: var(--color-nav-active-background);
 }
 
-/* Top bar (lot H): season and date, save state and "Sauvegarder maintenant", on the right. */
+.sidebar--open .sidebar__chevron {
+  transform: rotate(180deg);
+}
+
+/* Top bar: a white band across the content, screen title and commands on the left, date and save on the right. */
 .topbar {
-  margin: calc(-1 * var(--space-md)) 0 0;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  min-height: var(--topbar-height);
+  margin: calc(-1 * var(--space-xl)) calc(-1 * var(--space-2xl)) 0;
+  padding: var(--space-xs) var(--space-2xl);
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
   align-items: center;
   gap: var(--space-sm) var(--space-lg);
+  background: var(--color-surface);
+  border-bottom: var(--border-width) solid var(--color-border);
   font: var(--font-label);
   color: var(--color-text-muted);
+}
+
+.topbar__page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+}
+
+.topbar__page:empty {
+  display: block;
 }
 
 .topbar p {
@@ -181,10 +241,24 @@
     grid-template-rows: auto 1fr;
   }
 
-  .sidebar {
+  .sidebar,
+  .sidebar--open {
     position: static;
+    width: auto;
     height: auto;
     padding: var(--space-md);
+  }
+
+  .sidebar__item,
+  .sidebar__toggle {
+    flex-direction: row;
+    padding: var(--space-sm) var(--space-md);
+  }
+
+  .topbar {
+    position: static;
+    margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg)) 0;
+    padding: var(--space-xs) var(--space-lg);
   }
 
   .sidebar__brand {

@@ -55,6 +55,7 @@ export function DecorLibrary({ placing, onPlace }: Props) {
           <p id={`decor-group-${group}`} className="decor-library__group">
             {group}
           </p>
+          <div className="decor-library__grid">
           {entries
             .filter((e) => e.group === group)
             .map((entry) => (
@@ -70,14 +71,17 @@ export function DecorLibrary({ placing, onPlace }: Props) {
                 }}
                 onClick={() => onPlace(placing === entry.kind ? null : entry.kind)}
               >
-                {entry.kind === 'garden' || entry.kind === 'bed' ? (
-                  <span className={`decor-swatch decor-swatch--${entry.kind}`} aria-hidden="true" />
-                ) : (
-                  <DecorThumbnail kind={entry.kind} />
-                )}
+                <span className="decor-library__thumb" aria-hidden="true">
+                  {entry.kind === 'garden' || entry.kind === 'bed' ? (
+                    <span className={`decor-swatch decor-swatch--${entry.kind}`} />
+                  ) : (
+                    <DecorThumbnail kind={entry.kind} size={38} />
+                  )}
+                </span>
                 {entry.label}
               </button>
             ))}
+          </div>
         </div>
       ))}
       {entries.length === 0 && <p className="hint">Aucun objet ne correspond.</p>}

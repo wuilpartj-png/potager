@@ -151,3 +151,153 @@ export function SyncIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/* Plan toolbar and actions (interface refresh, mockup maquette/interface-plan.html). */
+
+export function SelectToolIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M5 3l10 6-4.5 1.5L8 15z" />
+    </Icon>
+  );
+}
+
+export function MeasureIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M2.5 14h15M2.5 11.5v5M17.5 11.5v5" />
+      <path d="M6.5 8l3.5-4.5L13.5 8" />
+    </Icon>
+  );
+}
+
+export function TextToolIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4 5.5V3.5h12v2M10 3.5v13M7.5 16.5h5" />
+    </Icon>
+  );
+}
+
+export function FenceIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M4.5 17V5.5L6 4l1.5 1.5V17M12.5 17V5.5L14 4l1.5 1.5V17M2.5 8.5h15M2.5 13.5h15" />
+    </Icon>
+  );
+}
+
+export function OutlineToolIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 6l6-3 7 4-1.5 9-9 .5z" />
+      <circle cx="3.5" cy="6" r="1" />
+      <circle cx="16.5" cy="7" r="1" />
+    </Icon>
+  );
+}
+
+export function ReferenceIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 13l10-10 4 4-10 10z" />
+      <path d="M6 10l1.5 1.5M8.5 7.5l1.5 1.5M11 5l1.5 1.5" />
+    </Icon>
+  );
+}
+
+export function CopyIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="7" y="7" width="10" height="10" rx="1.5" />
+      <path d="M3.5 13V3.5H13" />
+    </Icon>
+  );
+}
+
+export function CutIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="5.5" cy="15" r="2.5" />
+      <circle cx="14.5" cy="15" r="2.5" />
+      <path d="M7 13 15 3M13 13 5 3" />
+    </Icon>
+  );
+}
+
+export function PasteIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="4.5" y="3.5" width="11" height="14" rx="1.5" />
+      <path d="M7.5 3.5V2h5v1.5" />
+    </Icon>
+  );
+}
+
+export function UndoIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M7.5 11.5 3.5 7.5l4-4" />
+      <path d="M3.5 7.5h9a4 4 0 0 1 0 8H10" />
+    </Icon>
+  );
+}
+
+export function RedoIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m12.5 11.5 4-4-4-4" />
+      <path d="M16.5 7.5h-9a4 4 0 0 0 0 8H10" />
+    </Icon>
+  );
+}
+
+export function FitIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3 7.5V3h4.5M17 7.5V3h-4.5M3 12.5V17h4.5M17 12.5V17h-4.5" />
+    </Icon>
+  );
+}
+
+export function DownloadIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M10 3v10M6 9l4 4 4-4M4 17h12" />
+    </Icon>
+  );
+}
+
+export function TrashIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M3.5 5.5h13M8 9v5M12 9v5M5 5.5l1 11h8l1-11M7.5 5.5V3h5v2.5" />
+    </Icon>
+  );
+}
+
+export function RotateIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M16.5 10a6.5 6.5 0 1 1-2.4-5" />
+      <path d="M16.5 3v4h-4" />
+    </Icon>
+  );
+}
+
+export function ChevronIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m7.5 5 5 5-5 5" />
+    </Icon>
+  );
+}
+
+export function SearchIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <circle cx="9" cy="9" r="5.5" />
+      <path d="m17 17-4-4" />
+    </Icon>
+  );
+}

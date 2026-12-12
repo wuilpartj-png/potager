@@ -4,6 +4,7 @@ import { astronomicalSeason, msUntilMidnight } from '../domain/astronomicalSeaso
 import { todayIso } from '../domain/sowing.ts';
 import { folderSync, useSyncStatus, type SyncStatus } from '../data/index.ts';
 import { formatShortSavedTime } from '../ui/format.ts';
+import { TOPBAR_SLOT_ID } from '../ui/topBarSlot.ts';
 import { CloudSaveIcon, SyncIcon, WarningIcon } from '../ui/icons.tsx';
 
 /** A click shows the animation at least this long, even when the write is quicker. */
@@ -16,6 +17,8 @@ const MIN_ANIMATION_MS = 800;
 export function TopBar() {
   return (
     <header className="topbar">
+      {/* A screen can put its title and commands here (useTopBarSlot). */}
+      <div className="topbar__page" id={TOPBAR_SLOT_ID} />
       <TodayLabel />
       <SaveControl />
     </header>

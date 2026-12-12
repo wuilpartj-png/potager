@@ -63,6 +63,9 @@ const textPairs: Array<[text: string, background: string]> = [
   // Accueil: a batch to transplant in "À faire bientôt" (name and detail).
   ['text', 'status-warn-surface'],
   ['text-muted', 'status-warn-surface'],
+  // Interface refresh: active tool, chosen library tile, tabs.
+  ['primary', 'status-ok-surface'],
+  ['text', 'status-ok-surface'],
   // Plant page: family tag on a white label.
   ...families.map((f): [string, string] => [`family-${f}-text`, 'surface']),
 ];

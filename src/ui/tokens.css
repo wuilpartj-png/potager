@@ -5,26 +5,26 @@
  */
 :root {
   /* Colors */
-  --color-primary: #2f5d3a;
+  --color-primary: #1b5e3b;
   --color-on-primary: #ffffff;
   --color-accent: #e8742a; /* strokes, hatching, borders only: 3.0:1 with white */
   --color-accent-strong: #b4501a;
   --color-on-accent: #ffffff;
-  --color-background: #fffdf7;
+  --color-background: #f5f7f2;
   --color-surface: #ffffff;
-  --color-surface-muted: #eef3e6;
-  --color-surface-warm: #f7f2e8;
-  --color-border: #eef3e6;
-  --color-border-strong: #d9e4cc;
-  --color-text: #26301f;
-  --color-text-muted: #55604b;
-  --color-text-subtle: #6b7560;
+  --color-surface-muted: #eef2ea;
+  --color-surface-warm: #f1ede4;
+  --color-border: #e3e6df;
+  --color-border-strong: #858f87;
+  --color-text: #303a34;
+  --color-text-muted: #535e57;
+  --color-text-subtle: #626c65;
 
   /* Navigation */
-  --color-nav-background: #2f5d3a;
-  --color-nav-text: #e0edd7;
-  --color-nav-active-background: #f4e7b8;
-  --color-nav-active-text: #2f3a1c;
+  --color-nav-background: #1b5e3b;
+  --color-nav-text: #d4e6da;
+  --color-nav-active-background: #ffffff;
+  --color-nav-active-text: #1b5e3b;
 
   /* Status */
   --color-status-ok: #2e9c46; /* strokes only: 3.5:1 with white */
@@ -86,7 +86,7 @@
   --color-plan-rotation-ok-fill: #9be39f;
   --color-plan-rotation-warn: #e8742a;
   --color-plan-rotation-warn-hatch: #ffb27a;
-  --color-plan-selection: #2f5d3a;
+  --color-plan-selection: #1b5e3b;
 
   /* Botanical families: surface (chip background), text (on surface), bar (timeline, no text) */
   --color-family-solanaceae-surface: #fde3e1;
@@ -132,28 +132,28 @@
   --color-family-portulacaceae-text: #46525c;
   --color-family-portulacaceae-bar: #aeb8c0;
 
-  /* Typography: one family, weights 400, 600, 800. Use as `font: var(--font-h1)`. */
-  --font-family: 'Nunito', system-ui, 'Segoe UI', sans-serif;
-  --font-display: 800 32px/1.15 var(--font-family);
-  --font-h1: 800 27px/1.2 var(--font-family);
-  --font-h2: 800 18px/1.3 var(--font-family);
-  --font-h3: 800 16px/1.3 var(--font-family);
+  /* Typography: one family (Inter), weights 400, 500, 600, 700. Use as `font: var(--font-h1)`. */
+  --font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --font-display: 700 30px/1.15 var(--font-family);
+  --font-h1: 700 24px/1.2 var(--font-family);
+  --font-h2: 700 17px/1.3 var(--font-family);
+  --font-h3: 700 16px/1.3 var(--font-family);
   --font-body: 400 15px/1.5 var(--font-family);
-  --font-body-strong: 800 15px/1.5 var(--font-family);
+  --font-body-strong: 700 15px/1.5 var(--font-family);
   --font-label: 600 14px/1.3 var(--font-family);
-  --font-label-strong: 800 14px/1.3 var(--font-family);
-  --font-caption: 600 13px/1.4 var(--font-family);
-  --font-micro: 800 12px/1.2 var(--font-family);
-  --font-metric: 800 32px/1.1 var(--font-family);
+  --font-label-strong: 700 14px/1.3 var(--font-family);
+  --font-caption: 500 13px/1.4 var(--font-family);
+  --font-micro: 600 12px/1.2 var(--font-family);
+  --font-metric: 700 32px/1.1 var(--font-family);
 
   /* Corner radius */
   --radius-xs: 4px;
   --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 12px;
-  --radius-xl: 14px;
-  --radius-card: 18px;
-  --radius-dialog: 24px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 10px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
   --radius-full: 999px;
 
   /* Spacing */
@@ -166,6 +166,8 @@
   --space-2xl: 24px;
   --space-3xl: 32px;
   --nav-width: 210px;
+  --nav-width-narrow: 76px;
+  --topbar-height: 56px;
   --side-panel-width: 320px;
 
   /* Motion */
@@ -174,7 +176,7 @@
 
   /* Sizes */
   --control-height: 44px;
-  --border-width: 2px;
+  --border-width: 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {

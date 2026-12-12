@@ -466,3 +466,34 @@
   color: var(--color-primary);
   font: var(--font-label-strong);
 }
+
+/* Tabs (right panel of the plan): words, the chosen one in green with a line under it. */
+.tabs {
+  display: flex;
+  gap: var(--space-xxs);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.tabs button {
+  min-height: var(--control-height);
+  margin-bottom: calc(-1 * var(--border-width));
+  padding: 0 var(--space-sm);
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--color-text-muted);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.tabs button[aria-selected='true'] {
+  border-bottom-color: var(--color-primary);
+  color: var(--color-primary);
+  font: var(--font-label-strong);
+}
+
+.tabs__pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}

@@ -114,7 +114,7 @@ export function printableSvg(source: SVGSVGElement, box: Box, px: number): SVGSV
     if (element.tagName.toLowerCase() === 'text') {
       // No white outline on paper, and an explicit baseline (svg2pdf.js reads few text properties).
       target.setAttribute('stroke', 'none');
-      target.setAttribute('font-family', 'helvetica'); // a font of the PDF itself (Nunito is not embedded)
+      target.setAttribute('font-family', 'helvetica'); // a font of the PDF itself (Inter is not embedded)
       // The PDF fonts only have "normal" and "bold": svg2pdf.js falls back to Times for 600 or 800.
       target.setAttribute('font-weight', parseInt(style.getPropertyValue('font-weight'), 10) >= 600 ? 'bold' : 'normal');
       if (target.getAttribute('dominant-baseline') === 'central') {

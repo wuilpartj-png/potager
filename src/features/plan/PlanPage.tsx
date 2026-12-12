@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router';
 import {
   addBed,
@@ -60,6 +61,23 @@ import { Banner, type BannerTone } from '../../ui/Banner.tsx';
 import { formatMeters, parseDecimal } from '../../ui/format.ts';
 import { PromptDialog } from '../../ui/PromptDialog.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
+import { useTopBarSlot } from '../../ui/topBarSlot.ts';
+import {
+  CopyIcon,
+  CutIcon,
+  DownloadIcon,
+  FenceIcon,
+  FitIcon,
+  MeasureIcon,
+  OutlineToolIcon,
+  PasteIcon,
+  RedoIcon,
+  ReferenceIcon,
+  SelectToolIcon,
+  TextToolIcon,
+  UndoIcon,
+} from '../../ui/icons.tsx';
+import { SelectionActions } from './SelectionActions.tsx';
 import { BedPanel } from './BedPanel.tsx';
 import { CultivateView } from './CultivateView.tsx';
 import { DECOR_DRAG_TYPE, DecorLibrary, placeLabel, type PlaceKind } from './DecorLibrary.tsx';
@@ -91,6 +109,7 @@ let clipboard: { clip: Clipboard; pastes: number; cut: boolean } | null = null;
  */
 export function PlanPage() {
   usePageTitle('Plan');
+  const topBarSlot = useTopBarSlot();
   const plan = usePlan();
   const history = usePlanHistory();
   const [params, setParams] = useSearchParams();
@@ -591,38 +610,42 @@ export function PlanPage() {
   const selectedGarden = step === 'decor' && selectedDecor ? plan?.gardens.find((g) => g.id === selectedDecor) : undefined;
   const selectedBed = step === 'decor' && selectedDecor ? plan?.beds.find((b) => b.id === selectedDecor) : undefined;
 
+  const head = (
+    <div className="plan-page__head">
+      <h1 tabIndex={-1}>Mon jardin</h1>
+      <div className="segmented" role="group" aria-label="Mode du plan">
+        <button type="button" aria-pressed={mode === 'amenager'} onClick={() => go({ mode: 'amenager' })}>
+          Aménager
+        </button>
+        <button type="button" aria-pressed={mode === 'cultiver'} onClick={() => go({ mode: 'cultiver' })}>
+          Cultiver
+        </button>
+      </div>
+      {mode === 'amenager' && (
+        <ol className="plan-steps" aria-label="Étapes de l'aménagement">
+          <li>
+            <button type="button" aria-current={step === 'terrain' ? 'step' : undefined} onClick={() => go({ step: 'terrain' })}>
+              <span className="plan-steps__number">1</span> Terrain
+            </button>
+          </li>
+          <li>
+            <button type="button" aria-current={step === 'decor' ? 'step' : undefined} onClick={() => go({ step: 'decor' })}>
+              <span className="plan-steps__number">2</span> Potagers, arbres et décor
+            </button>
+          </li>
+        </ol>
+      )}
+      {mode === 'cultiver' && (
+        <button type="button" className="button button--accent plan-page__add" onClick={() => setAddRequest((n) => n + 1)}>
+          Ajouter une culture
+        </button>
+      )}
+    </div>
+  );
+
   return (
     <div className="plan-page">
-      <div className="plan-page__head">
-        <h1 tabIndex={-1}>Mon jardin</h1>
-        <div className="segmented" role="group" aria-label="Mode du plan">
-          <button type="button" aria-pressed={mode === 'amenager'} onClick={() => go({ mode: 'amenager' })}>
-            Aménager
-          </button>
-          <button type="button" aria-pressed={mode === 'cultiver'} onClick={() => go({ mode: 'cultiver' })}>
-            Cultiver
-          </button>
-        </div>
-        {mode === 'amenager' && (
-          <ol className="plan-steps" aria-label="Étapes de l'aménagement">
-            <li>
-              <button type="button" aria-current={step === 'terrain' ? 'step' : undefined} onClick={() => go({ step: 'terrain' })}>
-                <span className="plan-steps__number">1</span> Terrain
-              </button>
-            </li>
-            <li>
-              <button type="button" aria-current={step === 'decor' ? 'step' : undefined} onClick={() => go({ step: 'decor' })}>
-                <span className="plan-steps__number">2</span> Potagers, arbres et décor
-              </button>
-            </li>
-          </ol>
-        )}
-        {mode === 'cultiver' && (
-          <button type="button" className="button button--accent plan-page__add" onClick={() => setAddRequest((n) => n + 1)}>
-            Ajouter une culture
-          </button>
-        )}
-      </div>
+      {topBarSlot ? createPortal(head, topBarSlot) : head}
 
       {!plan ? (
         <p className="hint">Chargement du plan…</p>
@@ -638,37 +661,62 @@ export function PlanPage() {
         />
       ) : (
         <div className={step === 'decor' ? 'plan-layout plan-layout--decor' : 'plan-layout'}>
-          <div className="plan-left">
-          <div className="plan-tools" role="toolbar" aria-label="Outils du plan" aria-orientation="vertical">
+          <div className="plan-tools" role="toolbar" aria-label="Outils du plan">
             <button type="button" className="plan-tool" aria-pressed={tool === 'select'} onClick={() => choose('select')}>
+              <SelectToolIcon />
               Sélection
             </button>
             {step === 'decor' && (
               <>
                 <button type="button" className="plan-tool" aria-pressed={tool === 'dimension'} onClick={() => choose('dimension')}>
+                  <MeasureIcon />
                   Cote
                 </button>
                 <button type="button" className="plan-tool" aria-pressed={tool === 'text'} onClick={() => choose('text')}>
+                  <TextToolIcon />
                   Texte
                 </button>
                 <button type="button" className="plan-tool" aria-pressed={tool === 'fence'} onClick={() => choose('fence')}>
+                  <FenceIcon />
                   Clôture
                 </button>
-                <hr />
-                <button type="button" className="plan-tool" disabled={!selection.length} title="Ctrl+C" onClick={() => copySelection(false)}>
-                  Copier
+                <span className="plan-tools__sep" aria-hidden="true" />
+                <button
+                  type="button"
+                  className="plan-tool plan-tool--icon"
+                  disabled={!selection.length}
+                  aria-label="Copier"
+                  title="Copier (Ctrl+C)"
+                  onClick={() => copySelection(false)}
+                >
+                  <CopyIcon />
                 </button>
-                <button type="button" className="plan-tool" disabled={!selection.length} title="Ctrl+X" onClick={() => copySelection(true)}>
-                  Couper
+                <button
+                  type="button"
+                  className="plan-tool plan-tool--icon"
+                  disabled={!selection.length}
+                  aria-label="Couper"
+                  title="Couper (Ctrl+X)"
+                  onClick={() => copySelection(true)}
+                >
+                  <CutIcon />
                 </button>
-                <button type="button" className="plan-tool" disabled={!hasClipboard} title="Ctrl+V" onClick={pasteClipboard}>
-                  Coller
+                <button
+                  type="button"
+                  className="plan-tool plan-tool--icon"
+                  disabled={!hasClipboard}
+                  aria-label="Coller"
+                  title="Coller (Ctrl+V)"
+                  onClick={pasteClipboard}
+                >
+                  <PasteIcon />
                 </button>
               </>
             )}
             {step === 'terrain' && (
               <>
                 <button type="button" className="plan-tool" aria-pressed={tool === 'outline'} onClick={() => choose('outline')}>
+                  <OutlineToolIcon />
                   Contour
                 </button>
                 <button
@@ -679,41 +727,60 @@ export function PlanPage() {
                   title={stored ? undefined : "Importe d'abord une capture"}
                   onClick={() => choose('reference')}
                 >
+                  <ReferenceIcon />
                   Référence
                 </button>
               </>
             )}
-            <hr />
-            <button type="button" className="plan-tool" disabled={!history.canUndo} onClick={() => void planHistory.undo()}>
-              Annuler
+            <span className="plan-tools__sep" aria-hidden="true" />
+            <button
+              type="button"
+              className="plan-tool plan-tool--icon"
+              disabled={!history.canUndo}
+              aria-label="Annuler"
+              title="Annuler"
+              onClick={() => void planHistory.undo()}
+            >
+              <UndoIcon />
             </button>
-            <button type="button" className="plan-tool" disabled={!history.canRedo} onClick={() => void planHistory.redo()}>
-              Rétablir
+            <button
+              type="button"
+              className="plan-tool plan-tool--icon"
+              disabled={!history.canRedo}
+              aria-label="Rétablir"
+              title="Rétablir"
+              onClick={() => void planHistory.redo()}
+            >
+              <RedoIcon />
             </button>
+            <span className="plan-tools__sep" aria-hidden="true" />
             <button type="button" className="plan-tool" onClick={() => canvas.current?.fit(box)}>
+              <FitIcon />
               Tout voir
             </button>
             <button
               type="button"
-              className="plan-tool"
+              className="plan-tool plan-tools__end"
               onClick={() => {
                 setExportError(null);
                 setExportOpen(true);
               }}
             >
+              <DownloadIcon />
               Exporter en PDF
             </button>
           </div>
           {step === 'decor' && (
-            <DecorLibrary
-              placing={placing}
-              onPlace={(kind) => {
-                choose(kind ? 'place' : 'select');
-                setPlacing(kind);
-              }}
-            />
+            <aside className="plan-left" aria-label="Objets à poser">
+              <DecorLibrary
+                placing={placing}
+                onPlace={(kind) => {
+                  choose(kind ? 'place' : 'select');
+                  setPlacing(kind);
+                }}
+              />
+            </aside>
           )}
-          </div>
 
           <div className="plan-center">
             <div className="plan-hint" role="status">
@@ -777,6 +844,26 @@ export function PlanPage() {
                     view={ctx.view}
                   />
                 )}
+                {step === 'decor' && items && selection.length > 0 && tool === 'select' && !marquee && !planPreview && (() => {
+                  const selBox = selectionBox(items, selection);
+                  const only = selection.length === 1 ? plan.decor.find((d) => d.id === selection[0]) : undefined;
+                  return selBox ? (
+                    <SelectionActions
+                      box={selBox}
+                      px={ctx.px}
+                      onRotate={
+                        only
+                          ? () => void updateDecor(only.id, (d) => ({ ...d, rotation: ((((d.rotation + 15 + 180) % 360) + 360) % 360) - 180 }))
+                          : null
+                      }
+                      onDuplicate={() => {
+                        copySelection(false);
+                        pasteClipboard();
+                      }}
+                      onRemove={removeSelection}
+                    />
+                  ) : null;
+                })()}
                 </>
               )}
             </PlanCanvas>

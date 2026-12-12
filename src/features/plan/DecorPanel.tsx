@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { decorLabel, lineLength } from '../../domain/decor.ts';
 import { formatMeters } from '../../ui/format.ts';
 import type { DecorItem } from '../../domain/model.ts';
+import { DecorThumbnail } from './DecorLayer.tsx';
 import { NumberField } from './NumberField.tsx';
+
+type Tab = 'general' | 'size';
 
 interface Props {
   item: DecorItem;
@@ -16,6 +19,7 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
   const isText = item.kind === 'text';
   const isDimension = item.kind === 'dimension';
   const isFence = shape.kind === 'polyline';
+  const [tab, setTab] = useState<Tab>('general');
   const [name, setName] = useState(item.name);
   useEffect(() => setName(item.name), [item.id, item.name]);
 
@@ -27,9 +31,28 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
 
   return (
     <section className="plan-panel__section" aria-labelledby="decor-title">
-      <p className="plan-panel__kicker">Objet sélectionné</p>
-      <h2 id="decor-title">{decorLabel(item)}</h2>
+      <div className="plan-panel__title">
+        <span className="plan-panel__thumb" aria-hidden="true">
+          <DecorThumbnail kind={item.kind} size={36} />
+        </span>
+        <div>
+          <p className="plan-panel__kicker">Objet sélectionné</p>
+          <h2 id="decor-title">{decorLabel(item)}</h2>
+        </div>
+      </div>
 
+      <div className="tabs" role="tablist" aria-label="Réglages de l'objet">
+        <button type="button" role="tab" id="decor-tab-general" aria-selected={tab === 'general'} aria-controls="decor-pane" onClick={() => setTab('general')}>
+          Général
+        </button>
+        <button type="button" role="tab" id="decor-tab-size" aria-selected={tab === 'size'} aria-controls="decor-pane" onClick={() => setTab('size')}>
+          Dimensions
+        </button>
+      </div>
+
+      <div className="tabs__pane" role="tabpanel" id="decor-pane" aria-labelledby={`decor-tab-${tab}`}>
+      {tab === 'general' && (
+      <>
       <div className="field">
         <label htmlFor="decor-name">{isText ? 'Texte' : isDimension ? 'Texte affiché (vide : la longueur)' : 'Nom'}</label>
         <input
@@ -43,7 +66,16 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
           onKeyDown={(event) => event.key === 'Enter' && commitName()}
         />
       </div>
+      <p className="hint">
+        {isFence
+          ? 'Glisse un point rond pour le déplacer, la clôture pour la déplacer toute. Suppr l’enlève.'
+          : "Glisse l'objet sur le plan pour le déplacer. Suppr l'enlève."}
+      </p>
+      </>
+      )}
 
+      {tab === 'size' && (
+      <>
       {shape.kind === 'circle' && (
         <NumberField
           label="Diamètre"
@@ -104,12 +136,11 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
         />
       )}
 
-      <p className="hint">
-        {isFence
-          ? 'Glisse un point rond pour le déplacer, la clôture pour la déplacer toute. Suppr l’enlève.'
-          : "Glisse l'objet sur le plan pour le déplacer. Suppr l'enlève."}
-      </p>
-      <button type="button" className="link-button link-button--danger" onClick={onRemove}>
+      </>
+      )}
+      </div>
+
+      <button type="button" className="link-button link-button--danger plan-panel__remove" onClick={onRemove}>
         Supprimer {isDimension ? 'cette cote' : isText ? 'ce texte' : isFence ? 'cette clôture' : 'cet objet'}
       </button>
     </section>

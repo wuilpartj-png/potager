@@ -32,7 +32,7 @@ Node 22.13 minimum (pdf.js). Un envoi sur `main` publie automatiquement (`.githu
 
 ## Pile technique (versions figées, sans `^`)
 
-React 19.3, React Router 8.5 (mode hash), TypeScript 7.0, Vite 8.4, vite-plugin-pwa 2.0, Vitest 5.1, @fontsource/nunito 5.3, Dexie 4.4 (lot 1), fake-indexeddb 6.2 (tests seulement), pdfjs-dist 6.5.438, jsPDF 4.2.1 et svg2pdf.js 2.9.0 (lot 3, chargés seulement quand on en a besoin). CSS avec variables, **pas de Tailwind**. Toutes les bibliothèques et la police sont intégrées au build : **aucun CDN**, aucun appel réseau à l'exécution.
+React 19.3, React Router 8.5 (mode hash), TypeScript 7.0, Vite 8.4, vite-plugin-pwa 2.0, Vitest 5.1, @fontsource/inter 5.3 (depuis la refonte de l'interface, journal 254), Dexie 4.4 (lot 1), fake-indexeddb 6.2 (tests seulement), pdfjs-dist 6.5.438, jsPDF 4.2.1 et svg2pdf.js 2.9.0 (lot 3, chargés seulement quand on en a besoin). CSS avec variables, **pas de Tailwind**. Toutes les bibliothèques et la police sont intégrées au build : **aucun CDN**, aucun appel réseau à l'exécution.
 
 À ajouter quand son lot arrive : ExcelJS (lot 5). Toute nouvelle dépendance : version figée, licence libre, notée dans le journal.
 

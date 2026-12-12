@@ -3,25 +3,25 @@ version: alpha
 name: Mon potager – Potager illustré
 description: Appli de gestion de potager pour un jardinier amateur, sur PC. Interface chaleureuse et familière, plan du jardin vu du dessus façon paysagiste.
 colors:
-  primary: "#2F5D3A"
+  primary: "#1B5E3B"
   on-primary: "#FFFFFF"
   accent: "#E8742A"
   accent-strong: "#B4501A"
   on-accent: "#FFFFFF"
-  background: "#FFFDF7"
+  background: "#F5F7F2"
   surface: "#FFFFFF"
-  surface-muted: "#EEF3E6"
-  surface-warm: "#F7F2E8"
-  border: "#EEF3E6"
-  border-strong: "#D9E4CC"
-  text: "#26301F"
-  text-muted: "#55604B"
-  text-subtle: "#6B7560"
+  surface-muted: "#EEF2EA"
+  surface-warm: "#F1EDE4"
+  border: "#E3E6DF"
+  border-strong: "#858F87"
+  text: "#303A34"
+  text-muted: "#535E57"
+  text-subtle: "#626C65"
   nav:
-    background: "#2F5D3A"
-    text: "#E0EDD7"
-    active-background: "#F4E7B8"
-    active-text: "#2F3A1C"
+    background: "#1B5E3B"
+    text: "#D4E6DA"
+    active-background: "#FFFFFF"
+    active-text: "#1B5E3B"
   status:
     ok: "#2E9C46"
     ok-strong: "#23793A"
@@ -81,7 +81,7 @@ colors:
     rotation-ok-fill: "#9BE39F"
     rotation-warn: "#E8742A"
     rotation-warn-hatch: "#FFB27A"
-    selection: "#2F5D3A"
+    selection: "#1B5E3B"
   family:
     solanaceae:
       surface: "#FDE3E1"
@@ -141,68 +141,68 @@ colors:
       bar: "#AEB8C0"
 typography:
   display:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 32px
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.15
   h1:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 27px
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.2
   h2:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 18px
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.3
   h3:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 16px
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.3
   body:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.5
   body-strong:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 15px
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.5
   label:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1.3
   label-strong:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 14px
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.3
   caption:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 13px
     fontWeight: 600
     lineHeight: 1.4
   micro:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 12px
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.2
   metric:
-    fontFamily: Nunito
+    fontFamily: Inter
     fontSize: 32px
-    fontWeight: 800
+    fontWeight: 700
     lineHeight: 1.1
 rounded:
   xs: 4px
   sm: 8px
-  md: 10px
-  lg: 12px
-  xl: 14px
-  card: 18px
-  dialog: 24px
+  md: 8px
+  lg: 8px
+  xl: 10px
+  card: 12px
+  dialog: 16px
   full: 999px
 spacing:
   xxs: 4px
@@ -214,6 +214,8 @@ spacing:
   2xl: 24px
   3xl: 32px
   nav-width: 210px
+  nav-width-narrow: 76px
+  topbar-height: 56px
   side-panel: 320px
 motion:
   fast:
@@ -366,7 +368,7 @@ Un état ne repose jamais sur la couleur seule. La rotation non respectée est a
 
 ## Typography
 
-Une seule police : **Nunito** (Google Fonts, licence OFL), en trois graisses, 400, 600 et 800.
+Une seule police : **Inter** (licence OFL, intégrée à l'appli), en quatre graisses, 400, 500, 600 et 700. Elle remplace Nunito depuis la refonte de l'interface (journal).
 
 | Token | Taille | Graisse | Usage |
 | --- | --- | --- | --- |
@@ -386,7 +388,7 @@ Rien en dessous de 12 px. Les nombres s'écrivent à la française : « 1,8 kg �
 ## Layout
 
 - Écran pensé d'abord pour un PC de 1280 px de large et plus.
-- Menu fixe à gauche, 200 à 220 px (`spacing.nav-width`), fond vert sapin. Le nom de l'appli en haut. L'état de la sauvegarde Drive est dans la barre du haut (lot H), plus en bas du menu (lot C).
+- Menu à gauche, fond vert sapin. Réduit par défaut à ses icônes avec leur libellé dessous (`spacing.nav-width-narrow`), il s'ouvre à 210 px (`spacing.nav-width`) avec le bouton « Ouvrir » ; le choix est gardé dans le navigateur. Barre du haut blanche de 56 px (`spacing.topbar-height`) : le titre de l'écran et ses commandes à gauche, la date et l'état de la sauvegarde à droite.
 - Zone de contenu : marges de 20 px en haut et 24 px sur les côtés, 14 à 16 px entre les blocs.
 - Écrans avec panneau de détail (plan, semis, fiche) : contenu principal à gauche, panneau de 260 à 340 px à droite (`spacing.side-panel`).
 - Le plan prend toute la place disponible, sans dépasser 600 px de haut à l'écran.
