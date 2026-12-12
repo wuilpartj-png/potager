@@ -167,6 +167,8 @@ export function PlanPage() {
       } else if (ctrl && key === 'v' && clipboard) {
         event.preventDefault();
         pasteClipboard();
+      } else if (key === 'escape' && selection.length && tool === 'select') {
+        setSelection([]);
       } else if ((key === 'delete' || key === 'backspace') && selection.length && tool === 'select') {
         event.preventDefault();
         removeSelection();
@@ -271,9 +273,11 @@ export function PlanPage() {
     if (!board) return;
     board.pastes += 1;
     const shift = board.cut ? board.pastes - 1 : board.pastes;
+    // The first paste after a cut puts the same things back (same ids, beds with their history).
+    const sameThings = board.cut && board.pastes === 1;
     let ids: Id[] = [];
     void editPlan((current) => {
-      const pasted = pasteItems(current, board.clip, { x: shift, y: shift });
+      const pasted = pasteItems(current, board.clip, { x: shift, y: shift }, sameThings);
       ids = pasted.ids;
       return pasted.edit;
     }).then(() => setSelection(ids));
@@ -290,7 +294,7 @@ export function PlanPage() {
   const metersPerPixel = () => canvas.current?.px() ?? 0.05;
 
   /** Moves the selection; its box sticks to the edges and centers of the other things and of the land (Alt: no magnet). */
-  function groupMove(p: Point, ids: Id[]): DragHandler | null {
+  function groupMove(p: Point, ids: Id[], clicked?: Id): DragHandler | null {
     if (!items) return null;
     const base = items;
     const box = selectionBox(base, ids);
@@ -320,7 +324,11 @@ export function PlanPage() {
       },
       end: (_q, didMove) => {
         setGuides(null);
-        if (!didMove) return setPlanPreview(null);
+        if (!didMove) {
+          // A plain click on one thing of a selection keeps only that thing.
+          if (clicked) setSelection([clicked]);
+          return setPlanPreview(null);
+        }
         const d = delta;
         void editPlan((current) => moveItems(current, ids, d)).finally(() => setPlanPreview(null));
       },
@@ -359,7 +367,7 @@ export function PlanPage() {
     if (!fence || fence.shape.kind !== 'polyline') return null;
     const shape = fence.shape;
     const moved = (q: Point): DecorItem => {
-      const local = rotatePoint(snapPoint(q), fence.position, -fence.rotation);
+      const local = rotatePoint(snapPoint(q, id), fence.position, -fence.rotation);
       const point = { x: Math.round((local.x - fence.position.x) * 1e6) / 1e6, y: Math.round((local.y - fence.position.y) * 1e6) / 1e6 };
       return { ...fence, shape: { ...shape, points: shape.points.map((p, i) => (i === index ? point : p)) } };
     };
@@ -389,10 +397,11 @@ export function PlanPage() {
   }
 
   /** Points a dimension can hook onto: corners of the land and of the objects. */
-  function snapPoint(p: Point): Point {
+  function snapPoint(p: Point, except?: Id): Point {
     if (!plan) return p;
     const candidates: Point[] = [...outline];
     for (const d of plan.decor) {
+      if (d.id === except) continue; // a fence point must not stick to where it was
       if (d.shape.kind === 'circle') candidates.push(d.position);
       else if (d.shape.kind === 'rect') candidates.push(d.position, ...decorPoints(d));
       else candidates.push(...decorPoints(d));
@@ -418,10 +427,13 @@ export function PlanPage() {
       return null;
     }
     if (keys.shift) {
-      setSelection(selection.includes(id) ? selection.filter((other) => other !== id) : [...selection, id]);
+      // A bed of a selected garden stands for its garden: Maj+clic takes the garden out.
+      const bed = plan.beds.find((b) => b.id === id);
+      const target = bed?.gardenId && selection.includes(bed.gardenId) ? bed.gardenId : id;
+      setSelection(selection.includes(target) ? selection.filter((other) => other !== target) : [...selection, target]);
       return { move: () => {}, end: () => {} };
     }
-    if (selection.includes(id) && selection.length > 1) return groupMove(p, selection);
+    if (selection.includes(id) && selection.length > 1) return groupMove(p, selection, id);
     setSelection([id]);
     const item = plan.decor.find((d) => d.id === id);
     if (item?.shape.kind !== 'segment') return groupMove(p, [id]);

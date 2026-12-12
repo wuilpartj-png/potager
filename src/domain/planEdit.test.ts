@@ -131,4 +131,24 @@ describe('editing a selection of the plan', () => {
     const { edit } = pasteItems(withFence, copyItems(withFence, ['f1']), { x: 1, y: 1 });
     expect(edit.decor![0]).toMatchObject({ kind: 'fence', position: { x: 11, y: 11 }, shape: fence.shape });
   });
+
+  it('puts cut things back with their ids: a bed keeps its history (R5)', () => {
+    const clip = copyItems(items, ['g1', 'p1']);
+    const after = applyEdit(items, removeItems(items, ['g1', 'p1']));
+    const { edit, ids } = pasteItems(after, clip, { x: 0, y: 0 }, true);
+    expect(edit.gardens!.map((g) => [g.id, g.letter])).toEqual([['g1', 'A']]);
+    expect(edit.beds!.map((b) => [b.id, b.code, b.archived, b.replacesBedIds])).toEqual([
+      ['p1', 'P1', false, ['old']],
+      ['b1', 'A1', false, ['old']],
+      ['b2', 'A2', false, ['old']],
+    ]);
+    expect(ids.sort()).toEqual(['g1', 'p1']);
+    // Still on the plan (a copy, not a cut): new things.
+    expect(pasteItems(items, clip, { x: 0, y: 0 }, true).edit.gardens![0]!.id).not.toBe('g1');
+  });
+
+  it('gives a dimension the box of its offset line too', () => {
+    const dimension: DecorItem = { ...house, id: 'dim', kind: 'dimension', shape: { kind: 'segment', end: { x: 4, y: 0 }, offset: 1 }, position: { x: 0, y: 0 } };
+    expect(selectionBox({ ...items, decor: [dimension] }, ['dim'])).toEqual({ x: 0, y: 0, w: 4, h: 1 });
+  });
 });

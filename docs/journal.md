@@ -440,3 +440,43 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 ### Bibliothèque d'illustrations des légumes (12 décembre 2026)
 
 181. **Illustrations des légumes** : Julien fournit une planche de 54 légumes illustrés. Elle est découpée en une image par légume (`src/assets/photos/<clé>.webp`, 176 px, 344 Ko en tout). Quand une clé a son image, `VegetableIcon` la montre dans le rond blanc ; sinon le dessin reste (pomme de terre, courge, persil, fève, maïs doux, fraisier). Haricots nain et à rames, et la ciboule, prennent l'image du haricot et de l'oignon. Les 12 images sans espèce du catalogue (asperge, patate douce, pourpier, champignons…) sont proposées comme pictogrammes à l'ajout d'une espèce. Le service worker garde les `.webp` hors ligne.
+
+## Lot P1 · Plan : édition
+
+182. **Plan du lot, fait le 12 décembre 2026** d'après la feuille de route (demande de Julien du 12 décembre) :
+     - **P1.1 Sélection et édition** : sélection multiple, copier / couper / coller, poignées pour déplacer et faire pivoter, lignes de construction aimantées (`src/domain/planEdit.ts`, `src/plan-engine/snapping.ts`, `editPlan()` dans `src/data/index.ts`) ;
+     - **P1.2 Clôture** (format de fichier 6) ;
+     - **P1.3 Fin du lot** : version 0.9.0, documents, critère de fin prouvé dans le navigateur.
+
+### Sélection et édition (étape P1.1)
+
+183. **Une seule modification par geste** : coller, déplacer, faire pivoter ou retirer un groupe passe par `editPlan()`, qui relit le plan dans la base et écrit le résultat en un seul `PlanHistory.change()`. Un « Annuler » défait donc tout le geste. Les calculs (sélection, boîte, copie, collage, déplacement, rotation) sont des fonctions pures testées (`src/domain/planEdit.test.ts`).
+184. **Sélection multiple** : Maj+clic ajoute ou retire un objet. **Rectangle de sélection : Maj+glisser sur un endroit vide** (option retenue) ; glisser sans Maj déplace toujours le plan, comme depuis le lot 3. Le rectangle prend ce qui est entièrement dedans et s'ajoute à la sélection. Les planches d'un potager sélectionné vont avec lui et ne comptent pas à part.
+185. **Copier, couper, coller** : boutons « Copier », « Couper », « Coller » de l'étape 2, et Ctrl+C, Ctrl+X, Ctrl+V (sans effet dans un champ ou une fenêtre ouverte). Le presse-papiers est celui de l'appli, en mémoire tant qu'elle est ouverte (pas celui de Windows). Chaque collage décale la copie de 1 m de plus ; après « Couper », le premier collage revient à la même place. La copie est sélectionnée.
+186. **Copier un potager** : il prend la lettre libre suivante, son nom suit (« Potager A » → « Potager B », un nom choisi est gardé), ses planches sont renommées (A1 → B1). **Une copie de planche est une planche neuve, sans historique** (`replacesBedIds` vide). Une planche copiée seule revient dans son potager s'il existe encore (code libre suivant, A3), sinon elle devient une planche seule (P2).
+187. **Retirer la sélection** (Suppr, Couper, « Retirer du plan ») : objets et potagers sont enlevés ; **les planches sont archivées, jamais effacées (R5)**.
+188. **Poignées** : au-dessus de la sélection, une flèche en croix (déplacer) et une flèche ronde (faire pivoter), de taille fixe à l'écran, avec une zone de prise de 44 px. La rotation se fait autour du centre de la boîte de la sélection, par degré ; **Maj donne des pas de 15°** (Maj tenu au départ ou pendant le geste). L'angle s'affiche près du pointeur. Chaque objet tourne aussi sur lui-même ; une cote, qui n'a pas d'angle propre, tourne par son extrémité. Les angles enregistrés restent entre −180° et 180°, comme le champ « Rotation » du panneau. On peut toujours glisser un objet lui-même pour le déplacer.
+189. **Lignes de construction aimantées** : pendant un déplacement, les bords et le centre de la boîte de la sélection se collent, à 8 pixels près, aux bords et centres des autres objets, potagers et planches, et aux coins et à la boîte du contour du terrain, axe par axe. La ligne trouvée s'affiche en pointillé orange foncé sur toute la largeur du plan. **Alt coupe l'aimant**. Sans ligne, le déplacement reste au pas de 10 cm.
+190. **Sélection multiple et panneaux** : avec un seul objet, le panneau habituel ; avec plusieurs, « N éléments sélectionnés » et « Retirer du plan ». Une sélection devenue vide après un « Annuler » se vide d'elle-même.
+
+### Clôture (étape P1.2)
+
+191. **Outil « Clôture »** (étape 2) : clic par point, double-clic, Entrée ou « Terminer » pour finir, Retour arrière enlève le dernier point, Échap arrête. Les points s'accrochent aux coins du terrain et des objets, sinon au pas de 10 cm. La consigne donne la longueur en cours (« Longueur : 12,40 m. »).
+192. **Forme** : un objet du décor de genre `fence`, forme `polyline` (déjà prévue dans le modèle) : points relatifs au centre de leur boîte, avant rotation. Elle se déplace, se copie et pivote comme les autres. Dessin : trait brun tireté avec ses poteaux, longueur écrite au milieu (« 63,60 m », ou « Nom · 63,60 m »). Le panneau donne la longueur et le nombre de segments.
+193. **Modifiable par ses points** : la clôture sélectionnée montre ses points ronds ; on les glisse comme les coins du contour. Ajouter ou enlever un point d'une clôture existante n'est pas fait (la redessiner) : laissé pour plus tard.
+194. **Format de fichier 6** : une clôture est un genre d'objet nouveau, qu'une version 0.8 ne saurait pas dessiner. Le format passe donc à 6 : une copie au format 6 est refusée par une appli plus ancienne (« Mets l'appli à jour »). La migration 5 → 6 (`decorV6`) ne change aucune ligne ; la base du navigateur passe en version 6 avec la même migration. Test : `src/data/fileFormat.test.ts` (« reads a version 5 file unchanged »).
+
+### Fin du lot P1 (étape P1.3)
+
+198. **Relecture par l'agent relecteur** (faite) : six défauts corrigés avec tests. Un point de clôture ne s'aimante plus sur sa propre position. Couper puis coller rend les mêmes objets (identifiants, lettre du potager, historique des planches gardés). Maj+clic sur une planche d'un potager sélectionné retire le potager. Un clic simple sur un membre du groupe ne garde que lui. Échap vide la sélection. La boîte d'une cote compte son décalage.
+199. **Touche Alt** : elle n'est lue qu'au déplacement du pointeur. Appuyer sur Alt sans bouger ne coupe l'aimant qu'au mouvement suivant. Laissé ainsi, c'est sans effet sur le résultat.
+200. **Commit hors du lot** : c848439 « Lot P1 · Vegetable library » vient d'une autre session (bibliothèque de légumes), glissé entre P1.1 et P1.2. Il ne fait pas partie de ce lot.
+201. **Critère de fin prouvé dans le navigateur** (données de test inventées) : deux arbres sélectionnés par Maj+clic, copiés et collés (décalage de 1 m), la copie alignée sur le bord gauche de la maison par une ligne aimantée (bord gauche à 16,2 m, celui de la maison), tournée à 45° avec Maj (pas de 15°), une clôture de trois segments (63,60 m). Après rechargement, la base (version 6) garde tout. Annuler défait chaque geste.
+202. **Version 0.9.0**, format de fichier 6.
+203. **Laissé pour plus tard** : ajouter ou retirer un point d'une clôture existante (on la redessine), raccourci Ctrl+Z.
+
+### À vérifier par Julien (fin du lot P1)
+
+- Le fichier du dossier Drive passe au format 6 sans perte (ouvrir l'appli, attendre l'écriture).
+- L'export PDF montre une clôture.
+- La rotation par pas de 15° avec Maj, à la vraie souris (l'outil de test ne transmet pas Maj au glisser).

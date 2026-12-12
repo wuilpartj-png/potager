@@ -1,4 +1,4 @@
-import { boundsOf, rectangleCorners, rotatePoint, type Box } from '../plan-engine/geometry.ts';
+import { boundsOf, offsetSegment, rectangleCorners, rotatePoint, type Box } from '../plan-engine/geometry.ts';
 import { followGarden, LONE_BED_LETTER, nextCode, nextGardenLetter } from './beds.ts';
 import { newId, type Bed, type DecorItem, type Garden, type Id, type Point } from './model.ts';
 
@@ -51,8 +51,11 @@ export function decorPoints(item: DecorItem): Point[] {
       return rectangleCorners(position, shape.radius * 2, shape.radius * 2, 0);
     case 'rect':
       return rectangleCorners(position, shape.width, shape.height, item.rotation);
-    case 'segment':
-      return [position, { x: position.x + shape.end.x, y: position.y + shape.end.y }];
+    case 'segment': {
+      // A dimension is drawn offset aside: its box holds both lines.
+      const end = { x: position.x + shape.end.x, y: position.y + shape.end.y };
+      return [position, end, ...(offsetSegment(position, end, shape.offset) ?? [])];
+    }
     case 'polygon':
     case 'polyline':
       return shape.points.map((p) => rotatePoint({ x: position.x + p.x, y: position.y + p.y }, position, item.rotation));
@@ -121,9 +124,26 @@ export function removeItems(items: PlanItems, ids: readonly Id[]): PlanEdit {
  * a garden gets the next free letter and its beds the matching codes; a bed copied alone goes
  * back into its garden if it still exists (next free code), or becomes a lone bed. Copies are
  * new beds: they take no history.
+ *
+ * restore (first paste after a cut): the cut things come back as they were, with their ids, so a
+ * bed keeps its crops and history (R5); only when none of them is on the plan again.
  */
-export function pasteItems(items: PlanItems, clip: Clipboard, offset: Point): { edit: PlanEdit; ids: Id[] } {
+export function pasteItems(items: PlanItems, clip: Clipboard, offset: Point, restore = false): { edit: PlanEdit; ids: Id[] } {
   const move = (p: Point) => ({ x: round(p.x + offset.x), y: round(p.y + offset.y) });
+  const onPlan = new Set([...items.decor, ...items.gardens, ...items.beds].map((x) => x.id));
+  const taken = [...clip.decor, ...clip.gardens, ...clip.beds].some((x) => onPlan.has(x.id));
+  if (restore && !taken) {
+    const letters = new Set(items.gardens.map((g) => g.letter));
+    const codes = new Set(items.beds.map((b) => b.code));
+    if (!clip.gardens.some((g) => letters.has(g.letter)) && !clip.beds.some((b) => codes.has(b.code))) {
+      const decor = clip.decor.map((d) => ({ ...structuredClone(d), position: move(d.position) }));
+      const gardens = clip.gardens.map((g) => ({ ...structuredClone(g), position: move(g.position) }));
+      const beds = clip.beds.map((b) => ({ ...structuredClone(b), archived: false, position: move(b.position) }));
+      const gardenIds = new Set(gardens.map((g) => g.id));
+      const ids = [...decor.map((d) => d.id), ...gardens.map((g) => g.id), ...beds.filter((b) => !gardenIds.has(b.gardenId ?? '')).map((b) => b.id)];
+      return { edit: { decor, gardens, beds }, ids };
+    }
+  }
   const gardens: Garden[] = [];
   const beds: Bed[] = [];
   const allGardens = [...items.gardens];
