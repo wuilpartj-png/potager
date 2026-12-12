@@ -7,6 +7,9 @@ import { SHARE_LABELS, cropName, endDateError } from '../../domain/sowing.ts';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { FormDialog } from '../../ui/FormDialog.tsx';
 import { formatDay, formatMeters, plural } from '../../ui/format.ts';
+import { CheckCircleIcon, HarvestIcon, TrashIcon } from '../../ui/icons.tsx';
+import { VegetableIcon } from '../../assets/vegetables.tsx';
+import { iconOf as iconOfPlanting } from './SlotsLayer.tsx';
 
 /** "Tomate Cœur de bœuf" for a crop on a bed. */
 export function plantingName(catalog: Catalog, planting: Planting): string {
@@ -129,49 +132,42 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
       {inPlace.length === 0 ? (
         <p className="hint">Rien en place aujourd'hui.</p>
       ) : (
-        <ul className="crop-list">
-          {inPlace.map((planting) => (
-            <li key={planting.id}>
-              <strong>{plantingName(catalog, planting)}</strong>
-              <span className="caption">
-                Depuis le {formatDay(planting.startOn, planting.startOn.slice(0, 4) !== season)} ·{' '}
-                {planting.slots.length > 0 ? plural(planting.slots.length, 'plant', 'plants') : SHARE_LABELS[planting.share]}
-                {harvestedOf(planting)}
-              </span>
-              <span className="button-row">
-                <button
-                  type="button"
-                  className="button button--strong-border"
-                  onClick={() => {
-                    setMessage(null);
-                    setHarvesting(planting);
-                  }}
-                >
-                  Ajouter une récolte
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    setMessage(null);
-                    setEnding(planting);
-                  }}
-                >
-                  Terminer la culture
-                </button>
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => {
-                    setMessage(null);
-                    setDeleting(planting);
-                  }}
-                >
-                  Supprimer
-                </button>
-              </span>
-            </li>
-          ))}
+        <ul className="crop-list crop-list--compact">
+          {inPlace.map((planting) => {
+            const name = plantingName(catalog, planting);
+            const act = (label: string, icon: ReactNode, open: (p: Planting) => void) => (
+              <button
+                type="button"
+                className="crop-list__action"
+                aria-label={`${label} : ${name}`}
+                title={label}
+                onClick={() => {
+                  setMessage(null);
+                  open(planting);
+                }}
+              >
+                {icon}
+              </button>
+            );
+            return (
+              <li key={planting.id}>
+                <VegetableIcon icon={iconOfPlanting(catalog, planting)} size={40} />
+                <span className="crop-list__text">
+                  <strong>{name}</strong>
+                  <span className="caption">
+                    {formatDay(planting.startOn, planting.startOn.slice(0, 4) !== season)} ·{' '}
+                    {planting.slots.length > 0 ? plural(planting.slots.length, 'plant', 'plants') : SHARE_LABELS[planting.share]}
+                    {harvestedOf(planting)}
+                  </span>
+                </span>
+                <span className="crop-list__actions">
+                  {act('Ajouter une récolte', <HarvestIcon />, setHarvesting)}
+                  {act('Terminer la culture', <CheckCircleIcon />, setEnding)}
+                  {act('Supprimer', <TrashIcon />, setDeleting)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
       <div aria-live="polite">{message && <p className="field__warn">{message}</p>}</div>

@@ -866,6 +866,53 @@
   margin-top: var(--space-xs);
 }
 
+/* "En place" of a bed: picture, name and date on one line, the three actions as small icons. */
+.crop-list.crop-list--compact {
+  gap: var(--space-xs);
+}
+
+.crop-list--compact li {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: var(--space-sm);
+  align-items: center;
+}
+
+.crop-list__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.crop-list__actions {
+  grid-column: 2;
+  display: flex;
+  gap: var(--space-xs);
+}
+
+.crop-list__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.crop-list__action:hover {
+  background: var(--color-surface-muted);
+}
+
+.crop-list__action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* Lot P1: handles of the selection (cross arrows: move; round arrow: turn), drawn at a fixed screen size. */
 .plan-grip {
   cursor: move;
