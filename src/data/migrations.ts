@@ -86,6 +86,14 @@ export function settingsV5(row: Row): Row {
   return row.id !== 'preferences' || 'openedSeason' in row ? row : { ...row, openedSeason: null };
 }
 
+/**
+ * Version 6 (lot P1): fences (kind "fence", a broken line). No row of version 5 changes; the new
+ * version keeps an older app from opening a plan with fences it cannot draw.
+ */
+export function decorV6(row: Row): Row {
+  return row;
+}
+
 function mapRows(data: Row, table: string, change: (row: Row, index: number) => Row): unknown {
   const rows = data[table];
   return Array.isArray(rows) ? rows.map((row: unknown, i) => (isObject(row) ? change(row, i) : row)) : rows;
@@ -102,4 +110,5 @@ export const FILE_MIGRATIONS: Readonly<Record<number, (data: Row) => Row>> = {
   }),
   3: (data) => ({ ...data, sowingBatches: mapRows(data, 'sowingBatches', sowingBatchV4) }),
   4: (data) => ({ ...data, settings: mapRows(data, 'settings', settingsV5) }),
+  5: (data) => ({ ...data, decor: mapRows(data, 'decor', decorV6) }),
 };

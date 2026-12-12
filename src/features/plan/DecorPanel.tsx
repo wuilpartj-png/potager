@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { decorLabel } from '../../domain/decor.ts';
+import { decorLabel, lineLength } from '../../domain/decor.ts';
+import { formatMeters } from '../../ui/format.ts';
 import type { DecorItem } from '../../domain/model.ts';
 import { NumberField } from './NumberField.tsx';
 
@@ -14,6 +15,7 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
   const { shape } = item;
   const isText = item.kind === 'text';
   const isDimension = item.kind === 'dimension';
+  const isFence = shape.kind === 'polyline';
   const [name, setName] = useState(item.name);
   useEffect(() => setName(item.name), [item.id, item.name]);
 
@@ -86,6 +88,12 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
           onCommit={(offset) => onChange((i) => ({ ...i, shape: { ...shape, offset } }))}
         />
       )}
+      {shape.kind === 'polyline' && (
+        <p>
+          Longueur : <strong>{formatMeters(lineLength(shape.points))} m</strong>, en {shape.points.length - 1}{' '}
+          {shape.points.length > 2 ? 'segments' : 'segment'}.
+        </p>
+      )}
       {!isDimension && shape.kind !== 'circle' && (
         <NumberField
           label="Rotation"
@@ -96,9 +104,13 @@ export function DecorPanel({ item, onChange, onRemove }: Props) {
         />
       )}
 
-      <p className="hint">Glisse l'objet sur le plan pour le déplacer. Suppr l'enlève.</p>
+      <p className="hint">
+        {isFence
+          ? 'Glisse un point rond pour le déplacer, la clôture pour la déplacer toute. Suppr l’enlève.'
+          : "Glisse l'objet sur le plan pour le déplacer. Suppr l'enlève."}
+      </p>
       <button type="button" className="link-button link-button--danger" onClick={onRemove}>
-        Supprimer {isDimension ? 'cette cote' : isText ? 'ce texte' : 'cet objet'}
+        Supprimer {isDimension ? 'cette cote' : isText ? 'ce texte' : isFence ? 'cette clôture' : 'cet objet'}
       </button>
     </section>
   );

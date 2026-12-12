@@ -103,11 +103,32 @@ describe('editing a selection of the plan', () => {
     expect(b!.position.y).toBeCloseTo(3 * Math.SQRT1_2);
   });
 
-  it('turns a garden and its beds, and keeps angles between 0 and 360', () => {
+  it('turns a garden and its beds, and keeps angles between -180 and 180', () => {
     const edit = rotateItems(items, ['g1'], garden.position, -90);
-    expect(edit.gardens![0]!.rotation).toBe(270);
-    expect(edit.beds!.map((b) => b.rotation)).toEqual([270, 270]);
+    expect(edit.gardens![0]!.rotation).toBe(-90);
+    expect(edit.beds!.map((b) => b.rotation)).toEqual([-90, -90]);
+    expect(rotateItems(items, ['t1'], { x: 0, y: 0 }, 270).decor![0]!.rotation).toBe(-90);
     expect(edit.beds![0]!.position.x).toBeCloseTo(5);
     expect(edit.beds![0]!.position.y).toBeCloseTo(31);
+  });
+
+  it('copies and turns a fence: its points stay relative, its box follows', () => {
+    const fence: DecorItem = {
+      id: 'f1',
+      updatedAt: 0,
+      kind: 'fence',
+      shape: { kind: 'polyline', points: [{ x: -2, y: 0 }, { x: 2, y: 0 }], thickness: 0.1 },
+      position: { x: 10, y: 10 },
+      rotation: 0,
+      name: '',
+    };
+    const withFence = { ...items, decor: [...items.decor, fence] };
+    expect(selectionBox(withFence, ['f1'])).toEqual({ x: 8, y: 10, w: 4, h: 0 });
+    const turned = applyEdit(withFence, rotateItems(withFence, ['f1'], fence.position, 90));
+    const box = selectionBox(turned, ['f1'])!;
+    expect(box.x).toBeCloseTo(10);
+    expect(box.h).toBeCloseTo(4);
+    const { edit } = pasteItems(withFence, copyItems(withFence, ['f1']), { x: 1, y: 1 });
+    expect(edit.decor![0]).toMatchObject({ kind: 'fence', position: { x: 11, y: 11 }, shape: fence.shape });
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DECOR_TYPES, decorLabel, newDecor, newDimension, newText, searchDecor } from './decor.ts';
+import { DECOR_TYPES, decorLabel, lineLength, lineMiddle, newDecor, newDimension, newFence, newText, searchDecor } from './decor.ts';
 
 describe('decor library', () => {
   it('has the objects of the mockup, in three groups', () => {
@@ -37,5 +37,21 @@ describe('decor library', () => {
 
     const dimension = newDimension({ x: 1, y: 1 }, { x: 4, y: 5 });
     expect(dimension).toMatchObject({ kind: 'dimension', position: { x: 1, y: 1 }, shape: { kind: 'segment', end: { x: 3, y: 4 }, offset: 1 } });
+  });
+});
+
+describe('fences (lot P1)', () => {
+  it('centers a fence on its box and keeps its points relative, with its length', () => {
+    const fence = newFence([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }, { x: 10, y: 3 }]);
+    expect(fence.kind).toBe('fence');
+    expect(fence.position).toEqual({ x: 5, y: 1.5 });
+    expect(fence.shape).toEqual({
+      kind: 'polyline',
+      points: [{ x: -5, y: -1.5 }, { x: -1, y: -1.5 }, { x: -1, y: 1.5 }, { x: 5, y: 1.5 }],
+      thickness: 0.1,
+    });
+    expect(lineLength([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }])).toBe(7);
+    expect(lineMiddle([{ x: 0, y: 0 }, { x: 4, y: 0 }, { x: 4, y: 3 }])).toEqual({ x: 3.5, y: 0 });
+    expect(decorLabel({ ...fence, updatedAt: 0 })).toBe('Clôture');
   });
 });

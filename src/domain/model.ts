@@ -1,5 +1,5 @@
 /**
- * Data model (docs/cahier-des-charges.md › Modèle de données), file format 5 (src/data/fileFormat.ts).
+ * Data model (docs/cahier-des-charges.md › Modèle de données), file format 6 (src/data/fileFormat.ts).
  * Pure types and defaults: no React, no Dexie.
  *
  * Every object has a unique id and a modification date, to prepare the PC/phone sync of V2.
@@ -26,6 +26,7 @@ export type Shape =
   | { kind: 'rect'; width: number; height: number }
   | { kind: 'circle'; radius: number }
   | { kind: 'polygon'; points: Point[] }
+  /** A fence (lot P1): points relative to position, before rotation; thickness in meters. */
   | { kind: 'polyline'; points: Point[]; thickness: number }
   /** A dimension line: from position to position + end, drawn offset meters aside. */
   | { kind: 'segment'; end: Point; offset: number };
@@ -87,7 +88,9 @@ export type DecorKind =
   | 'compost'
   | 'path'
   | 'text'
-  | 'dimension';
+  | 'dimension'
+  /** Lot P1, file format 6: a broken line drawn point by point. */
+  | 'fence';
 
 /** Trees, hedges, buildings, water, compost, paths, labels, dimensions (mockup: Amenager, Terrain). */
 export interface DecorItem extends Entity {

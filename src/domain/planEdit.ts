@@ -208,6 +208,6 @@ export function applyEdit(items: PlanItems, edit: PlanEdit): PlanItems {
   };
 }
 
-/** Degrees between 0 and 360. */
-const angle = (degrees: number) => round(((degrees % 360) + 360) % 360);
+/** Degrees from -180 to 180, as the rotation field of the panel. */
+const angle = (degrees: number) => round(((((degrees + 180) % 360) + 360) % 360) - 180);
 const round = (value: number) => Math.round(value * 1e6) / 1e6;

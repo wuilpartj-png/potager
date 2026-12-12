@@ -789,3 +789,28 @@
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+
+/* Fence (lot P1): a broken line with its posts. */
+.decor-fence__hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+}
+
+.decor-fence__line {
+  fill: none;
+  stroke: var(--color-plan-soil-line);
+  stroke-width: 2.5;
+  stroke-dasharray: 10 3;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.decor-fence__post {
+  fill: var(--color-plan-soil-line);
+  pointer-events: none;
+}
+
+.decor--editable .decor-fence {
+  cursor: move;
+}

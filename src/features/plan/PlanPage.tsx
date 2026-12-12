@@ -20,12 +20,13 @@ import {
   usePlanHistory,
   type Plan,
 } from '../../data/index.ts';
-import { decorType, newDecor, newDimension, newText } from '../../domain/decor.ts';
+import { decorType, lineLength, newDecor, newDimension, newFence, newText } from '../../domain/decor.ts';
 import { newGarden, newLoneBed } from '../../domain/beds.ts';
 import type { DecorItem, Id, PlanBackground } from '../../domain/model.ts';
 import {
   applyEdit,
   copyItems,
+  decorPoints,
   idsInBox,
   moveItems,
   normalizeSelection,
@@ -43,6 +44,7 @@ import {
   cornerName,
   distance,
   rectangleCorners,
+  rotatePoint,
   setSideLength,
   snap,
   snapToPoints,
@@ -73,7 +75,7 @@ import './plan.css';
 
 type Mode = 'amenager' | 'cultiver';
 type Step = 'terrain' | 'decor';
-type Tool = 'select' | 'reference' | 'outline' | 'dimension' | 'text' | 'place';
+type Tool = 'select' | 'reference' | 'outline' | 'dimension' | 'text' | 'place' | 'fence';
 
 /** Corners of the outline are placed to the 10 cm: precise enough on a capture. */
 const OUTLINE_STEP = 0.1;
@@ -140,6 +142,7 @@ export function PlanPage() {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
       if (event.key === 'Escape') choose('select');
       else if (event.key === 'Enter' && tool === 'outline') finishOutline(draft);
+      else if (event.key === 'Enter' && tool === 'fence') finishFence(draft);
       else if (event.key === 'Backspace' && draft.length) {
         event.preventDefault();
         setDraft(draft.slice(0, -1));
@@ -350,6 +353,26 @@ export function PlanPage() {
     };
   }
 
+  /** Moves one point of a fence; it hooks onto the corners of the land and of the objects. */
+  function moveFencePoint(id: Id, index: number): DragHandler | null {
+    const fence = plan?.decor.find((d) => d.id === id);
+    if (!fence || fence.shape.kind !== 'polyline') return null;
+    const shape = fence.shape;
+    const moved = (q: Point): DecorItem => {
+      const local = rotatePoint(snapPoint(q), fence.position, -fence.rotation);
+      const point = { x: Math.round((local.x - fence.position.x) * 1e6) / 1e6, y: Math.round((local.y - fence.position.y) * 1e6) / 1e6 };
+      return { ...fence, shape: { ...shape, points: shape.points.map((p, i) => (i === index ? point : p)) } };
+    };
+    return {
+      move: (q) => setPlanPreview({ decor: [moved(q)] }),
+      end: (q, didMove) => {
+        if (!didMove) return;
+        const next = moved(q);
+        void updateDecor(id, () => next).finally(() => setPlanPreview(null));
+      },
+    };
+  }
+
   /** Maj and drag on an empty place: selects what lies entirely inside the rectangle (added to the selection). */
   function marqueeSelect(p: Point): DragHandler {
     let box: Box | null = null;
@@ -370,9 +393,9 @@ export function PlanPage() {
     if (!plan) return p;
     const candidates: Point[] = [...outline];
     for (const d of plan.decor) {
-      if (d.shape.kind === 'segment') candidates.push(d.position, { x: d.position.x + d.shape.end.x, y: d.position.y + d.shape.end.y });
-      else if (d.shape.kind === 'rect') candidates.push(d.position, ...rectangleCorners(d.position, d.shape.width, d.shape.height, d.rotation));
-      else candidates.push(d.position);
+      if (d.shape.kind === 'circle') candidates.push(d.position);
+      else if (d.shape.kind === 'rect') candidates.push(d.position, ...decorPoints(d));
+      else candidates.push(...decorPoints(d));
     }
     for (const g of plan.gardens) candidates.push(...rectangleCorners(g.position, g.width, g.length, g.rotation));
     return snapToPoints(p, candidates, 12 * (canvas.current?.px() ?? 0.05), 0.1);
@@ -386,6 +409,8 @@ export function PlanPage() {
     if (!plan) return null;
     if (handle === 'sel-move') return groupMove(p, selection);
     if (handle === 'sel-rotate') return groupTurn(p, selection, keys);
+    const post = /^fence-(.+)-(\d+)$/.exec(handle);
+    if (post) return moveFencePoint(post[1]!, Number(post[2]));
     const id = /^(garden|bed|decor)-/.test(handle) ? handle.replace(/^(garden|bed|decor)-/, '') : null;
     if (!id) {
       if (keys.shift) return marqueeSelect(p);
@@ -503,6 +528,10 @@ export function PlanPage() {
       if (!draft.length) return setDraft([q]);
       if (distance(q, draft[0]!) > 0.01) place(newDimension(draft[0]!, q));
       else setDraft([]);
+    } else if (tool === 'fence') {
+      const q = snapPoint(p);
+      if (draft.length && distance(q, draft[draft.length - 1]!) < 1e-6) return; // second click of a double click
+      setDraft([...draft, q]);
     } else if (tool === 'reference') {
       const next = [...draft, p];
       if (next.length < 2) return setDraft(next);
@@ -515,6 +544,12 @@ export function PlanPage() {
       if (draft.length && distance(q, draft[draft.length - 1]!) < 1e-6) return; // second click of a double click
       setDraft([...draft, q]);
     }
+  }
+
+  /** Places the fence drawn point by point (two points at least). */
+  function finishFence(points: Point[]) {
+    if (points.length >= 2) place(newFence(points));
+    else choose('select');
   }
 
   function finishOutline(points: Point[]) {
@@ -539,7 +574,7 @@ export function PlanPage() {
     return null;
   }
 
-  const hint = hintFor(tool, draft.length, step, outline.length >= 3, placing);
+  const hint = hintFor(tool, draft.length, step, outline.length >= 3, placing, lineLength(draft));
   const selected = step === 'decor' && selectedDecor ? plan?.decor.find((d) => d.id === selectedDecor) : undefined;
   const selectedGarden = step === 'decor' && selectedDecor ? plan?.gardens.find((g) => g.id === selectedDecor) : undefined;
   const selectedBed = step === 'decor' && selectedDecor ? plan?.beds.find((b) => b.id === selectedDecor) : undefined;
@@ -603,6 +638,9 @@ export function PlanPage() {
                 </button>
                 <button type="button" className="plan-tool" aria-pressed={tool === 'text'} onClick={() => choose('text')}>
                   Texte
+                </button>
+                <button type="button" className="plan-tool" aria-pressed={tool === 'fence'} onClick={() => choose('fence')}>
+                  Clôture
                 </button>
                 <hr />
                 <button type="button" className="plan-tool" disabled={!selection.length} title="Ctrl+C" onClick={() => copySelection(false)}>
@@ -676,6 +714,11 @@ export function PlanPage() {
                   Terminer
                 </button>
               )}
+              {tool === 'fence' && draft.length >= 2 && (
+                <button type="button" className="button button--primary" onClick={() => finishFence(draft)}>
+                  Terminer
+                </button>
+              )}
             </div>
             <PlanCanvas
               handle={canvas}
@@ -686,7 +729,10 @@ export function PlanPage() {
               onPress={onPress}
               onClickPoint={onClickPoint}
               onHover={tool === 'select' ? undefined : setHover}
-              onDoubleClick={() => tool === 'outline' && finishOutline(draft)}
+              onDoubleClick={() => {
+                if (tool === 'outline') finishOutline(draft);
+                else if (tool === 'fence') finishFence(draft);
+              }}
               dropTypes={step === 'decor' ? [DECOR_DRAG_TYPE] : []}
               onDropData={(_type, kind, p) => placeKind(kind as PlaceKind, p)}
             >
@@ -914,7 +960,14 @@ export function PlanPage() {
   );
 }
 
-function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, placing: PlaceKind | null): string {
+function hintFor(tool: Tool, points: number, step: Step, hasOutline: boolean, placing: PlaceKind | null, length: number): string {
+  if (tool === 'fence') {
+    if (points === 0) return 'Clique le premier point de la clôture. Elle s’accroche aux coins du terrain et des objets.';
+    const done = `Longueur : ${formatMeters(length)} m.`;
+    return points < 2
+      ? `${done} Clique le point suivant.`
+      : `${done} Clique le point suivant, ou finis par un double-clic, Entrée ou « Terminer ».`;
+  }
   if (tool === 'place' && placing) return `Clique sur le plan pour placer : ${placeLabel(placing).toLowerCase()}.`;
   if (tool === 'text') return 'Clique là où tu veux écrire un texte.';
   if (tool === 'dimension') {

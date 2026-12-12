@@ -1,6 +1,6 @@
 import { Dexie, type Table } from 'dexie';
 import type { Id } from '../domain/model.ts';
-import { decorV3, gardenV3, settingsV5, sowingBatchV4, speciesV2, terrainV3 } from './migrations.ts';
+import { decorV3, decorV6, gardenV3, settingsV5, sowingBatchV4, speciesV2, terrainV3 } from './migrations.ts';
 import { DATA_TABLES, type DataRows } from './schema.ts';
 
 /** Browser-only state, never written to potager.json (folder handle, save dates). */
@@ -65,6 +65,10 @@ export class PotagerDatabase extends Dexie {
     this.version(5)
       .stores({})
       .upgrade((tx) => replaceRows(tx.table('settings'), (row) => settingsV5(row)));
+    // Version 6 (file format 6, lot P1): fences; no row of version 5 changes.
+    this.version(6)
+      .stores({})
+      .upgrade((tx) => replaceRows(tx.table('decor'), (row) => decorV6(row)));
   }
 
   dataTables(): Table[] {

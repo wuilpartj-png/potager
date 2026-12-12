@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
+import { lineLength, lineMiddle } from '../../domain/decor.ts';
 import type { DecorItem, DecorKind } from '../../domain/model.ts';
 import { Dimension } from '../../plan-engine/Dimension.tsx';
+import { boundsOf } from '../../plan-engine/geometry.ts';
+import { formatMeters } from '../../ui/format.ts';
 
 /** Drawing order (DESIGN.md › Plan du jardin): ground, buildings, then trees, water and compost. */
 const LAYER: Record<DecorKind, number> = {
@@ -16,6 +19,7 @@ const LAYER: Record<DecorKind, number> = {
   hedge: 2,
   water: 2,
   compost: 2,
+  fence: 2,
   text: 3,
   dimension: 3,
 };
@@ -65,6 +69,32 @@ function DecorShape({ item, px, selected, editable }: { item: DecorItem; px: num
 
   let body: ReactNode = null;
   let half = { w: 0.5, h: 0.5 };
+  if (shape.kind === 'polyline') {
+    const { points } = shape;
+    const box = boundsOf(points);
+    const middle = lineMiddle(points);
+    return (
+      <g transform={`translate(${position.x} ${position.y}) rotate(${item.rotation})`} data-handle={handle} className="decor-fence">
+        {/* Wide transparent line, on screen only: the fence is easy to catch with the mouse. */}
+        {editable && <polyline className="decor-fence__hit" points={points.map((p) => `${p.x},${p.y}`).join(' ')} strokeWidth={14 * px} />}
+        <polyline className="decor-fence__line" points={points.map((p) => `${p.x},${p.y}`).join(' ')} />
+        {points.map((p, i) => (
+          <circle key={i} className="decor-fence__post" cx={p.x} cy={p.y} r={2.5 * px} />
+        ))}
+        <text className="decor-name" x={middle.x} y={middle.y + 12 * px} fontSize={11 * px} textAnchor="middle" dominantBaseline="central" strokeWidth={3 * px}>
+          {`${item.name ? `${item.name} · ` : ''}${formatMeters(lineLength(points))} m`}
+        </text>
+        {selected && box && (
+          <rect className="decor-selection" x={box.x - 6 * px} y={box.y - 6 * px} width={box.w + 12 * px} height={box.h + 12 * px} />
+        )}
+        {selected &&
+          editable &&
+          points.map((p, i) => (
+            <circle key={`h${i}`} className="plan-handle" data-handle={`fence-${item.id}-${i}`} cx={p.x} cy={p.y} r={6 * px} />
+          ))}
+      </g>
+    );
+  }
   if (shape.kind === 'circle') {
     const r = shape.radius;
     half = { w: r, h: r };

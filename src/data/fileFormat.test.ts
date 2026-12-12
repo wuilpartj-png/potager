@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { settingsV5, sowingBatchV4 } from './migrations.ts';
+import { decorV6, settingsV5, sowingBatchV4 } from './migrations.ts';
 import {
   CURRENT_FORMAT_VERSION,
   FileFormatError,
@@ -44,7 +44,7 @@ describe('potager.json format', () => {
   it('writes the app name, the format version and every table', () => {
     const file = JSON.parse(serialize(emptySnapshot(), changedAt, '0.2.0'));
     expect(file.app).toBe('mon-potager');
-    expect(file.formatVersion).toBe(5);
+    expect(file.formatVersion).toBe(6);
     expect(file.changedAt).toBe('2026-12-01T14:02:00.000Z');
     expect(Object.keys(file.data)).toEqual([...DATA_TABLES]);
   });
@@ -152,6 +152,17 @@ describe('potager.json format', () => {
     // Preferences already in format 5 are left as they are.
     const v5 = { ...prefs, openedSeason: 2027 };
     expect(settingsV5(v5)).toEqual(v5);
+  });
+
+  it('reads a version 5 file unchanged: fences are new in version 6', () => {
+    const tree = { id: 'd1', updatedAt: 1, kind: 'fruit-tree', shape: { kind: 'circle', radius: 2 }, position: { x: 1, y: 2 }, rotation: 0, name: '' };
+    const parsed = parse(fileText({ formatVersion: 5, data: { decor: [tree] } }));
+    expect(parsed.formatVersion).toBe(5);
+    expect(parsed.data.decor).toEqual([tree]);
+    const fence = { ...tree, id: 'd2', kind: 'fence', shape: { kind: 'polyline', points: [{ x: 0, y: 0 }, { x: 3, y: 0 }], thickness: 0.1 } };
+    expect(decorV6(fence)).toEqual(fence);
+    // A version 6 file is refused by an app that reads version 5 only.
+    expect(() => parse(fileText({ formatVersion: 6 }), { currentVersion: 5 })).toThrow(MESSAGES.newer);
   });
 
   it('refuses an older file when a migration step is missing', () => {

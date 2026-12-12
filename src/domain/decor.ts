@@ -1,3 +1,4 @@
+import { boundsOf, distance } from '../plan-engine/geometry.ts';
 import { newId, type DecorItem, type DecorKind, type Point, type Shape } from './model.ts';
 
 /** The library of the step "Potagers, arbres et décor" (mockup: Amenager). */
@@ -38,6 +39,7 @@ export function decorType(kind: DecorKind): DecorType | undefined {
 export function decorLabel(item: DecorItem): string {
   if (item.kind === 'text') return item.name || 'Texte';
   if (item.kind === 'dimension') return 'Cote';
+  if (item.kind === 'fence') return item.name || 'Clôture';
   return item.name || decorType(item.kind)?.label || 'Objet';
 }
 
@@ -63,6 +65,42 @@ export function newDimension(a: Point, b: Point, offset = 1): Omit<DecorItem, 'u
     name: '',
   };
 }
+
+/** A fence through points of the plan (at least two): centered on the middle of its box, points relative to it. */
+export function newFence(points: Point[]): Omit<DecorItem, 'updatedAt'> {
+  const box = boundsOf(points)!;
+  const center = { x: round(box.x + box.w / 2), y: round(box.y + box.h / 2) };
+  return {
+    id: newId(),
+    kind: 'fence',
+    shape: { kind: 'polyline', points: points.map((p) => ({ x: round(p.x - center.x), y: round(p.y - center.y) })), thickness: 0.1 },
+    position: center,
+    rotation: 0,
+    name: '',
+  };
+}
+
+/** Length of a broken line, in meters. */
+export function lineLength(points: Point[]): number {
+  let total = 0;
+  for (let i = 1; i < points.length; i++) total += distance(points[i - 1]!, points[i]!);
+  return total;
+}
+
+/** The point halfway along a broken line (where its length is written). */
+export function lineMiddle(points: Point[]): Point {
+  let left = lineLength(points) / 2;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!;
+    const b = points[i]!;
+    const d = distance(a, b);
+    if (d >= left && d > 0) return { x: a.x + ((b.x - a.x) * left) / d, y: a.y + ((b.y - a.y) * left) / d };
+    left -= d;
+  }
+  return points[0] ?? { x: 0, y: 0 };
+}
+
+const round = (value: number) => Math.round(value * 1e6) / 1e6;
 
 /** Library items matching the search box (name or keywords, without accents). */
 export function searchDecor(query: string): DecorType[] {
