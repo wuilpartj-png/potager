@@ -540,3 +540,15 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 229. **Récolter en glissant** : un légume glissé hors de sa planche ouvre « Récolter le légume poireau ? ». « Non » le laisse à sa place ; « Oui » le retire (journal 223) puis ouvre « Ajouter une récolte » pour la culture. Lâché sur la planche, il revient à sa place (le déplacer d'un rond à l'autre n'est pas fait).
 230. **Défaut corrigé** : une illustration est une image que le navigateur glisse d'elle-même ; le glisser partait de l'image, sans le légume. Les images des pictogrammes ne se glissent plus (`draggable={false}`).
 231. **Laissés pour plus tard** : les légumes sur l'aperçu de l'Accueil (pas simple : l'aperçu dessine les planches à part) ; déplacer un légume d'un rond à l'autre ; glisser au clavier (le panneau « Placer » et « Terminer la culture » restent utilisables sans souris).
+
+### Fin du lot P2 (étape P2.3)
+
+232. **Critère de fin prouvé dans le navigateur** (données de test inventées, planche A1 de 1,20 × 5 m) : A1 découpée en 3 rangs de 5 emplacements (écarts 40 et 100 cm), 5 poireaux posés par glisser-déposer depuis la bibliothèque, 10 laitues par « Placer 10 plants de laitue » ; les 15 légumes se voient sur le plan, aussi planche non choisie et après rechargement. Un poireau glissé hors de la planche ouvre « Récolter le légume poireau ? » ; « Non » le laisse (15 légumes), « Oui » le retire (14, son rond redevient libre) et ouvre « Ajouter une récolte ». Choisir la laitue affiche « Pour laitue : 4 rangs de 16 plants (30 cm entre les plants, 30 cm entre les rangs) » ; test « end criterion of lot P2 » dans `src/domain/bedSlots.test.ts`.
+233. **Relecture** : faite par la session (pas d'agent relecteur ni verificateur : préférence globale de Julien, pas de sous-agent sans demande). Points vus et corrigés : image glissée au lieu du légume (entrée 230), « 1 plants », « 0 emplacement libre », formulaire des emplacements trop large pour le panneau. Aucun nouveau couple texte / fond (textes `text` sur `surface` et `surface-muted`, déjà testés) ; le rond brun foncé n'est pas un texte.
+234. **Version 0.11.0**, format de fichier 7.
+
+### À vérifier par Julien (fin du lot P2)
+
+- Le fichier du dossier Drive passe au format 7 sans perte ; les espèces ajoutées par l'ami restent sans espacement.
+- Les espacements de départ (journal 219) avec l'ami, sur deux ou trois légumes qu'il connaît bien.
+- Le glisser-déposer à la vraie souris, sur une planche tournée.
