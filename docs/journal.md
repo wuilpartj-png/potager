@@ -466,6 +466,12 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 193. **Modifiable par ses points** : la clôture sélectionnée montre ses points ronds ; on les glisse comme les coins du contour. Ajouter ou enlever un point d'une clôture existante n'est pas fait (la redessiner) : laissé pour plus tard.
 194. **Format de fichier 6** : une clôture est un genre d'objet nouveau, qu'une version 0.8 ne saurait pas dessiner. Le format passe donc à 6 : une copie au format 6 est refusée par une appli plus ancienne (« Mets l'appli à jour »). La migration 5 → 6 (`decorV6`) ne change aucune ligne ; la base du navigateur passe en version 6 avec la même migration. Test : `src/data/fileFormat.test.ts` (« reads a version 5 file unchanged »).
 
+### Asperge, patate douce et pourpier (12 décembre 2026)
+
+195. **Trois espèces de plus** (demande de Julien, maintenant qu'elles ont leur illustration) : Asperge (Asparagacées, vivace, hors rotation), Patate douce (Convolvulacées, racine) et Pourpier d'été (Portulacacées, feuille). Le catalogue passe à 14 familles et 54 espèces ; `ensureDefaults()` les ajoute chez l'ami sans toucher au reste.
+196. **Délais hors des sources** : les trois sources du tableau ne citent pas ces familles. Délais choisis par prudence et notés comme tels sur la fiche : Convolvulacées 3 ans (comme les légumes-racines), Portulacacées 2 ans (comme les salades). Modifiables dans le catalogue.
+197. **Couleurs** : Asparagacées bleu canard, Convolvulacées terre cuite, Portulacacées gris bleuté, ajoutées au DESIGN.md puis à `tokens.css` ; le test de contraste les vérifie. Le pourpier d'hiver (claytone, autre famille : Montiacées) n'est pas ajouté.
+
 ### Fin du lot P1 (étape P1.3)
 
 198. **Relecture par l'agent relecteur** (faite) : six défauts corrigés avec tests. Un point de clôture ne s'aimante plus sur sa propre position. Couper puis coller rend les mêmes objets (identifiants, lettre du potager, historique des planches gardés). Maj+clic sur une planche d'un potager sélectionné retire le potager. Un clic simple sur un membre du groupe ne garde que lui. Échap vide la sélection. La boîte d'une cote compte son décalage.
