@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
-import { useCatalog, useGrowing, usePlan } from '../../data/index.ts';
+import { useCatalog, useCurrentSeason, useGrowing, usePlan } from '../../data/index.ts';
 import type { Bed, Family } from '../../domain/model.ts';
 import { rotation, seasonOf, type BedCrop, type Rotation } from '../../domain/rotation.ts';
 import { todayIso } from '../../domain/sowing.ts';
@@ -22,7 +22,8 @@ export function RotationsPage() {
   const askedGarden = params.get('potager') ?? '';
   // An unknown garden (removed since) shows every bed.
   const gardenId = plan?.gardens.some((g) => g.id === askedGarden) ? askedGarden : '';
-  const current = seasonOf(todayIso());
+  // R15: the season opened ahead of time, or the year of today.
+  const current = useCurrentSeason() ?? seasonOf(todayIso());
   const seasons = Array.from({ length: SEASONS_SHOWN }, (_, i) => current - SEASONS_SHOWN + 1 + i);
   const next = current + 1;
 

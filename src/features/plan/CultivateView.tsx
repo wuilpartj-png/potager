@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { addPlanting, useCatalog, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
+import { addPlanting, useCatalog, useCurrentSeason, useGrowing, type Catalog, type Plan } from '../../data/index.ts';
 import type { Bed, BedShare, Id, IsoDate, PlanBackground, Planting, Variety } from '../../domain/model.ts';
 import { alertSentences, rotation, seasonOf, type Placement } from '../../domain/rotation.ts';
 import { SHARE_LABELS, UNSPECIFIED_VARIETY, isIsoDate, overPlacing, plantsOf, todayIso } from '../../domain/sowing.ts';
@@ -53,7 +53,8 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const today = todayIso();
-  const currentSeason = seasonOf(today);
+  // R15: the season opened ahead of time, or the year of today.
+  const currentSeason = useCurrentSeason() ?? seasonOf(today);
 
   // Only a new click opens the form: coming back to Cultiver must not open it again.
   const handledRequest = useRef(addRequest);

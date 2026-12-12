@@ -43,3 +43,16 @@
 .copy-list > li + li {
   border-top: var(--border-width) solid var(--color-border);
 }
+
+/* "Ouvrir la saison": the crops carried over (R15). */
+.season-list {
+  list-style: none;
+  margin: var(--space-sm) 0 0;
+  padding: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.season-list > li + li {
+  border-top: var(--border-width) solid var(--color-border);
+}
