@@ -74,7 +74,7 @@ function SaveControl() {
     return <p className="topbar__save" role="status">Recherche du dossier…</p>;
   }
 
-  // R17: no folder to write to. The icon leads to the settings, as the state at the bottom of the menu.
+  // R17: no folder to write to. The link leads to the settings (the menu no longer shows the save state, lot C).
   if (status.mode !== 'connected' && status.mode !== 'error') {
     return (
       <Link to="/reglages" className="topbar__settings-link">

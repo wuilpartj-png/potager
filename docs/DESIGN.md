@@ -362,7 +362,7 @@ Rien en dessous de 12 px. Les nombres s'écrivent à la française : « 1,8 kg �
 ## Layout
 
 - Écran pensé d'abord pour un PC de 1280 px de large et plus.
-- Menu fixe à gauche, 200 à 220 px (`spacing.nav-width`), fond vert sapin. Le nom de l'appli en haut, l'état de la sauvegarde Drive en bas.
+- Menu fixe à gauche, 200 à 220 px (`spacing.nav-width`), fond vert sapin. Le nom de l'appli en haut. L'état de la sauvegarde Drive est dans la barre du haut (lot H), plus en bas du menu (lot C).
 - Zone de contenu : marges de 20 px en haut et 24 px sur les côtés, 14 à 16 px entre les blocs.
 - Écrans avec panneau de détail (plan, semis, fiche) : contenu principal à gauche, panneau de 260 à 340 px à droite (`spacing.side-panel`).
 - Le plan prend toute la place disponible, sans dépasser 600 px de haut à l'écran.

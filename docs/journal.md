@@ -552,3 +552,16 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 - Le fichier du dossier Drive passe au format 7 sans perte ; les espèces ajoutées par l'ami restent sans espacement.
 - Les espacements de départ (journal 219) avec l'ami, sur deux ou trois légumes qu'il connaît bien.
 - Le glisser-déposer à la vraie souris, sur une planche tournée.
+
+## Lot C · Version cadeau
+
+235. **Plan du lot, fait le 12 décembre 2026** d'après la feuille de route (section « Lot C ») :
+     - **C.1 Menu** : écrans pas finis masqués, état de la sauvegarde en bas du menu tranché ;
+     - **C.2 Guide et transfert** : guide d'une page, procédure de transfert du terrain du Drive de Julien vers celui de l'ami ;
+     - **C.3 Recette** : une semaine fictive sur un profil vierge, relecture avec la checklist WCAG 2.2, corrections ;
+     - **C.4 Fin du lot** : version 1.0.0, liste unique « À vérifier par Julien », documents.
+
+### Menu (étape C.1)
+
+236. **Écrans pas finis** (décision 3 du 2 décembre) : seule la Frise est encore un écran vide (lot 6c). Elle sort du menu (`hidden` dans `src/app/navigation.ts`, liste `menuItems`) mais garde son adresse `#/frise`, qui dit « Cet écran arrive avant l'été 2027 » au lieu de « au lot 6 » : l'ami ne connaît pas les lots. Les autres écrans sont finis pour ce qu'ils montrent ; les parties à venir (bilan en barres, export Excel) n'ont aucun bouton visible.
+237. **État de la sauvegarde en bas du menu : retiré** (option recommandée). La barre du haut (lot H) montre le même état, avec l'heure, « Sauvegarder maintenant » et le lien vers les réglages quand les données ne sont que dans le navigateur (R17). Deux zones `role="status"` annonçaient la même chose aux lecteurs d'écran. L'Accueil garde son encart détaillé. `DESIGN.md` (mise en page) suit.

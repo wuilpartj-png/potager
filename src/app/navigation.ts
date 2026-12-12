@@ -16,6 +16,8 @@ export interface NavItem {
   /** Menu label (from the mockup). */
   label: string;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  /** Screen not finished yet: kept out of the menu, still reachable by its address (lot C). */
+  hidden?: true;
 }
 
 /** Main menu, in the mockup's order. */
@@ -25,7 +27,10 @@ export const navItems: readonly NavItem[] = [
   { path: '/semis', label: 'Semis', icon: SowingIcon },
   { path: '/recoltes', label: 'Récoltes', icon: HarvestIcon },
   { path: '/rotations', label: 'Rotations', icon: RotationIcon },
-  { path: '/frise', label: 'Frise', icon: TimelineIcon },
+  { path: '/frise', label: 'Frise', icon: TimelineIcon, hidden: true },
   { path: '/catalogue', label: 'Catalogue', icon: CatalogueIcon },
   { path: '/reglages', label: 'Réglages', icon: SettingsIcon },
 ];
+
+/** Items shown in the menu: the finished screens only. */
+export const menuItems: readonly NavItem[] = navItems.filter((item) => !item.hidden);

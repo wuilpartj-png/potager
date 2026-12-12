@@ -1,6 +1,5 @@
 import { NavLink } from 'react-router';
-import { navItems } from './navigation.ts';
-import { SaveStatus } from './SaveStatus.tsx';
+import { menuItems } from './navigation.ts';
 
 export function Sidebar() {
   return (
@@ -15,7 +14,7 @@ export function Sidebar() {
         <span>Mon potager</span>
       </div>
       <ul className="sidebar__list">
-        {navItems.map(({ path, label, icon: Icon }) => (
+        {menuItems.map(({ path, label, icon: Icon }) => (
           <li key={path}>
             <NavLink to={path} end={path === '/'} className="sidebar__item">
               <Icon />
@@ -24,9 +23,6 @@ export function Sidebar() {
           </li>
         ))}
       </ul>
-      <div className="sidebar__footer">
-        <SaveStatus />
-      </div>
     </nav>
   );
 }

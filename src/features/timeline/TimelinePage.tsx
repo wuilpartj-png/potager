@@ -5,7 +5,7 @@ export function TimelinePage() {
     <PlaceholderPage
       title="Frise de la saison"
       description="Ici, tu verras chaque culture sur l'année : pépinière, période en place et récoltes."
-      delivery="au lot 6"
+      delivery="avant l'été 2027"
     />
   );
 }

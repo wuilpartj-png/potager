@@ -6,7 +6,7 @@ interface PlaceholderPageProps {
   title: string;
   /** What the screen will show, one short sentence. */
   description: string;
-  /** Delivery batch, e.g. "au lot 4" or "aux lots 3 et 4". */
+  /** When it comes, e.g. "avant l'été 2027" (the friend does not know the batches). */
   delivery: string;
 }
 
