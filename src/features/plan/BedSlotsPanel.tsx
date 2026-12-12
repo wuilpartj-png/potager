@@ -108,6 +108,7 @@ export function BedSlotsPanel({ bed, catalog, used, speciesId, onSpecies, busy, 
       <button
         type="button"
         className="veg-library__item"
+        title={s.name}
         draggable
         aria-pressed={s.id === speciesId}
         onDragStart={(event) => {
@@ -121,8 +122,8 @@ export function BedSlotsPanel({ bed, catalog, used, speciesId, onSpecies, busy, 
           setError(null);
         }}
       >
-        <VegetableIcon icon={s.icon} size={40} />
-        {s.name}
+        <VegetableIcon icon={s.icon} size={44} />
+        <span className="veg-library__name">{s.name}</span>
       </button>
   );
 

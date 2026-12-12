@@ -255,9 +255,9 @@ function PickDialog({ slot, catalog, busy, onPick, onCancel }: PickProps) {
         <ul className="veg-library pick-dialog__list" aria-label="Légume à planter">
           {list.map((s) => (
             <li key={s.id}>
-              <button type="button" className="veg-library__item" disabled={busy} onClick={() => onPick(s.id)}>
-                <VegetableIcon icon={s.icon} size={40} />
-                {s.name}
+              <button type="button" className="veg-library__item" title={s.name} disabled={busy} onClick={() => onPick(s.id)}>
+                <VegetableIcon icon={s.icon} size={44} />
+                <span className="veg-library__name">{s.name}</span>
               </button>
             </li>
           ))}

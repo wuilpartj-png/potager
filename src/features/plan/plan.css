@@ -1245,7 +1245,7 @@
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
   gap: var(--space-xs);
   max-height: 280px;
   overflow-y: auto;
@@ -1255,10 +1255,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: 2px;
   width: 100%;
-  min-height: 44px;
-  padding: var(--space-xs);
+  /* Every tile the same size: picture, then the name on two lines at most. */
+  height: 88px;
+  padding: var(--space-xs) 4px;
+  overflow: hidden;
   border: var(--border-width) solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -1266,6 +1269,21 @@
   font: var(--font-caption);
   text-align: center;
   cursor: grab;
+}
+
+.veg-library__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  font: var(--font-micro);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.veg-library__item[aria-pressed='true'] .veg-library__name {
+  font-weight: 700;
 }
 
 .veg-library__item[aria-pressed='true'] {
