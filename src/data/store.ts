@@ -104,12 +104,16 @@ export class DataStore {
   }
 
   async getPreferences(): Promise<Preferences> {
-    return (await this.db.settings.get(PREFERENCES_ID)) ?? defaultPreferences();
+    // Defaults first: a field added later is never missing.
+    const prefs = { ...defaultPreferences(), ...(await this.db.settings.get(PREFERENCES_ID)) };
+    // A damaged file must not open a strange season (R15).
+    if (prefs.openedSeason !== null && !Number.isInteger(prefs.openedSeason)) prefs.openedSeason = null;
+    return prefs;
   }
 
   async updatePreferences(patch: PreferencesPatch): Promise<void> {
     await this.commit([this.db.settings], async (now) => {
-      const current = (await this.db.settings.get(PREFERENCES_ID)) ?? defaultPreferences();
+      const current = await this.getPreferences();
       await this.db.settings.put({ ...current, ...patch, id: PREFERENCES_ID, updatedAt: now });
     });
   }

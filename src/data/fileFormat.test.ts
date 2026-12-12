@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sowingBatchV4 } from './migrations.ts';
+import { settingsV5, sowingBatchV4 } from './migrations.ts';
 import {
   CURRENT_FORMAT_VERSION,
   FileFormatError,
@@ -44,7 +44,7 @@ describe('potager.json format', () => {
   it('writes the app name, the format version and every table', () => {
     const file = JSON.parse(serialize(emptySnapshot(), changedAt, '0.2.0'));
     expect(file.app).toBe('mon-potager');
-    expect(file.formatVersion).toBe(4);
+    expect(file.formatVersion).toBe(5);
     expect(file.changedAt).toBe('2026-12-01T14:02:00.000Z');
     expect(Object.keys(file.data)).toEqual([...DATA_TABLES]);
   });
@@ -143,6 +143,15 @@ describe('potager.json format', () => {
     // A batch already in format 4 is left as it is.
     const v4 = { ...batch, place: 'outdoors', container: 'plugs', toTransplant: false };
     expect(sowingBatchV4(v4)).toEqual(v4);
+  });
+
+  it('reads a version 4 file: the preferences get no season opened ahead of time', () => {
+    const prefs = { id: 'preferences', updatedAt: 1, defaultUnit: 'kg', frostEnd: '05-15', weeklyBackup: true, backupsToKeep: 8 };
+    const parsed = parse(fileText({ formatVersion: 4, data: { settings: [prefs] } }));
+    expect(parsed.data.settings[0]).toEqual({ ...prefs, openedSeason: null });
+    // Preferences already in format 5 are left as they are.
+    const v5 = { ...prefs, openedSeason: 2027 };
+    expect(settingsV5(v5)).toEqual(v5);
   });
 
   it('refuses an older file when a migration step is missing', () => {

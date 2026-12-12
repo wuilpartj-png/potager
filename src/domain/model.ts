@@ -1,5 +1,5 @@
 /**
- * Data model (docs/cahier-des-charges.md › Modèle de données), file format 4 (src/data/fileFormat.ts).
+ * Data model (docs/cahier-des-charges.md › Modèle de données), file format 5 (src/data/fileFormat.ts).
  * Pure types and defaults: no React, no Dexie.
  *
  * Every object has a unique id and a modification date, to prepare the PC/phone sync of V2.
@@ -251,6 +251,8 @@ export interface Preferences extends Entity {
   weeklyBackup: boolean;
   /** Number of weekly copies kept. */
   backupsToKeep: number;
+  /** R15: season opened ahead of time with "Ouvrir la saison" (file format 5); null = the year of today. */
+  openedSeason: number | null;
 }
 
 export const PREFERENCES_ID = 'preferences';
@@ -263,6 +265,7 @@ export function defaultPreferences(): Preferences {
     frostEnd: '05-15',
     weeklyBackup: true,
     backupsToKeep: 8,
+    openedSeason: null,
   };
 }
 

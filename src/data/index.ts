@@ -2,6 +2,8 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { liveQuery } from 'dexie';
 import { followGarden, recutBeds, splitGarden } from '../domain/beds.ts';
 import { defaultCatalog } from '../domain/catalog.ts';
+import { currentSeason } from '../domain/season.ts';
+import { todayIso } from '../domain/sowing.ts';
 import {
   TERRAIN_ID,
   emptyTerrain,
@@ -38,6 +40,7 @@ import { exportFileName, exportText, restoreCopy, type RestoreResult } from './r
 import { PictureStore, pictureFileName } from './pictures.ts';
 import { PlanHistory } from './planData.ts';
 import { DataStore, type PreferencesPatch } from './store.ts';
+import * as seasonData from './seasonData.ts';
 import { FolderSync, type SyncStatus } from './sync.ts';
 
 /**
@@ -117,6 +120,15 @@ export function usePreferences(): Preferences | undefined {
 export function updatePreferences(patch: PreferencesPatch): Promise<void> {
   return dataStore.updatePreferences(patch);
 }
+
+/** R15: the season the app works on (the one opened ahead of time, or the year of today); undefined while loading. */
+export function useCurrentSeason(): number | undefined {
+  const prefs = usePreferences();
+  return prefs && currentSeason(prefs.openedSeason, todayIso());
+}
+
+/** R15 "Ouvrir la saison": the crops of endIds end on 31 December. Returns how many ended. */
+export const openSeason = (season: number, endIds: Id[]) => seasonData.openSeason(dataStore, season, endIds, todayIso());
 
 export interface Catalog {
   families: Family[];

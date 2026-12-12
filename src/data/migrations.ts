@@ -81,6 +81,11 @@ export function sowingBatchV4(row: Row): Row {
   };
 }
 
+/** Version 5: the preferences remember the season opened ahead of time (lot 6b, R15). */
+export function settingsV5(row: Row): Row {
+  return row.id !== 'preferences' || 'openedSeason' in row ? row : { ...row, openedSeason: null };
+}
+
 function mapRows(data: Row, table: string, change: (row: Row, index: number) => Row): unknown {
   const rows = data[table];
   return Array.isArray(rows) ? rows.map((row: unknown, i) => (isObject(row) ? change(row, i) : row)) : rows;
@@ -96,4 +101,5 @@ export const FILE_MIGRATIONS: Readonly<Record<number, (data: Row) => Row>> = {
     gardens: mapRows(data, 'gardens', gardenV3),
   }),
   3: (data) => ({ ...data, sowingBatches: mapRows(data, 'sowingBatches', sowingBatchV4) }),
+  4: (data) => ({ ...data, settings: mapRows(data, 'settings', settingsV5) }),
 };

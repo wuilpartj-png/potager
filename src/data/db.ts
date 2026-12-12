@@ -1,6 +1,6 @@
 import { Dexie, type Table } from 'dexie';
 import type { Id } from '../domain/model.ts';
-import { decorV3, gardenV3, sowingBatchV4, speciesV2, terrainV3 } from './migrations.ts';
+import { decorV3, gardenV3, settingsV5, sowingBatchV4, speciesV2, terrainV3 } from './migrations.ts';
 import { DATA_TABLES, type DataRows } from './schema.ts';
 
 /** Browser-only state, never written to potager.json (folder handle, save dates). */
@@ -10,7 +10,7 @@ export interface LocalRecord {
 }
 
 /**
- * IndexedDB database (Dexie). Version 4 of the browser schema.
+ * IndexedDB database (Dexie). Version 5 of the browser schema.
  * The browser schema version is independent from the file format version (fileFormat.ts).
  * Screens never use it directly: they go through DataStore (store.ts).
  */
@@ -61,6 +61,10 @@ export class PotagerDatabase extends Dexie {
     this.version(4)
       .stores({})
       .upgrade((tx) => replaceRows(tx.table('sowingBatches'), (row) => sowingBatchV4(row)));
+    // Version 5 (file format 5): the preferences get the season opened ahead of time.
+    this.version(5)
+      .stores({})
+      .upgrade((tx) => replaceRows(tx.table('settings'), (row) => settingsV5(row)));
   }
 
   dataTables(): Table[] {

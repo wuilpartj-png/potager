@@ -49,6 +49,18 @@ describe('PotagerDatabase', () => {
     expect(await upgraded.sowingBatches.get('lot-1')).toMatchObject({ place: 'indoors', container: 'pots', toTransplant: true });
     await upgraded.delete();
   });
+
+  it('gives no opened season to the preferences of a version 4 browser', async () => {
+    const name = `test-${crypto.randomUUID()}`;
+    const old = new Dexie(name);
+    old.version(4).stores({ settings: 'id' });
+    await old.table('settings').put({ id: 'preferences', updatedAt: 1, defaultUnit: 'pieces', frostEnd: '05-15', weeklyBackup: true, backupsToKeep: 8 });
+    old.close();
+
+    const upgraded = new PotagerDatabase(name);
+    expect(await upgraded.settings.get('preferences')).toMatchObject({ defaultUnit: 'pieces', openedSeason: null });
+    await upgraded.delete();
+  });
 });
 
 describe('DataStore', () => {
