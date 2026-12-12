@@ -435,3 +435,39 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* One line per vegetable: its four periods on four thin lanes, top to bottom in the legend's order. */
+.gantt__bar--lane {
+  height: 8px;
+  transform: none;
+}
+
+.gantt__legend--periods {
+  margin: 0;
+}
+
+.gantt__advice .gantt__name {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.gantt__remove {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: var(--font-caption);
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.gantt__unknown {
+  position: absolute;
+  top: 50%;
+  left: var(--space-xs);
+  transform: translateY(-50%);
+}

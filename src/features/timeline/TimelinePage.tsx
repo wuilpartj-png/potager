@@ -54,9 +54,9 @@ export function TimelinePage() {
   const view: View = params.get('vue') === 'calendrier' ? 'calendrier' : 'frise';
   const [year, setYear] = useState<number | null>(null);
   const shownYear = year ?? season;
-  const selected = params.get('legume');
-  function select(speciesId: string | null) {
-    setParams(speciesId ? { legume: speciesId } : {}, { replace: true });
+  const selected = (params.get('legume') ?? '').split(',').filter(Boolean);
+  function select(ids: string[]) {
+    setParams(ids.length > 0 ? { legume: ids.join(',') } : {}, { replace: true });
   }
 
   const head = (
@@ -98,7 +98,7 @@ export function TimelinePage() {
       )}
       {view === 'frise' ? (
         <Gantt
-          rows={timelineRows(data, shownYear, today).filter((r) => !selected || r.speciesId === selected)}
+          rows={timelineRows(data, shownYear, today).filter((r) => selected.length === 0 || (r.speciesId !== null && selected.includes(r.speciesId)))}
           species={[...catalog.species].sort(byName)}
           families={catalog.families}
           selected={selected}
@@ -133,9 +133,9 @@ interface GanttProps {
   rows: TimelineRow[];
   species: Species[];
   families: Family[];
-  /** Species whose advised periods are shown, and whose crops alone are listed. */
-  selected: string | null;
-  onSelect: (speciesId: string | null) => void;
+  /** Species whose advised periods are shown, one line each, and whose crops alone are listed. */
+  selected: string[];
+  onSelect: (speciesIds: string[]) => void;
   year: number;
   today: IsoDate;
   frostEnd: string;
@@ -150,9 +150,9 @@ function Gantt({ rows, species, families, selected, onSelect, year, today, frost
   const frost = `${year}-${frostEnd}`;
   const showToday = today.startsWith(String(year));
   const month = (m: number) => `${year}-${String(m).padStart(2, '0')}-01`;
-  const chosen = species.find((s) => s.id === selected);
-  const chosenColor = chosen ? (families.find((f) => f.id === chosen.familyId)?.colorKey ?? 'unknown') : 'unknown';
-  const periods = chosen ? growingPeriods(chosen.id) : null;
+  const chosen = selected.flatMap((id) => species.filter((s) => s.id === id));
+  const colorOf = (s: Species) => families.find((f) => f.id === s.familyId)?.colorKey ?? 'unknown';
+  const add = (id: string) => onSelect(selected.includes(id) ? selected : [...selected, id]);
   const ticks = (
     <>
       {MONTHS.map((m, i) => (
@@ -169,9 +169,9 @@ function Gantt({ rows, species, families, selected, onSelect, year, today, frost
         </Stepper>
         <label className="gantt__pick">
           Légume
-          <select className="input" value={selected ?? ''} onChange={(e) => onSelect(e.target.value || null)}>
-            <option value="">Tous les légumes</option>
-            {species.map((s) => (
+          <select className="input" value="" onChange={(e) => e.target.value && add(e.target.value)}>
+            <option value="">Ajouter un légume</option>
+            {species.filter((s) => !selected.includes(s.id)).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
@@ -192,56 +192,73 @@ function Gantt({ rows, species, families, selected, onSelect, year, today, frost
                 ))}
               </span>
             </div>
-            {chosen && (
-              <section className={`gantt__advice family family--${chosenColor}`} aria-label={`Périodes conseillées pour ${chosen.name}`}>
+            {chosen.length > 0 && (
+              <section className="gantt__advice" aria-label="Périodes conseillées">
                 <div className="gantt__advice-head">
-                  <h3>Périodes conseillées : {chosen.name}</h3>
-                  <button type="button" className="button button--small" onClick={() => onSelect(null)}>
+                  <h3>Périodes conseillées</h3>
+                  <ul className="gantt__legend gantt__legend--periods" aria-label="Légende des périodes">
+                    {PERIOD_KINDS.map((kind) => (
+                      <li key={kind}>
+                        <span className={`gantt__swatch gantt__bar--${kind}`} aria-hidden="true" />
+                        {PERIOD_LABELS[kind]}
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" className="button button--small" onClick={() => onSelect([])}>
                     Voir tous les légumes
                   </button>
                 </div>
-                {periods ? (
-                  <ul className="gantt__rows">
-                    {PERIOD_KINDS.map((kind) => (
-                      <li key={kind} className="gantt__row">
+                <ul className="gantt__rows">
+                  {chosen.map((s) => {
+                    const periods = growingPeriods(s.id);
+                    return (
+                      <li key={s.id} className={`gantt__row family family--${colorOf(s)}`}>
                         <span className="gantt__name">
-                          <strong>{PERIOD_LABELS[kind]}</strong>
-                          <span className="caption">
-                            {periods[kind].length === 0 ? 'Pas pour ce légume' : periods[kind].map((r) => rangeLabel(r, MONTHS)).join(', ')}
-                          </span>
+                          <strong>{s.name}</strong>
+                          <button type="button" className="gantt__remove" onClick={() => onSelect(selected.filter((id) => id !== s.id))} aria-label={`Retirer ${s.name}`}>
+                            Retirer
+                          </button>
                         </span>
                         <span className="gantt__track">
                           {ticks}
-                          {periods[kind].map((r) => (
-                            <span
-                              key={r.from}
-                              className={`gantt__bar gantt__bar--${kind}`}
-                              style={{ left: left(month(r.from)), width: width(month(r.from), lastOfMonth(month(r.to))) }}
-                              title={`${PERIOD_LABELS[kind]} : ${rangeLabel(r, MONTHS)}`}
-                            />
-                          ))}
+                          {periods ? (
+                            PERIOD_KINDS.map((kind, lane) =>
+                              periods[kind].map((r) => (
+                                <span
+                                  key={`${kind}-${r.from}`}
+                                  className={`gantt__bar gantt__bar--lane gantt__bar--${kind}`}
+                                  style={{ top: 4 + lane * 10, left: left(month(r.from)), width: width(month(r.from), lastOfMonth(month(r.to))) }}
+                                  title={`${PERIOD_LABELS[kind]} : ${rangeLabel(r, MONTHS)}`}
+                                >
+                                  <span className="visually-hidden">
+                                    {PERIOD_LABELS[kind]} : {rangeLabel(r, MONTHS)}.
+                                  </span>
+                                </span>
+                              )),
+                            )
+                          ) : (
+                            <span className="gantt__unknown caption">Pas de périodes connues pour ce légume ajouté à ton catalogue.</span>
+                          )}
                           <span className="gantt__frost" style={{ left: left(frost) }} aria-hidden="true" />
                           {showToday && <span className="gantt__today" style={{ left: left(today) }} aria-hidden="true" />}
                         </span>
                       </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="hint">Pas de périodes connues pour ce légume ajouté à ton catalogue.</p>
-                )}
-                {periods && <p className="caption">{PERIODS_SOURCE}</p>}
-                <h3>Tes cultures de {chosen.name.toLowerCase()} en {year}</h3>
+                    );
+                  })}
+                </ul>
+                <p className="caption">{PERIODS_SOURCE}</p>
+                <h3>Tes cultures de ces légumes en {year}</h3>
               </section>
             )}
             {rows.length === 0 ? (
-              <p className="hint">{chosen ? `Aucune culture de ce légume en ${year}.` : `Aucune culture en ${year}.`}</p>
+              <p className="hint">{chosen.length > 0 ? `Aucune culture de ces légumes en ${year}.` : `Aucune culture en ${year}.`}</p>
             ) : (
             <ul className="gantt__rows">
               {rows.map((row) => (
                 <li key={row.id} className={`gantt__row family family--${row.colorKey}`}>
                   <span className="gantt__name">
-                    {row.speciesId && !chosen ? (
-                      <button type="button" className="gantt__name-button" onClick={() => onSelect(row.speciesId)} title="Voir les périodes de ce légume">
+                    {row.speciesId && !selected.includes(row.speciesId) ? (
+                      <button type="button" className="gantt__name-button" onClick={() => add(row.speciesId ?? '')} title="Voir les périodes de ce légume">
                         {row.name}
                       </button>
                     ) : (
