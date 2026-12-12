@@ -672,9 +672,112 @@
   grid-template-columns: minmax(0, 1fr) 300px;
 }
 
+/* Cultiver: the page fits the screen; the plan, the bed close-up and the right panel scroll on their own. */
+.app__main:has(.plan-layout--cultivate) {
+  height: 100vh;
+  min-height: 560px;
+}
+
+.app__main:has(.plan-layout--cultivate) > .plan-page {
+  flex: 1;
+  min-height: 0;
+}
+
+.plan-layout--cultivate {
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+
+.plan-layout--cultivate .plan-center {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: 0;
+}
+
+.plan-layout--cultivate .plan-center .plan-canvas {
+  flex: 1;
+  height: auto;
+  min-height: 240px;
+}
+
+.plan-layout--cultivate .bed-closeup {
+  flex: none;
+  max-height: 48%;
+  overflow-y: auto;
+  animation: bed-closeup-unfold 220ms ease-out;
+}
+
+@keyframes bed-closeup-unfold {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plan-layout--cultivate .bed-closeup {
+    animation: none;
+  }
+}
+
+.plan-panel--scroll {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.plan-panel[hidden] {
+  display: none;
+}
+
+.plan-layout--folded {
+  grid-template-columns: minmax(0, 1fr) 44px;
+}
+
+.plan-panel__fold {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xxs);
+  min-height: 44px;
+  margin: calc(-1 * var(--space-xs)) calc(-1 * var(--space-xs)) calc(-1 * var(--space-md)) 0;
+  padding: 0 var(--space-xs);
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  font: var(--font-label-strong);
+  cursor: pointer;
+}
+
+.plan-panel__unfold {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: var(--space-sm);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+
+.plan-panel__fold:focus-visible,
+.plan-panel__unfold:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 @media (max-width: 900px) {
-  .plan-layout--cultivate {
+  .plan-layout--cultivate,
+  .plan-layout--folded {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app__main:has(.plan-layout--cultivate) {
+    height: auto;
   }
 }
 

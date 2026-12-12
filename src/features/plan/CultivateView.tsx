@@ -14,6 +14,7 @@ import { SHARE_LABELS, UNSPECIFIED_VARIETY, isIsoDate, overPlacing, plantsOf, to
 import { pointInPolygon, rectangleCorners, type Box, type Point } from '../../plan-engine/geometry.ts';
 import { PlanCanvas, type DragHandler, type PlanCanvasHandle } from '../../plan-engine/PlanCanvas.tsx';
 import { Banner } from '../../ui/Banner.tsx';
+import { ChevronIcon } from '../../ui/icons.tsx';
 import { parseCount } from '../sowing/BatchDialogs.tsx';
 import { BedHead, BedHistory, CropBedPanel, plantingName } from './CropBedPanel.tsx';
 import { PlanDrawing } from './PlanDrawing.tsx';
@@ -54,6 +55,8 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
   const canvas = useRef<PlanCanvasHandle>(null);
   const [placing, setPlacing] = useState<Placing | null>(null);
   const [selectedId, setSelectedId] = useState<Id | null>(null);
+  /** The right panel folded to a thin strip, to see more of the plan. */
+  const [folded, setFolded] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   /** The bed of "Ajouter une culture ici", chosen again once the crop is. */
   const [bedForDialog, setBedForDialog] = useState<Id | null>(null);
@@ -329,7 +332,7 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
   const bedPlantings = lineage ? growing.plantings.filter((p) => lineage.has(p.bedId)) : [];
 
   return (
-    <div className="plan-layout plan-layout--cultivate">
+    <div className={folded ? 'plan-layout plan-layout--cultivate plan-layout--folded' : 'plan-layout plan-layout--cultivate'}>
       <div className="plan-center">
         <div className="plan-hint" role="status">
           {placing ? (
@@ -411,7 +414,17 @@ export function CultivateView({ plan, box, background, backgroundUrl, addRequest
         )}
       </div>
 
-      <aside className="plan-panel card" aria-label="Planche choisie">
+      {folded && (
+        <button type="button" className="plan-panel__unfold" aria-expanded="false" aria-controls="cultivate-panel" title="Déplier le panneau" onClick={() => setFolded(false)}>
+          <ChevronIcon style={{ transform: 'rotate(180deg)' }} />
+          <span className="visually-hidden">Déplier le panneau</span>
+        </button>
+      )}
+      <aside id="cultivate-panel" className="plan-panel plan-panel--scroll card" aria-label="Planche choisie" hidden={folded}>
+        <button type="button" className="plan-panel__fold" aria-expanded="true" aria-controls="cultivate-panel" onClick={() => setFolded(true)}>
+          Replier
+          <ChevronIcon />
+        </button>
         {notice && <Banner tone="ok">{notice}</Banner>}
         {plan.beds.length > 0 && (
           <label className="field">

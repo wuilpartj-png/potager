@@ -620,6 +620,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 264. **Bons et mauvais voisins** (demande de Julien, 12 décembre 2026) : en mode Cultiver, un légume choisi dans la bibliothèque ou cliqué sur la planche en grand montre, à droite, ses bons voisins (à glisser comme la bibliothèque), ceux absents du catalogue par leur nom (basilic, œillet d'Inde, capucine, aneth), et ceux à tenir éloignés avec la raison. Sur la planche, deux légumes qui ne s'entendent pas sont entourés de rouge en pointillé, et la raison est écrite sous la planche ; la pose d'un mauvais voisin ajoute un avertissement au message. L'appli prévient, elle n'interdit pas (R3). Voisinage = même planche (plus simple que la distance entre plants). Table dans `src/domain/companions.ts`, par clé d'icône du catalogue de départ : une espèce ajoutée par l'ami n'a pas d'associations. Source : tables usuelles des guides de jardinage français. Pas de changement de format.
 
+265. **Cultiver, retouches d'affichage** (demandes de Julien, 12 décembre 2026) : liste « En place » compacte (image, nom, date, trois boutons-icônes avec info-bulle) ; planche en grand tournée comme sur le plan, plus en miroir ; cases de la bibliothèque toutes de la même taille (3 colonnes, nom sur deux lignes au plus) ; en mode Cultiver, la page tient dans l'écran : le panneau de droite défile seul et se replie (« Replier », bande pour le déplier), et la planche choisie se déplie sous le plan, qui rétrécit d'autant. Sous 900 px de large, la page reprend son défilement normal.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.1.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.
