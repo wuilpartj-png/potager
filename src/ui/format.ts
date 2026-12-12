@@ -15,6 +15,14 @@ export function formatSavedTime(at: number, now: number = Date.now()): string {
   return `le ${firstOfMonth(date.toLocaleDateString(LOCALE, options))} à ${time}`;
 }
 
+/** "le 12/12 à 15:04", for the top bar (lot H). */
+export function formatShortSavedTime(at: number): string {
+  const date = new Date(at);
+  const day = date.toLocaleDateString(LOCALE, { day: '2-digit', month: '2-digit' });
+  const time = date.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
+  return `le ${day} à ${time}`;
+}
+
 /** "Lundi 23 novembre 2026". */
 export function formatLongDate(at: number): string {
   const text = new Date(at).toLocaleDateString(LOCALE, {

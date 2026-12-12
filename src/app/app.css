@@ -148,6 +148,72 @@
   flex: none;
 }
 
+/* Top bar (lot H): season and date, save state and "Sauvegarder maintenant", on the right. */
+.topbar {
+  margin: calc(-1 * var(--space-md)) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-sm) var(--space-lg);
+  font: var(--font-label);
+  color: var(--color-text-muted);
+}
+
+.topbar p {
+  margin: 0;
+}
+
+.topbar__today {
+  color: var(--color-text);
+}
+
+.topbar__save,
+.topbar__state,
+.topbar__settings-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.topbar__save {
+  gap: var(--space-md);
+}
+
+.topbar__settings-link {
+  min-height: var(--control-height);
+  padding: 0 12px;
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.topbar__settings-link:hover {
+  background: var(--color-surface-muted);
+}
+
+.topbar svg {
+  flex: none;
+}
+
+.topbar__spinner {
+  animation: topbar-spin 1s linear infinite;
+}
+
+@keyframes topbar-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* No movement: the words "Enregistrement en cours…" are enough. */
+@media (prefers-reduced-motion: reduce) {
+  .topbar__spinner {
+    animation: none;
+  }
+}
+
 /* Below 820 px: the menu goes above the content. */
 @media (max-width: 820px) {
   .app {

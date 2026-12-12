@@ -131,3 +131,23 @@ export function InfoIcon(props: IconProps) {
     </Icon>
   );
 }
+
+/** Top bar (lot H): save to the folder. */
+export function CloudSaveIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M6 15.5H5.2a3.7 3.7 0 0 1-.4-7.4 5 5 0 0 1 9.7 1.1h.3a3.2 3.2 0 0 1 0 6.3H14" />
+      <path d="M10 16.5V10.5M7.6 12.8 10 10.4l2.4 2.4" />
+    </Icon>
+  );
+}
+
+/** Top bar (lot H): turns while potager.json is being written. */
+export function SyncIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <path d="M16 10a6 6 0 0 1-10.4 4.1M4 10a6 6 0 0 1 10.4-4.1" />
+      <path d="M14.6 2.8v3.3h-3.3M5.4 17.2v-3.3h3.3" />
+    </Icon>
+  );
+}

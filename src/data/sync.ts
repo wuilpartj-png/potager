@@ -32,6 +32,8 @@ export interface SyncStatus {
   lastSavedAt: number | null;
   /** Some changes are not in potager.json yet. */
   pending: boolean;
+  /** potager.json is being read or written right now (top bar animation, lot H). */
+  saving: boolean;
   /** Size of potager.json in bytes, when known. */
   fileSize: number | null;
   /** What went wrong, for the user (mode "error"). */
@@ -65,12 +67,15 @@ export class FolderSync {
   private reconciled = false;
   private timer: ReturnType<typeof setTimeout> | null = null;
   private queue: Promise<unknown> = Promise.resolve();
+  /** File operations queued or running (status.saving). */
+  private running = 0;
   private readonly listeners = new Set<() => void>();
   private status: SyncStatus = {
     mode: 'starting',
     folderName: null,
     lastSavedAt: null,
     pending: false,
+    saving: false,
     fileSize: null,
     message: null,
   };
@@ -157,7 +162,12 @@ export class FolderSync {
   /** One file operation at a time; an unexpected failure shows the write error. */
   private enqueue(task: () => Promise<void>): Promise<void> {
     const run = () => task().catch((error: unknown) => this.fail(error, MESSAGES.write));
-    const next = this.queue.then(run, run);
+    this.running++;
+    this.update({ saving: true });
+    const next = this.queue.then(run, run).finally(() => {
+      this.running--;
+      if (this.running === 0) this.update({ saving: false });
+    });
     this.queue = next.catch(() => {});
     return next;
   }

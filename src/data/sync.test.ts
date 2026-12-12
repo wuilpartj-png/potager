@@ -50,6 +50,21 @@ describe('FolderSync', () => {
     expect(sync.getStatus().fileSize).toBeGreaterThan(0);
   });
 
+  it('says it is saving while it writes the file, then gives the time of the save (lot H)', async () => {
+    let now = 1_000;
+    sync = new FolderSync(store, { appVersion: 'test', delayMs: DELAY, now: () => now });
+    await sync.connect(folder);
+    now = 5_000;
+    const seen: boolean[] = [];
+    const unsubscribe = sync.subscribe(() => seen.push(sync.getStatus().saving));
+    const saving = sync.saveNow();
+    expect(sync.getStatus().saving).toBe(true);
+    await saving;
+    unsubscribe();
+    expect(seen[0]).toBe(true);
+    expect(sync.getStatus()).toMatchObject({ saving: false, lastSavedAt: 5_000 });
+  });
+
   it('writes a change to the file a few seconds later, once for several quick changes', async () => {
     await sync.connect(folder);
     const writesAfterConnect = folder.writes;

@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { formatDay, formatLongDate, formatMeters, formatSavedTime, formatSize, parseDecimal, plural } from './format.ts';
+import { formatDay, formatLongDate, formatMeters, formatSavedTime, formatShortSavedTime, formatSize, parseDecimal, plural } from './format.ts';
 
 const at = (text: string) => new Date(text).getTime();
+
+describe('formatShortSavedTime', () => {
+  it('gives day, month and time, as in the top bar', () => {
+    expect(formatShortSavedTime(new Date(2026, 11, 12, 15, 4).getTime())).toBe('le 12/12 à 15:04');
+    expect(formatShortSavedTime(new Date(2027, 0, 3, 8, 30).getTime())).toBe('le 03/01 à 08:30');
+  });
+});
 
 describe('formatSavedTime', () => {
   const now = at('2026-12-01T20:30:00');
