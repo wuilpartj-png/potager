@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { lineLength, lineMiddle } from '../../domain/decor.ts';
+import { decorType, lineLength, lineMiddle } from '../../domain/decor.ts';
 import type { DecorItem, DecorKind, Point } from '../../domain/model.ts';
 import { Dimension } from '../../plan-engine/Dimension.tsx';
 import { boundsOf } from '../../plan-engine/geometry.ts';
@@ -127,6 +127,24 @@ function DecorShape({ item, px, selected, editable }: { item: DecorItem; px: num
         />
       )}
     </g>
+  );
+}
+
+/** A small drawing of a library item, the same as on the plan (DecorLibrary). Long items show a piece of 3 times their width. */
+export function DecorThumbnail({ kind, size = 24 }: { kind: DecorKind; size?: number }) {
+  const shape = decorType(kind)?.shape;
+  if (!shape || (shape.kind !== 'circle' && shape.kind !== 'rect')) return null;
+  const h = shape.kind === 'circle' ? 2 * shape.radius : shape.height;
+  const w = shape.kind === 'circle' ? h : Math.min(shape.width, 3 * h);
+  const side = Math.max(w, h) * 1.2;
+  return (
+    <svg className="decor-thumbnail" width={size} height={size} viewBox={`${f(-side / 2)} ${f(-side / 2)} ${f(side)} ${f(side)}`} aria-hidden="true" focusable="false">
+      {shape.kind === 'circle' ? (
+        <Round kind={kind} r={shape.radius} shadow={shadowOffset(0)} px={side / size} />
+      ) : (
+        <Block kind={kind} w={w} h={h} shadow={shadowOffset(0)} />
+      )}
+    </svg>
   );
 }
 

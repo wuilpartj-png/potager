@@ -596,6 +596,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 250. **Ombres sans filtre ni dégradé** : copie de la silhouette décalée (`plan.shadow` à 22 %), dans la même direction quelle que soit la rotation de l'objet. Raison : svg2pdf.js ne garde pas les filtres ; l'export PDF a été vérifié avec tous les types posés.
 251. **L'abri passe du gris au bois** (validé par Julien avec la maquette). Le token `plan.shed` n'est plus utilisé (gardé dans DESIGN.md et tokens.css pour ne rien casser) ; la vignette de l'abri dans la bibliothèque passe aussi en `plan.wood`. 24 tokens `plan.*` ajoutés (DESIGN.md puis tokens.css), aucun texte sur ces couleurs, donc aucun nouveau couple de contraste.
 
+252. **Vignettes de la bibliothèque au même style que le plan** (demande de Julien, 12 décembre 2026) : chaque vignette est un petit dessin fait par les mêmes formes que le plan (`DecorThumbnail`), donc elles restent identiques si le rendu change. Une haie ou une allée montre un morceau de 3 fois sa largeur. Zone de potager et planche seule gardent leur vignette. Les règles `.decor-swatch--*` du décor dans `plan.css` ne servent plus, elles seront retirées quand `plan.css` ne sera plus en cours de modification par une autre session.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.0.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.

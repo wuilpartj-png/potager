@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { searchDecor } from '../../domain/decor.ts';
 import type { DecorKind } from '../../domain/model.ts';
+import { DecorThumbnail } from './DecorLayer.tsx';
 
 /** Type of the data dragged from the library onto the plan. */
 export const DECOR_DRAG_TYPE = 'application/x-potager-decor';
@@ -69,7 +70,11 @@ export function DecorLibrary({ placing, onPlace }: Props) {
                 }}
                 onClick={() => onPlace(placing === entry.kind ? null : entry.kind)}
               >
-                <span className={`decor-swatch decor-swatch--${entry.kind}`} aria-hidden="true" />
+                {entry.kind === 'garden' || entry.kind === 'bed' ? (
+                  <span className={`decor-swatch decor-swatch--${entry.kind}`} aria-hidden="true" />
+                ) : (
+                  <DecorThumbnail kind={entry.kind} />
+                )}
                 {entry.label}
               </button>
             ))}
