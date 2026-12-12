@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'react';
-import { Picto } from '../../assets/pictos.tsx';
+import { HomeIcon } from '../../ui/icons.tsx';
 import { Link } from 'react-router';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { useCatalog, useGrowing, useHarvests, usePlan, type Plan } from '../../data/index.ts';
@@ -45,7 +45,7 @@ export function HomePage() {
     <div className="home">
       <div className="home__head">
         <h1 tabIndex={-1} className="page-title">
-        <Picto name="home" size={40} />
+        <HomeIcon size={28} />
         Au potager
       </h1>
         <span className="home__date">{formatLongDate(Date.now())}</span>
@@ -79,17 +79,14 @@ function Counters({ summary, rows, season }: { summary: HomeSummary; rows: Harve
   return (
     <div className="home-counters">
       <Link to="/semis" className="home-counter home-counter--to-transplant">
-        <Picto name="transplant" size={48} className="home-counter__picto" />
         <span className="home-counter__value">{toTransplant}</span>
         <span className="home-counter__label">{toTransplant > 1 ? 'lots à repiquer' : 'lot à repiquer'}</span>
       </Link>
       <Link to="/semis" className="home-counter home-counter--ready">
-        <Picto name="ready" size={48} className="home-counter__picto" />
         <span className="home-counter__value">{ready}</span>
         <span className="home-counter__label">{ready > 1 ? 'lots prêts à planter' : 'lot prêt à planter'}</span>
       </Link>
       <Link to="/plan?mode=cultiver" className="home-counter home-counter--in-place">
-        <Picto name="in-place" size={48} className="home-counter__picto" />
         <span className="home-counter__value">{inPlace}</span>
         <span className="home-counter__label">{inPlace > 1 ? 'cultures en place' : 'culture en place'}</span>
       </Link>
@@ -121,7 +118,6 @@ function HarvestCounter({ rows, season }: { rows: HarvestRow[]; season: number }
   }
   return (
     <Link to={`/recoltes?saison=${season}`} className="home-counter home-counter--harvests">
-      <Picto name="harvest" size={48} className="home-counter__picto" />
       <span className="home-counter__value">{value}</span>
       <span className="home-counter__label">
         {label}

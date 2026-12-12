@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Picto } from '../../assets/pictos.tsx';
+import { HarvestIcon } from '../../ui/icons.tsx';
 import { Link, useSearchParams } from 'react-router';
 import { deleteHarvest, useCatalog, useGrowing, useHarvests } from '../../data/index.ts';
 import {
@@ -83,7 +83,7 @@ export function HarvestsPage() {
     <div className="harvests">
       <div className="harvests__head">
         <h1 tabIndex={-1} className="page-title">
-        <Picto name="harvest" size={40} />
+        <HarvestIcon size={28} />
         Récoltes
       </h1>
         <label className="field-inline">

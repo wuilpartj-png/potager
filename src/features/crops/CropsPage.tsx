@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
-import { Picto } from '../../assets/pictos.tsx';
+import { CatalogueIcon } from '../../ui/icons.tsx';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCatalog } from '../../data/index.ts';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
@@ -59,7 +59,7 @@ export function CropsPage() {
     <div className="catalog">
       <div className="catalog__head">
         <h1 tabIndex={-1} className="page-title">
-        <Picto name="catalogue" size={40} />
+        <CatalogueIcon size={28} />
         Catalogue des plantes
       </h1>
         <input

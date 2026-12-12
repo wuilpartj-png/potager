@@ -1,5 +1,5 @@
 import { usePageTitle } from '../../ui/usePageTitle.ts';
-import { Picto } from '../../assets/pictos.tsx';
+import { SettingsIcon } from '../../ui/icons.tsx';
 import { BackupsCard } from './BackupsCard.tsx';
 import { PreferencesCard } from './PreferencesCard.tsx';
 import { SeasonCard } from './SeasonCard.tsx';
@@ -11,7 +11,7 @@ export function SettingsPage() {
   return (
     <>
       <h1 tabIndex={-1} className="page-title">
-        <Picto name="settings" size={40} />
+        <SettingsIcon size={28} />
         Réglages
       </h1>
       <div className="card-grid">

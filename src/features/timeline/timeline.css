@@ -374,3 +374,64 @@
     min-height: 0;
   }
 }
+
+/* Advised periods of one vegetable (journal 268), above its own crops, on the same months. */
+.gantt__pick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font: var(--font-label);
+}
+
+.gantt__pick select {
+  min-height: 44px;
+}
+
+.gantt__advice {
+  padding: var(--space-sm) 0;
+}
+
+.gantt__advice h3 {
+  margin: var(--space-sm) 0;
+  font: var(--font-h3);
+}
+
+.gantt__advice-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+/* The four periods differ by their fill, not by color alone, and each line carries its name. */
+.gantt__bar--germinate {
+  background: repeating-linear-gradient(45deg, var(--family-surface) 0 3px, var(--color-surface) 3px 6px);
+  box-shadow: inset 0 0 0 1px var(--family-bar);
+}
+
+.gantt__bar--sow {
+  background: radial-gradient(circle, var(--family-bar) 1.2px, var(--family-surface) 1.6px) 0 0 / 6px 6px;
+  box-shadow: inset 0 0 0 1px var(--family-bar);
+}
+
+.gantt__bar--plant {
+  background: var(--family-surface);
+  box-shadow: inset 0 0 0 2px var(--family-bar);
+}
+
+.gantt__name-button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-primary);
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router';
-import { Picto } from '../../assets/pictos.tsx';
+import { RotationIcon } from '../../ui/icons.tsx';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { useCatalog, useCurrentSeason, useGrowing, usePlan } from '../../data/index.ts';
 import type { Bed, Family } from '../../domain/model.ts';
@@ -41,7 +41,7 @@ export function RotationsPage() {
   const head = (
     <div className="rotations__head">
       <h1 tabIndex={-1} className="page-title">
-        <Picto name="rotation" size={40} />
+        <RotationIcon size={28} />
         Rotations
       </h1>
       <p className="rotations__intro">

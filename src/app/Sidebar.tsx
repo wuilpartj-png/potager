@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { NavLink } from 'react-router';
-import { Picto } from '../assets/pictos.tsx';
 import { ChevronIcon } from '../ui/icons.tsx';
 import { menuItems } from './navigation.ts';
 
@@ -29,10 +28,10 @@ export function Sidebar() {
         <span className="sidebar__name">Mon potager</span>
       </div>
       <ul className="sidebar__list">
-        {menuItems.map(({ path, label, picto }) => (
+        {menuItems.map(({ path, label, icon: Icon }) => (
           <li key={path}>
             <NavLink to={path} end={path === '/'} className="sidebar__item">
-              <Picto name={picto} size={30} />
+              <Icon />
               <span>{label}</span>
             </NavLink>
           </li>

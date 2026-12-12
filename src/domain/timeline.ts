@@ -20,6 +20,8 @@ export interface Phase {
 export interface TimelineRow {
   id: string;
   name: string;
+  /** Species of the crop, null if its variety is gone. */
+  speciesId: string | null;
   /** Family color key, for `family family--<key>`. */
   colorKey: string;
   /** Code of the bed, null for seeds still in the nursery. */
@@ -63,7 +65,7 @@ function lookup(data: TimelineData) {
   return (varietyId: string) => {
     const v = variety.get(varietyId);
     const s = v ? species.get(v.speciesId) : undefined;
-    return { name: cropName(s, v), colorKey: (s && family.get(s.familyId)?.colorKey) ?? 'unknown' };
+    return { name: cropName(s, v), speciesId: s?.id ?? null, colorKey: (s && family.get(s.familyId)?.colorKey) ?? 'unknown' };
   };
 }
 
@@ -92,14 +94,14 @@ export function timelineRows(data: TimelineData, year: number, today: IsoDate): 
     if (firstHarvest && firstHarvest > p.startOn) phases.push({ kind: 'growing', from: p.startOn, to: dayBefore(firstHarvest) });
     if (!firstHarvest) phases.push({ kind: 'growing', from: p.startOn, to: end });
     if (firstHarvest) phases.push({ kind: 'harvest', from: max(firstHarvest, p.startOn), to: max(days[days.length - 1] as IsoDate, p.endOn ?? firstHarvest) });
-    const { name, colorKey } = crop(p.varietyId);
-    rows.push({ id: p.id, name, colorKey, bedCode: bedCode.get(p.bedId) ?? null, phases });
+    const { name, speciesId, colorKey } = crop(p.varietyId);
+    rows.push({ id: p.id, name, speciesId, colorKey, bedCode: bedCode.get(p.bedId) ?? null, phases });
   }
 
   for (const b of data.batches) {
     if (placedBatches.has(b.id)) continue;
-    const { name, colorKey } = crop(b.varietyId);
-    rows.push({ id: b.id, name, colorKey, bedCode: null, phases: [{ kind: 'nursery', from: b.sownOn, to: max(today, b.sownOn) }] });
+    const { name, speciesId, colorKey } = crop(b.varietyId);
+    rows.push({ id: b.id, name, speciesId, colorKey, bedCode: null, phases: [{ kind: 'nursery', from: b.sownOn, to: max(today, b.sownOn) }] });
   }
 
   return rows

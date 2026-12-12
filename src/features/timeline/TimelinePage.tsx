@@ -1,11 +1,13 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useCatalog, useCurrentSeason, useGrowing, useHarvests, usePreferences } from '../../data/index.ts';
-import type { IsoDate } from '../../domain/model.ts';
+import { byName } from '../../domain/catalogView.ts';
+import { PERIOD_KINDS, PERIOD_LABELS, PERIODS_SOURCE, growingPeriods, rangeLabel } from '../../domain/growingPeriods.ts';
+import type { Family, IsoDate, Species } from '../../domain/model.ts';
 import { seasonOf } from '../../domain/rotation.ts';
 import { todayIso } from '../../domain/sowing.ts';
 import { calendarEvents, timelineRows, type CalendarEvent, type EventKind, type PhaseKind, type TimelineData, type TimelineRow } from '../../domain/timeline.ts';
-import { ChevronIcon } from '../../ui/icons.tsx';
+import { TimelineIcon, ChevronIcon } from '../../ui/icons.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import './timeline.css';
 
@@ -52,10 +54,17 @@ export function TimelinePage() {
   const view: View = params.get('vue') === 'calendrier' ? 'calendrier' : 'frise';
   const [year, setYear] = useState<number | null>(null);
   const shownYear = year ?? season;
+  const selected = params.get('legume');
+  function select(speciesId: string | null) {
+    setParams(speciesId ? { legume: speciesId } : {}, { replace: true });
+  }
 
   const head = (
     <div className="timeline__head">
-      <h1 tabIndex={-1}>Calendrier</h1>
+      <h1 tabIndex={-1} className="page-title">
+        <TimelineIcon size={28} />
+        Calendrier
+      </h1>
       <div className="segmented" role="group" aria-label="Montrer">
         <button type="button" aria-pressed={view === 'frise'} onClick={() => setParams({}, { replace: true })}>
           Frise
@@ -82,13 +91,24 @@ export function TimelinePage() {
   return (
     <div className="timeline">
       {head}
-      {growing.plantings.length === 0 && growing.batches.length === 0 ? (
+      {growing.plantings.length === 0 && growing.batches.length === 0 && (
         <p className="hint">
-          Rien à montrer pour l'instant. Ajoute un <Link to="/semis">semis</Link> ou une culture sur <Link to="/plan?mode=cultiver">le plan</Link>.
+          Aucune culture pour l'instant. Ajoute un <Link to="/semis">semis</Link> ou une culture sur <Link to="/plan?mode=cultiver">le plan</Link>.
         </p>
-      ) : view === 'frise' ? (
-        <Gantt rows={timelineRows(data, shownYear, today)} year={shownYear} today={today} frostEnd={frostEnd} onYear={setYear} />
-      ) : (
+      )}
+      {view === 'frise' ? (
+        <Gantt
+          rows={timelineRows(data, shownYear, today).filter((r) => !selected || r.speciesId === selected)}
+          species={[...catalog.species].sort(byName)}
+          families={catalog.families}
+          selected={selected}
+          onSelect={select}
+          year={shownYear}
+          today={today}
+          frostEnd={frostEnd}
+          onYear={setYear}
+        />
+      ) : growing.plantings.length === 0 && growing.batches.length === 0 ? null : (
         <Calendar data={data} today={today} frostEnd={frostEnd} />
       )}
     </div>
@@ -111,6 +131,11 @@ function Stepper({ label, onPrev, onNext, children }: { label: string; onPrev: (
 
 interface GanttProps {
   rows: TimelineRow[];
+  species: Species[];
+  families: Family[];
+  /** Species whose advised periods are shown, and whose crops alone are listed. */
+  selected: string | null;
+  onSelect: (speciesId: string | null) => void;
   year: number;
   today: IsoDate;
   frostEnd: string;
@@ -118,12 +143,23 @@ interface GanttProps {
 }
 
 /** Frise: one line per crop, its nursery, time on the bed and harvests across the twelve months. */
-function Gantt({ rows, year, today, frostEnd, onYear }: GanttProps) {
+function Gantt({ rows, species, families, selected, onSelect, year, today, frostEnd, onYear }: GanttProps) {
   const total = daysInYear(year);
   const left = (iso: IsoDate) => `${(dayOfYear(iso) / total) * 100}%`;
   const width = (from: IsoDate, to: IsoDate) => `${((dayOfYear(to) - dayOfYear(from) + 1) / total) * 100}%`;
   const frost = `${year}-${frostEnd}`;
   const showToday = today.startsWith(String(year));
+  const month = (m: number) => `${year}-${String(m).padStart(2, '0')}-01`;
+  const chosen = species.find((s) => s.id === selected);
+  const chosenColor = chosen ? (families.find((f) => f.id === chosen.familyId)?.colorKey ?? 'unknown') : 'unknown';
+  const periods = chosen ? growingPeriods(chosen.id) : null;
+  const ticks = (
+    <>
+      {MONTHS.map((m, i) => (
+        <span key={m} className="gantt__tick" style={{ left: left(month(i + 1)) }} aria-hidden="true" />
+      ))}
+    </>
+  );
 
   return (
     <section className="gantt card" aria-label={`Frise ${year}`}>
@@ -131,12 +167,20 @@ function Gantt({ rows, year, today, frostEnd, onYear }: GanttProps) {
         <Stepper label="Année" onPrev={() => onYear(year - 1)} onNext={() => onYear(year + 1)}>
           <h2 className="timeline__period">{year}</h2>
         </Stepper>
+        <label className="gantt__pick">
+          Légume
+          <select className="input" value={selected ?? ''} onChange={(e) => onSelect(e.target.value || null)}>
+            <option value="">Tous les légumes</option>
+            {species.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <Legend />
       </div>
-      {rows.length === 0 ? (
-        <p className="hint">Aucune culture en {year}.</p>
-      ) : (
-        <div className="gantt__scroll" role="region" aria-label="Cultures de l'année" tabIndex={0}>
+      <div className="gantt__scroll" role="region" aria-label="Frise de l'année" tabIndex={0}>
           <div className="gantt__grid">
             <div className="gantt__row gantt__row--months" aria-hidden="true">
               <span className="gantt__name" />
@@ -148,17 +192,65 @@ function Gantt({ rows, year, today, frostEnd, onYear }: GanttProps) {
                 ))}
               </span>
             </div>
+            {chosen && (
+              <section className={`gantt__advice family family--${chosenColor}`} aria-label={`Périodes conseillées pour ${chosen.name}`}>
+                <div className="gantt__advice-head">
+                  <h3>Périodes conseillées : {chosen.name}</h3>
+                  <button type="button" className="button button--small" onClick={() => onSelect(null)}>
+                    Voir tous les légumes
+                  </button>
+                </div>
+                {periods ? (
+                  <ul className="gantt__rows">
+                    {PERIOD_KINDS.map((kind) => (
+                      <li key={kind} className="gantt__row">
+                        <span className="gantt__name">
+                          <strong>{PERIOD_LABELS[kind]}</strong>
+                          <span className="caption">
+                            {periods[kind].length === 0 ? 'Pas pour ce légume' : periods[kind].map((r) => rangeLabel(r, MONTHS)).join(', ')}
+                          </span>
+                        </span>
+                        <span className="gantt__track">
+                          {ticks}
+                          {periods[kind].map((r) => (
+                            <span
+                              key={r.from}
+                              className={`gantt__bar gantt__bar--${kind}`}
+                              style={{ left: left(month(r.from)), width: width(month(r.from), lastOfMonth(month(r.to))) }}
+                              title={`${PERIOD_LABELS[kind]} : ${rangeLabel(r, MONTHS)}`}
+                            />
+                          ))}
+                          <span className="gantt__frost" style={{ left: left(frost) }} aria-hidden="true" />
+                          {showToday && <span className="gantt__today" style={{ left: left(today) }} aria-hidden="true" />}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="hint">Pas de périodes connues pour ce légume ajouté à ton catalogue.</p>
+                )}
+                {periods && <p className="caption">{PERIODS_SOURCE}</p>}
+                <h3>Tes cultures de {chosen.name.toLowerCase()} en {year}</h3>
+              </section>
+            )}
+            {rows.length === 0 ? (
+              <p className="hint">{chosen ? `Aucune culture de ce légume en ${year}.` : `Aucune culture en ${year}.`}</p>
+            ) : (
             <ul className="gantt__rows">
               {rows.map((row) => (
                 <li key={row.id} className={`gantt__row family family--${row.colorKey}`}>
                   <span className="gantt__name">
-                    <strong>{row.name}</strong>
+                    {row.speciesId && !chosen ? (
+                      <button type="button" className="gantt__name-button" onClick={() => onSelect(row.speciesId)} title="Voir les périodes de ce légume">
+                        {row.name}
+                      </button>
+                    ) : (
+                      <strong>{row.name}</strong>
+                    )}
                     <span className="caption">{row.bedCode ? `Planche ${row.bedCode}` : 'Pas encore placé'}</span>
                   </span>
                   <span className="gantt__track">
-                    {MONTHS.map((m, i) => (
-                      <span key={m} className="gantt__tick" style={{ left: left(`${year}-${String(i + 1).padStart(2, '0')}-01`) }} aria-hidden="true" />
-                    ))}
+                    {ticks}
                     {row.phases.map((ph) => (
                       <span
                         key={ph.kind}
@@ -177,9 +269,9 @@ function Gantt({ rows, year, today, frostEnd, onYear }: GanttProps) {
                 </li>
               ))}
             </ul>
+            )}
           </div>
-        </div>
-      )}
+      </div>
       <p className="caption">
         Fin des gelées vers le {longDay(frost)} (indicatif, réglable dans <Link to="/reglages">Réglages</Link>).
       </p>
