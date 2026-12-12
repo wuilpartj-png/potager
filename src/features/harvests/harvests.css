@@ -96,3 +96,16 @@ th.harvest-table__quantity {
   align-self: flex-start;
   font: var(--font-label-strong);
 }
+
+/* The vegetable's picture next to its name: recognized without reading. */
+.quick-entry__crop-row,
+.harvest-table__crop {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.quick-entry__crop-row .select {
+  flex: 1;
+  min-width: 0;
+}

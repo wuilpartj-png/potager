@@ -47,8 +47,10 @@
 }
 
 .home-counter {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: var(--space-sm);
+  align-items: center;
   padding: var(--space-md) var(--space-lg);
   border: var(--border-width) solid transparent;
   border-radius: var(--radius-card);
@@ -58,6 +60,10 @@
 
 .home-counter:hover {
   border-color: currentColor;
+}
+
+.home-counter__picto {
+  grid-row: span 2;
 }
 
 .home-counter__value {

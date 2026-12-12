@@ -84,6 +84,7 @@
 .rotation-chip {
   display: inline-flex;
   align-items: center;
+  gap: 6px;
   padding: 3px 8px;
   border: 2px solid transparent;
   border-radius: var(--radius-md);
@@ -147,4 +148,9 @@
 .rotations__legend .rotation-chip {
   font: var(--font-caption);
   font-weight: 700;
+}
+
+/* In "Cultures", the vegetable's picture comes before its name: it is recognized without reading. */
+.rotation-chip:has(.veg-icon) {
+  padding-left: 3px;
 }

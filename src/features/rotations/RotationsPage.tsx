@@ -1,4 +1,6 @@
 import { Link, useSearchParams } from 'react-router';
+import { Picto } from '../../assets/pictos.tsx';
+import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { useCatalog, useCurrentSeason, useGrowing, usePlan } from '../../data/index.ts';
 import type { Bed, Family } from '../../domain/model.ts';
 import { rotation, seasonOf, type BedCrop, type Rotation } from '../../domain/rotation.ts';
@@ -38,7 +40,10 @@ export function RotationsPage() {
 
   const head = (
     <div className="rotations__head">
-      <h1 tabIndex={-1}>Rotations</h1>
+      <h1 tabIndex={-1} className="page-title">
+        <Picto name="rotation" size={40} />
+        Rotations
+      </h1>
       <p className="rotations__intro">
         Ce qui a poussé sur chaque planche, de {seasons[0]} à {current}
       </p>
@@ -212,17 +217,18 @@ function Cell({ crops, view, isCurrent }: { crops: BedCrop[]; view: View; isCurr
   return (
     <span className="rotation-chips">
       {shown.map((crop) => (
-        <Chip key={crop.planting.id} crop={crop} label={view === 'familles' ? crop.family.commonName : crop.species.name} />
+        <Chip key={crop.planting.id} crop={crop} label={view === 'familles' ? crop.family.commonName : crop.species.name} photo={view !== 'familles'} />
       ))}
     </span>
   );
 }
 
-function Chip({ crop, label }: { crop: BedCrop; label: string }) {
+function Chip({ crop, label, photo }: { crop: BedCrop; label: string; photo?: boolean }) {
   const despite = crop.planting.placedDespiteAlert;
   const className = `family family--${crop.family.colorKey} rotation-chip${despite ? ' rotation-chip--despite' : ''}`;
   return (
     <span className={className} title={crop.variety.name !== crop.species.name ? `${crop.species.name} ${crop.variety.name}` : undefined}>
+      {photo && <VegetableIcon icon={crop.species.icon} size={28} />}
       {crop.fromBefore ? (
         <>
           <span aria-hidden="true">→ </span>

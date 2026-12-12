@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Picto } from '../../assets/pictos.tsx';
 import { Link, useSearchParams } from 'react-router';
 import { deleteHarvest, useCatalog, useGrowing, useHarvests } from '../../data/index.ts';
 import {
@@ -13,6 +14,7 @@ import {
 import { todayIso } from '../../domain/sowing.ts';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { formatDay } from '../../ui/format.ts';
+import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import { QuickEntry } from './QuickEntry.tsx';
 import './harvests.css';
@@ -80,7 +82,10 @@ export function HarvestsPage() {
   return (
     <div className="harvests">
       <div className="harvests__head">
-        <h1 tabIndex={-1}>Récoltes</h1>
+        <h1 tabIndex={-1} className="page-title">
+        <Picto name="harvest" size={40} />
+        Récoltes
+      </h1>
         <label className="field-inline">
           Saison
           <select
@@ -175,7 +180,12 @@ export function HarvestsPage() {
                 {visible.map((row) => (
                   <tr key={row.harvest.id}>
                     <td>{formatDay(row.harvest.harvestedOn, Number(row.harvest.harvestedOn.slice(0, 4)) !== season)}</td>
-                    <td className="harvest-table__name">{row.name}</td>
+                    <td className="harvest-table__name">
+                      <span className="harvest-table__crop">
+                        <VegetableIcon icon={row.species?.icon ?? ''} size={32} />
+                        {row.name}
+                      </span>
+                    </td>
                     <td>{row.bedCode ? <span className="badge-plot">{row.bedCode}</span> : <span className="hint">–</span>}</td>
                     <td className="harvest-table__quantity">{formatQuantity(row.harvest.quantity, row.harvest.unit)}</td>
                     <td className="harvest-table__note">{row.harvest.note}</td>

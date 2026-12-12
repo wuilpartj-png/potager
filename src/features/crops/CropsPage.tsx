@@ -1,8 +1,10 @@
 import { useRef, useState, type KeyboardEvent } from 'react';
+import { Picto } from '../../assets/pictos.tsx';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useCatalog } from '../../data/index.ts';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import { FamiliesTab } from './FamiliesTab.tsx';
+import { PlantDrawer } from './PlantDrawer.tsx';
 import { SpeciesDialog } from './SpeciesDialog.tsx';
 import { SpeciesTab } from './SpeciesTab.tsx';
 import { VarietiesTab } from './VarietiesTab.tsx';
@@ -32,6 +34,13 @@ export function CropsPage() {
     varietes: catalog?.varieties.length,
   };
 
+  const sheetId = params.get('fiche');
+  function closeSheet() {
+    const next = new URLSearchParams(params);
+    next.delete('fiche');
+    setParams(next, { replace: true });
+  }
+
   function select(key: TabKey) {
     setParams(key === 'especes' ? {} : { vue: key }, { replace: true });
   }
@@ -49,7 +58,10 @@ export function CropsPage() {
   return (
     <div className="catalog">
       <div className="catalog__head">
-        <h1 tabIndex={-1}>Catalogue des plantes</h1>
+        <h1 tabIndex={-1} className="page-title">
+        <Picto name="catalogue" size={40} />
+        Catalogue des plantes
+      </h1>
         <input
           type="search"
           className="input catalog__search"
@@ -68,10 +80,11 @@ export function CropsPage() {
           catalog={catalog}
           onClose={(savedId) => {
             setAdding(false);
-            if (savedId) void navigate(`/catalogue/${savedId}`);
+            if (savedId) void navigate(`/catalogue?fiche=${savedId}`);
           }}
         />
       )}
+      {catalog && <PlantDrawer catalog={catalog} speciesId={sheetId} onClose={closeSheet} />}
 
       <div className="tabs" role="tablist" aria-label="Contenu du catalogue">
         {TABS.map((t, index) => (

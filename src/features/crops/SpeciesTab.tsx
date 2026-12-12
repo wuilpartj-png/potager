@@ -1,16 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import type { Catalog } from '../../data/index.ts';
 import {
   DEMAND_LABELS,
   KIND_LABELS,
   byCommonName,
-  countLabel,
   filterSpecies,
-  outOfRotation,
-  returnLabel,
-  speciesSummary,
 } from '../../domain/catalogView.ts';
 import type { Demand, Family, Id, Species, SpeciesKind } from '../../domain/model.ts';
 
@@ -26,11 +22,6 @@ export function SpeciesTab({ catalog, query }: Props) {
   const [demand, setDemand] = useState<Demand | null>(null);
 
   const familiesById = useMemo(() => new Map(catalog.families.map((f) => [f.id, f])), [catalog.families]);
-  const varietyCounts = useMemo(() => {
-    const counts = new Map<Id, number>();
-    for (const v of catalog.varieties) counts.set(v.speciesId, (counts.get(v.speciesId) ?? 0) + 1);
-    return counts;
-  }, [catalog.varieties]);
   // Chips: the families that have species.
   const chipFamilies = catalog.families
     .filter((f) => catalog.species.some((s) => s.familyId === f.id))
@@ -100,7 +91,6 @@ export function SpeciesTab({ catalog, query }: Props) {
               <SpeciesCard
                 species={species}
                 family={familiesById.get(species.familyId)}
-                varieties={varietyCounts.get(species.id) ?? 0}
               />
             </li>
           ))}
@@ -110,28 +100,17 @@ export function SpeciesTab({ catalog, query }: Props) {
   );
 }
 
-function SpeciesCard({ species, family, varieties }: { species: Species; family: Family | undefined; varieties: number }) {
-  const outside = outOfRotation(species, family);
+function SpeciesCard({ species, family }: { species: Species; family: Family | undefined }) {
+  const [params] = useSearchParams();
+  const next = new URLSearchParams(params);
+  next.set('fiche', species.id);
   return (
-    <Link to={`/catalogue/${species.id}`} className={`species-card${outside ? ' species-card--perennial' : ''}`}>
-      <div className="species-card__head">
-        <VegetableIcon icon={species.icon} />
-        <div>
-          <h2 className="species-card__name">{species.name}</h2>
-          {family && <span className={`family family--${family.colorKey} family-tag`}>{family.commonName}</span>}
-        </div>
+    <Link to={{ search: `?${next.toString()}` }} className="species-card">
+      <VegetableIcon icon={species.icon} />
+      <div>
+        <h2 className="species-card__name">{species.name}</h2>
+        {family && <span className={`family family--${family.colorKey} family-tag`}>{family.commonName}</span>}
       </div>
-      <p className="species-card__summary">{speciesSummary(species)}</p>
-      <p className="species-card__foot">
-        {outside ? (
-          <strong>Hors rotation</strong>
-        ) : (
-          <span>
-            Retour : <strong>{returnLabel(family?.returnYears ?? null)}</strong>
-          </span>
-        )}
-        <span>{countLabel(varieties, 'variété', 'variétés')}</span>
-      </p>
     </Link>
   );
 }

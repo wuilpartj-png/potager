@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Link } from 'react-router';
+import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { addHarvest, usePreferences, type Catalog, type Growing } from '../../data/index.ts';
 import { UNITS, UNIT_LABELS, formatQuantity, harvestChoices, harvestError, lastUnit } from '../../domain/harvest.ts';
 import type { Harvest, HarvestUnit } from '../../domain/model.ts';
@@ -112,6 +113,9 @@ export function QuickEntry({ catalog, growing, harvests, today }: Props) {
         </label>
         <label className="field quick-entry__crop">
           Culture en place
+          <span className="quick-entry__crop-row">
+          {/* The chosen vegetable's picture: a native list cannot show one in its options. */}
+          <VegetableIcon icon={choices.find((c) => c.crop.planting.id === plantingId)?.crop.species?.icon ?? ''} size={36} />
           <select
             ref={cropRef}
             className="select"
@@ -134,6 +138,7 @@ export function QuickEntry({ catalog, growing, harvests, today }: Props) {
               </option>
             ))}
           </select>
+          </span>
         </label>
         <label className="field quick-entry__quantity">
           Quantité

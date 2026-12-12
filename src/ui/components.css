@@ -497,3 +497,29 @@
   flex-direction: column;
   gap: var(--space-md);
 }
+
+/* Colored pictograms (src/assets/pictos.tsx): on a light round, readable on the menu as on a card. */
+.picto {
+  flex: none;
+  display: inline-flex;
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+}
+
+.picto svg {
+  display: block;
+}
+
+/* A page title led by its pictogram: the screen is recognized before its name is read. */
+.page-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* A pictogram inside a button sits before its word. */
+button:has(> .picto) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}

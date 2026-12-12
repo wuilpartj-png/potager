@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Picto } from '../../assets/pictos.tsx';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router';
 import {
@@ -613,7 +614,10 @@ export function PlanPage() {
 
   const head = (
     <div className="plan-page__head">
-      <h1 tabIndex={-1}>Mon jardin</h1>
+      <h1 tabIndex={-1} className="page-title">
+        <Picto name="plan" size={32} />
+        Mon jardin
+      </h1>
       <ol className="plan-steps" aria-label="Étapes du plan">
         <li>
           <button
@@ -622,6 +626,7 @@ export function PlanPage() {
             onClick={() => go({ mode: 'amenager', step: 'terrain' })}
           >
             <span className="plan-steps__number">1</span>
+            <Picto name="terrain" size={28} />
             Aménager le terrain
           </button>
         </li>
@@ -633,6 +638,7 @@ export function PlanPage() {
             onClick={() => go({ mode: 'amenager', step: 'decor' })}
           >
             <span className="plan-steps__number">2</span>
+            <Picto name="decor" size={28} />
             Aménager les potagers, arbres et décor
           </button>
         </li>
@@ -640,6 +646,7 @@ export function PlanPage() {
           <ChevronIcon className="plan-steps__arrow" />
           <button type="button" aria-current={mode === 'cultiver' ? 'step' : undefined} onClick={() => go({ mode: 'cultiver' })}>
             <span className="plan-steps__number">3</span>
+            <Picto name="in-place" size={28} />
             Cultiver
           </button>
         </li>

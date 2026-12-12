@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Picto, type PictoName } from '../../assets/pictos.tsx';
 import { useNavigate, useSearchParams } from 'react-router';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { deleteBatch, updateBatchNotes, useCatalog, useGrowing, type Catalog } from '../../data/index.ts';
@@ -23,12 +24,12 @@ import './sowing.css';
 
 type Filter = 'all' | 'nursery' | 'to-transplant' | 'ready' | 'placed';
 
-const FILTERS: Array<{ key: Filter; label: string }> = [
+const FILTERS: Array<{ key: Filter; label: string; picto?: PictoName }> = [
   { key: 'all', label: 'Tous' },
-  { key: 'nursery', label: 'En pépinière' },
-  { key: 'to-transplant', label: 'À repiquer' },
-  { key: 'ready', label: 'Prêts à planter' },
-  { key: 'placed', label: 'Mis en place' },
+  { key: 'nursery', label: 'En pépinière', picto: 'nursery' },
+  { key: 'to-transplant', label: 'À repiquer', picto: 'transplant' },
+  { key: 'ready', label: 'Prêts à planter', picto: 'ready' },
+  { key: 'placed', label: 'Mis en place', picto: 'in-place' },
 ];
 
 interface Row {
@@ -88,7 +89,10 @@ export function SowingPage() {
   return (
     <div className="sowing">
       <div className="sowing__head">
-        <h1 tabIndex={-1}>Semis</h1>
+        <h1 tabIndex={-1} className="page-title">
+        <Picto name="sowing" size={40} />
+        Semis
+      </h1>
         <label className="field-inline">
           Saison
           <select className="select" value={season} onChange={(event) => show({ saison: Number(event.target.value), lot: null })}>
@@ -117,6 +121,7 @@ export function SowingPage() {
             aria-pressed={filter === f.key}
             onClick={() => setFilter(f.key)}
           >
+            {f.picto && <Picto name={f.picto} size={26} />}
             {f.label} ({counts(f.key)})
           </button>
         ))}
