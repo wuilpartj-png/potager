@@ -46,6 +46,7 @@ src/
 ├─ plan-engine/  moteur de plan repris de l'appli « Plan du verger » ; ne connaît rien du potager
 ├─ features/     un dossier par écran : home, plan, sowing, harvests, rotations, timeline, crops, settings, onboarding
 ├─ ui/           composants communs, tokens.css, base.css, icônes, test de contraste
+├─ install/      page d'installation (`installer/index.html`, publiée sur `/potager/installer/`), hors de React
 └─ assets/       symboles vus du dessus, icônes des légumes
 ```
 

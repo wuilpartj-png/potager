@@ -53,5 +53,7 @@ export default defineConfig({
   ],
   build: {
     target: 'es2022',
+    // Two pages: the app, and /installer/, the page to send to someone who installs it.
+    rolldownOptions: { input: ['index.html', 'installer/index.html'] },
   },
 });

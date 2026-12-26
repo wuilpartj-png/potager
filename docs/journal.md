@@ -632,6 +632,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 269. **Périodes conseillées : une ligne par légume, plusieurs légumes** (demande de Julien, 12 décembre 2026 : « 1 légume = une ligne », pour en choisir plusieurs). La liste devient « Ajouter un légume » ; un clic sur le nom d'une culture l'ajoute aussi, « Retirer » l'enlève, « Voir tous les légumes » vide le choix (adresse `?legume=a,b`). Sur chaque ligne, les quatre périodes sont quatre fines bandes superposées, dans l'ordre de la légende (germer, semer, planter, récolter), chacune avec son motif : elles se chevauchent souvent (laitue, poireau), une seule bande les cacherait.
 
+270. **Page d'installation** (demande de Julien, 26 décembre 2026) : `/potager/installer/`, l'adresse à envoyer pour installer l'appli. Page statique hors de React (`installer/index.html`, `src/install/`), avec les mêmes tokens. Le bouton « Installer sur ce PC » utilise `beforeinstallprompt` (Chrome, Edge) ; sans lui, un message dit quoi faire. La capture montre un jardin inventé. Un navigateur qui a déjà ouvert l'appli affiche l'Accueil à cette adresse, jusqu'à la mise à jour de l'appli (service worker).
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.1.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.

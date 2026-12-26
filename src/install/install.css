@@ -1,0 +1,78 @@
+/* Install page (installer/index.html), outside the React app. */
+@import '../ui/base.css';
+
+.install {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px var(--space-2xl);
+}
+
+.install__intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-md);
+  text-align: center;
+}
+
+.install__icon {
+  border-radius: var(--radius-dialog);
+}
+
+.install__intro h1 {
+  font: var(--font-display);
+}
+
+.install__lead {
+  max-width: 46ch;
+}
+
+.install__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-md);
+  margin-top: var(--space-sm);
+}
+
+.install__actions a {
+  text-decoration: none;
+}
+
+.install__status {
+  max-width: 60ch;
+  color: var(--color-text-muted);
+}
+
+.install__screen {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-3xl);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-card);
+}
+
+.install__caption {
+  margin: var(--space-sm) 0 var(--space-3xl);
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+  text-align: center;
+}
+
+.install__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-2xl);
+  margin: var(--space-lg) 0 var(--space-2xl);
+  padding-left: var(--space-xl);
+}
+
+.install__steps li::marker {
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.install__steps p {
+  margin-top: var(--space-xxs);
+}

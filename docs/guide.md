@@ -14,8 +14,8 @@ Drive les garde en ligne. Rien d'autre ne sort de ton PC.
 
 ## 2. Installer l'appli
 
-1. Dans Chrome ou Edge, ouvre https://wuilpartj-png.github.io/potager/
-2. Dans la barre d'adresse, à droite, clique sur l'icône « Installer » (un écran avec une flèche), puis sur « Installer ».
+1. Dans Chrome ou Edge, ouvre https://wuilpartj-png.github.io/potager/installer/
+2. Clique sur « Installer sur ce PC », puis accepte. Sinon, clique sur l'icône « Installer » à droite de la barre d'adresse (un écran avec une flèche).
 3. L'appli s'ouvre dans sa propre fenêtre. Elle a son icône dans le menu Démarrer : épingle-la à la barre des tâches.
 
 L'appli marche aussi sans internet. Quand une nouvelle version est prête, un bandeau te le dit : clique dessus quand tu veux.

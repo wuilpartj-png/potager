@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Installe Mon potager sur ton PC : semis, plan du jardin, rotations et récoltes." />
+    <meta name="theme-color" content="#2F5D3A" />
+    <link rel="icon" type="image/svg+xml" href="/potager/favicon.svg" />
+    <title>Installer Mon potager</title>
+    <link rel="stylesheet" href="/src/install/install.css" />
+  </head>
+  <body>
+    <main class="install">
+      <header class="install__intro">
+        <img class="install__icon" src="/potager/icons/icon-192.png" alt="" width="72" height="72" />
+        <h1>Mon potager</h1>
+        <p class="install__lead">
+          Tes semis, le plan de ton jardin, les rotations et les récoltes, au même endroit sur ton PC.
+        </p>
+        <div class="install__actions">
+          <button class="button button--accent" id="install" type="button">Installer sur ce PC</button>
+          <a class="button" href="/potager/">Ouvrir sans installer</a>
+        </div>
+        <p id="status" class="install__status" role="status">
+          Avec Chrome ou Edge, sur un PC. Gratuit, sans compte à créer dans l'appli.
+        </p>
+      </header>
+
+      <img
+        class="install__screen"
+        src="/src/install/plan.jpg"
+        width="1280"
+        height="764"
+        alt="L'écran Plan de l'appli : une maison, une serre, des arbres et cinq planches de légumes vus du dessus."
+      />
+      <p class="install__caption">Un jardin d'exemple. Tu dessineras le tien.</p>
+
+      <section aria-labelledby="steps">
+        <h2 id="steps">Pour commencer</h2>
+        <ol class="install__steps">
+          <li>
+            <h3>Installe l'appli</h3>
+            <p>Clique sur « Installer sur ce PC », puis accepte. Elle s'ouvre dans sa propre fenêtre.</p>
+          </li>
+          <li>
+            <h3>Prépare ton dossier</h3>
+            <p>
+              Installe
+              <a href="https://www.google.com/drive/download/" target="_blank" rel="noopener">Google Drive pour ordinateur</a>.
+              Dans « Mon Drive », crée un dossier « Potager » s'il n'y est pas.
+            </p>
+          </li>
+          <li>
+            <h3>Choisis ce dossier dans l'appli</h3>
+            <p>Dans « Réglages », clique sur « Choisir le dossier ». Tes données y seront enregistrées toutes seules.</p>
+          </li>
+        </ol>
+        <p>
+          <a href="https://github.com/wuilpartj-png/potager/blob/main/docs/guide.md" target="_blank" rel="noopener"
+            >Lire le guide complet</a
+          >
+        </p>
+      </section>
+    </main>
+    <script type="module" src="/src/install/install.ts"></script>
+  </body>
+</html>
