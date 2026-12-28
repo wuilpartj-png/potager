@@ -33,7 +33,7 @@ export function NoFolderBanner() {
 
   return (
     <div className="no-folder" role="alert">
-      <WarningIcon size={24} />
+      <WarningIcon size={18} />
       <p>
         <strong>Ton travail n'est pas sauvegardé : tu peux tout perdre.</strong>{' '}
         {mode === 'unsupported'
@@ -78,12 +78,12 @@ function SaveErrorStrip() {
 
   return (
     <div className="no-folder" role="alert">
-      <WarningIcon size={24} />
+      <WarningIcon size={18} />
       <p>
         <strong>Ton travail n'est plus copié dans ton dossier de sauvegarde.</strong>{' '}
         {failed
-          ? "L'enregistrement échoue toujours. Choisis à nouveau le dossier « Potager » de ton Google Drive."
-          : 'Vérifie que Google Drive est lancé et que le dossier « Potager » existe toujours.'}
+          ? "Nouvel échec : choisis à nouveau le dossier « Potager »."
+          : 'Vérifie Google Drive et le dossier « Potager ».'}
       </p>
       <button type="button" className="button" disabled={busy} onClick={() => void attempt(() => folderSync.saveNow())}>
         Réessayer

@@ -710,12 +710,12 @@
 .plan-layout--cultivate .plan-center .plan-canvas {
   flex: 1;
   height: auto;
-  min-height: 240px;
+  min-height: 160px;
 }
 
 .plan-layout--cultivate .bed-closeup {
   flex: none;
-  max-height: 48%;
+  max-height: 62%;
   overflow-y: auto;
   animation: bed-closeup-unfold 220ms ease-out;
 }
@@ -789,6 +789,11 @@
 
   .app__main:has(.plan-layout--cultivate) {
     height: auto;
+  }
+
+  /* The page scrolls: the bed and its alerts show whole. */
+  .plan-layout--cultivate .bed-closeup {
+    max-height: none;
   }
 }
 
@@ -1178,7 +1183,13 @@
 .bed-closeup {
   display: flex;
   flex-direction: column;
-  gap: var(--space-md);
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+}
+
+/* In a column that scrolls, nothing shrinks: an alert must never take the room of the bed. */
+.bed-closeup > * {
+  flex: none;
 }
 
 .bed-closeup__head {
@@ -1193,9 +1204,9 @@
   font: var(--font-h2);
 }
 
-.bed-closeup__head .caption,
-.bed-closeup > .caption {
+.bed-closeup__head .caption {
   margin: 0;
+  font: var(--font-caption);
 }
 
 .bed-closeup__note {
@@ -1210,7 +1221,6 @@
 .bed-closeup__svg {
   display: block;
   align-self: center;
-  width: auto;
 }
 
 .bed-closeup__frame {
@@ -1309,19 +1319,23 @@
 }
 
 .bed-closeup__clashes {
-  margin-top: var(--space-sm);
-  padding: var(--space-sm);
+  padding: var(--space-xxs) var(--space-sm);
   border: var(--border-width) solid var(--color-status-danger-text);
   border-radius: var(--radius-md);
   color: var(--color-text);
+  font: var(--font-caption);
 }
 
 .bed-closeup__clashes ul {
-  margin: var(--space-xs) 0 0;
-  padding-left: 1.2em;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.bed-closeup__clashes-title,
+.bed-closeup__clashes strong {
+  color: var(--color-status-danger-text);
+}
+
 .companions__title--warn {
   margin: 0;
   color: var(--color-status-danger-text);

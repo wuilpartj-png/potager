@@ -657,6 +657,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 284. **« Mes cultures » au format de « Quand semer »** (demande de Julien, 28 décembre 2026 : « le calendrier gantt "quand semer" est impeccable »). Les deux vues partagent leur tableau, leurs filtres et leurs barres (`src/features/timeline/YearTable.tsx`). Avec douze colonnes égales, une date se place selon son mois et son jour (`src/domain/yearLayout.ts`). Une barre trop courte pour son mot l'écrit à côté, sans sortir du tableau en décembre ; sans place libre, elle prend sa propre ligne. L'aspect de « Quand semer » ne change pas. **Version 1.2.1**, avec les entrées 282 et 283.
 
+285. **Alertes fines, planche toujours visible** (demande de Julien, 28 décembre 2026). Cause : dans la planche en grand, le dessin était le seul élément à pouvoir rétrécir ; l'alerte de voisinage le réduisait à 0 px. Il garde maintenant sa hauteur (120 à 190 px selon l'écran). Banderole rouge et bandeaux : texte de 13 px, boutons de 32 px avec une zone cliquable de 44 px. Sous la banderole rouge, la barre du haut ne répète plus l'état de la sauvegarde. **Version 1.2.2**.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.

@@ -159,14 +159,19 @@
 }
 
 .no-folder {
-  padding: var(--space-md) var(--space-2xl);
+  padding: var(--space-xxs) var(--space-2xl);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-sm) var(--space-md);
+  gap: var(--space-xxs) var(--space-sm);
   background: var(--color-status-danger-strong);
   color: var(--color-on-primary);
-  font: var(--font-body);
+  font: var(--font-caption);
+}
+
+/* The strip already tells the state of the save and offers to try again: not twice, the bar would wrap. */
+.app__top:has(.no-folder) .topbar__save {
+  display: none;
 }
 
 .no-folder p {
@@ -285,7 +290,7 @@
   }
 
   .no-folder {
-    padding: var(--space-md) var(--space-lg);
+    padding: var(--space-xxs) var(--space-lg);
   }
 
   .topbar {

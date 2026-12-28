@@ -26,8 +26,8 @@ interface Props {
   onClose: () => void;
 }
 
-/** Height of the drawing of the bed on screen, in pixels. */
-const HEIGHT = 190;
+/** Height of the drawing of the bed: lower on a small screen, never squeezed by the alerts. */
+const HEIGHT = 'clamp(120px, 24vh, 190px)';
 
 /**
  * The chosen bed, large, under the plan: its planting holes in rows, the vegetables in them. A press
@@ -71,6 +71,8 @@ export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, on
               {free === 0 ? 'aucun emplacement libre' : plural(free, 'emplacement libre', 'emplacements libres')}
             </p>
           )}
+          {/* Leaves its room to the alert, when there is one. */}
+          {grid && clashes.length === 0 && <p className="caption">Clique sur un trou pour y planter un légume, ou sur un légume pour voir ses bons voisins.</p>}
         </div>
         <button type="button" className="button" onClick={onClose}>
           Fermer
@@ -84,7 +86,7 @@ export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, on
           <svg
             className="bed-closeup__svg"
             viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`}
-            style={{ height: HEIGHT, maxWidth: '100%', aspectRatio: `${w} / ${h}` }}
+            style={{ width: `min(100%, calc(${HEIGHT} * ${w / h}))`, aspectRatio: `${w} / ${h}` }}
             role="group"
             aria-label={`Emplacements de la planche ${bed.code}`}
             onDragLeave={(event) => {
@@ -176,15 +178,13 @@ export function BedCloseUp({ bed, catalog, used, wholeBed, busy, draggedIcon, on
               );
             })}
           </svg>
-          <p className="caption">Clique sur un trou pour y planter un légume, ou sur un légume pour voir ses bons voisins.</p>
           {clashes.length > 0 && (
             <div className="bed-closeup__clashes" role="status">
-              <p className="bed-closeup__clashes-title">Attention : mauvais voisinage sur cette planche</p>
               <ul>
                 {clashes.map((c) => (
                   <li key={`${c.a}-${c.b}`}>
                     <strong>
-                      {nameOf(c.a)} et {nameOf(c.b).toLowerCase()}
+                      Mauvais voisinage, {nameOf(c.a).toLowerCase()} et {nameOf(c.b).toLowerCase()}
                     </strong>{' '}
                     : {c.reason} Éloigne-les si tu peux.
                   </li>

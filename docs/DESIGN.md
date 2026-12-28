@@ -323,26 +323,26 @@ components:
   banner-info:
     backgroundColor: "{colors.status.info-surface}"
     textColor: "{colors.status.info-text}"
-    typography: "{typography.body}"
+    typography: "{typography.caption}"
     rounded: "{rounded.xl}"
-    padding: 12px 16px
+    padding: 6px 12px
   banner-warn:
     backgroundColor: "{colors.status.warn-surface}"
     textColor: "{colors.status.warn-text}"
-    typography: "{typography.body}"
+    typography: "{typography.caption}"
     rounded: "{rounded.xl}"
-    padding: 12px 16px
+    padding: 6px 12px
   banner-ok:
     backgroundColor: "{colors.status.ok-surface}"
     textColor: "{colors.status.ok-text}"
-    typography: "{typography.body}"
+    typography: "{typography.caption}"
     rounded: "{rounded.xl}"
-    padding: 12px 16px
+    padding: 6px 12px
   strip-no-folder:
     backgroundColor: "{colors.status.danger-strong}"
     textColor: "{colors.on-primary}"
-    typography: "{typography.body}"
-    padding: 12px 24px
+    typography: "{typography.caption}"
+    padding: 4px 24px
   alert-rotation:
     backgroundColor: "{colors.status.alert-surface}"
     textColor: "{colors.status.alert-text}"
@@ -465,7 +465,7 @@ Les formes du plan restent simples pour les planches (rectangles arrondis). Le d
 - Pastille de famille : fond `family.<famille>.surface`, texte `family.<famille>.text`.
 - Statut d'un lot : `pill-ready` (prêt à planter), `pill-to-do` (à repiquer), `pill-neutral` (en pépinière, mis en place).
 
-**Bandeaux.** `banner-info` (bleu : gelées, aide), `banner-warn` (orange clair : consigne en cours), `banner-ok` (vert : sauvegarde faite). `alert-rotation` pour l'alerte de rotation dans le panneau d'une planche. `strip-no-folder` (rouge, texte blanc, pleine largeur, au-dessus de la barre du haut) : seulement tant que rien n'est écrit dans un dossier de sauvegarde (aucun dossier choisi, accès à autoriser, ou enregistrement en échec). En échec, elle porte « Réessayer » et « Choisir le dossier » ; elle reste sans clignoter pendant les nouveaux essais et part à la première sauvegarde réussie.
+**Bandeaux.** `banner-info` (bleu : gelées, aide), `banner-warn` (orange clair : consigne en cours), `banner-ok` (vert : sauvegarde faite). `alert-rotation` pour l'alerte de rotation dans le panneau d'une planche. `strip-no-folder` (rouge, texte blanc, pleine largeur, au-dessus de la barre du haut) : seulement tant que rien n'est écrit dans un dossier de sauvegarde (aucun dossier choisi, accès à autoriser, ou enregistrement en échec). En échec, elle porte « Réessayer » et « Choisir le dossier » ; elle reste sans clignoter pendant les nouveaux essais et part à la première sauvegarde réussie. Bandeaux et alertes restent fins (une ligne quand la largeur le permet, boutons de 32 px avec une zone cliquable de 44 px). Une alerte ne réduit jamais le dessin de la planche.
 
 **Plan du jardin.** Les calques se dessinent dans cet ordre :
 
