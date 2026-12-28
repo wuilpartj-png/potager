@@ -41,12 +41,22 @@ describe('catalogue changes', () => {
       plantSpacing: 25,
       rowSpacing: 30,
       spacingSource: 'Test',
+      periods: null,
     });
     expect(await db.species.get(id)).toMatchObject({ name: 'Cerfeuil', familyId: 'family-apiaceae' });
 
     clock = 6_000;
     await updateSpecies(store, id, { notes: 'Sème-le à l’ombre.' });
     expect(await db.species.get(id)).toMatchObject({ name: 'Cerfeuil', notes: 'Sème-le à l’ombre.', updatedAt: 6_000 });
+  });
+
+  it('keeps the periods of the gardener, and goes back to the advised ones (lot S)', async () => {
+    const own = { germinate: [], cover: [1, 2], sow: [], plant: [5], harvest: [10] };
+    await updateSpecies(store, 'species-leek', { periods: own });
+    expect(await db.species.get('species-leek')).toMatchObject({ name: 'Poireau', periods: own, updatedAt: 5_000 });
+    expect(await store.lastChangeAt()).toBe(5_000);
+    await updateSpecies(store, 'species-leek', { periods: null });
+    expect((await db.species.get('species-leek'))?.periods).toBeNull();
   });
 
   it('adds, renames and deletes a variety', async () => {

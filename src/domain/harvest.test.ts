@@ -16,8 +16,8 @@ import type { Bed, Family, Harvest, Planting, Species, Variety } from './model.t
 // Invented garden (public repository).
 const family: Family = { id: 'f', updatedAt: 0, commonName: 'Solanacées', botanicalName: '', returnYears: 4, returnSource: '', colorKey: 'solanaceae' };
 const species: Species[] = [
-  { id: 'sp-tomato', updatedAt: 0, name: 'Tomate', latinName: '', familyId: 'f', kind: 'fruit', demand: 'high', perennial: false, icon: '', notes: '', plantSpacing: null, rowSpacing: null, spacingSource: '' },
-  { id: 'sp-lettuce', updatedAt: 0, name: 'Laitue', latinName: '', familyId: 'f', kind: 'leaf', demand: 'low', perennial: false, icon: '', notes: '', plantSpacing: null, rowSpacing: null, spacingSource: '' },
+  { id: 'sp-tomato', updatedAt: 0, name: 'Tomate', latinName: '', familyId: 'f', kind: 'fruit', demand: 'high', perennial: false, icon: '', notes: '', plantSpacing: null, rowSpacing: null, spacingSource: '', periods: null },
+  { id: 'sp-lettuce', updatedAt: 0, name: 'Laitue', latinName: '', familyId: 'f', kind: 'leaf', demand: 'low', perennial: false, icon: '', notes: '', plantSpacing: null, rowSpacing: null, spacingSource: '', periods: null },
 ];
 const varieties: Variety[] = [
   { id: 'v-tomato', updatedAt: 0, speciesId: 'sp-tomato', name: 'Rose test', notes: '' },

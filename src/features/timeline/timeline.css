@@ -581,6 +581,10 @@
   background: var(--color-action-indoor);
 }
 
+.advice__bar--cover {
+  background: var(--color-action-cover);
+}
+
 .advice__bar--sow {
   background: var(--color-action-outdoor);
 }

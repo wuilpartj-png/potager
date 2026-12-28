@@ -113,6 +113,11 @@ export function plantingV7(row: Row): Row {
   return Array.isArray(row.slots) ? row : { ...row, slots: [] };
 }
 
+/** Version 8 (lot S): the gardener can change the periods of a species; none is changed yet. */
+export function speciesV8(row: Row): Row {
+  return 'periods' in row ? row : { ...row, periods: null };
+}
+
 function mapRows(data: Row, table: string, change: (row: Row, index: number) => Row): unknown {
   const rows = data[table];
   return Array.isArray(rows) ? rows.map((row: unknown, i) => (isObject(row) ? change(row, i) : row)) : rows;
@@ -136,4 +141,5 @@ export const FILE_MIGRATIONS: Readonly<Record<number, (data: Row) => Row>> = {
     beds: mapRows(data, 'beds', bedV7),
     plantings: mapRows(data, 'plantings', plantingV7),
   }),
+  7: (data) => ({ ...data, species: mapRows(data, 'species', speciesV8) }),
 };

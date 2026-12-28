@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
-import { PERIOD_KINDS, PERIOD_LABELS, PERIODS_SOURCE, growingPeriods, periodLanes, rangeLabel, type PeriodKind } from '../../domain/growingPeriods.ts';
+import { PERIOD_KINDS, PERIOD_LABELS, growingPeriods, periodLanes, rangeLabel, type PeriodKind } from '../../domain/growingPeriods.ts';
 import type { Species } from '../../domain/model.ts';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 /** Words written inside the bars: short enough for a single month. */
-const SHORT_LABELS: Record<PeriodKind, string> = { germinate: 'Intérieur', sow: 'Extérieur', plant: 'Plantation', harvest: 'Récolte' };
+const SHORT_LABELS: Record<PeriodKind, string> = { germinate: 'Intérieur', cover: 'Sous abri', sow: 'Extérieur', plant: 'Plantation', harvest: 'Récolte' };
 const LANE = 26;
 
 interface Props {
@@ -23,7 +23,7 @@ export function AdviceGuide({ species, currentMonth, frostEnd, onRemove }: Props
   const [only, setOnly] = useState<PeriodKind | null>(null);
   const kinds = only ? [only] : PERIOD_KINDS;
   const rows = species
-    .map((s) => ({ species: s, periods: growingPeriods(s.id) }))
+    .map((s) => ({ species: s, periods: growingPeriods(s) }))
     .filter(({ periods }) => !only || (periods !== null && periods[only].length > 0));
   const frostMonth = Number(frostEnd.slice(0, 2));
   const frostDay = Number(frostEnd.slice(3, 5));
@@ -75,7 +75,7 @@ export function AdviceGuide({ species, currentMonth, frostEnd, onRemove }: Props
                   <span className="advice__track" style={{ minHeight: Math.max(lanes.length, 1) * LANE + 18 }}>
                     <span className="advice__now" style={{ left: `${((currentMonth - 1) / 12) * 100}%` }} aria-hidden="true" />
                     <span className="advice__frost" style={{ left: frostLeft }} aria-hidden="true" />
-                    {!periods && <span className="gantt__unknown caption">Pas de périodes connues pour ce légume ajouté à ton catalogue.</span>}
+                    {!periods && <span className="gantt__unknown caption">Pas encore de périodes. Ajoute-les dans la fiche du légume.</span>}
                     {periods &&
                       lanes.flatMap((lane, i) =>
                         lane.flatMap((kind) =>
@@ -101,7 +101,11 @@ export function AdviceGuide({ species, currentMonth, frostEnd, onRemove }: Props
           </ul>
         </div>
       </div>
-      <p className="caption">{PERIODS_SOURCE} Pour la pomme de terre et la patate douce, le semis intérieur est la germination des tubercules.</p>
+      <p className="caption">
+        Périodes pour la Belgique, à décaler selon l'année, la météo et la variété. Semis intérieur : au chaud, pour les légumes frileux. Semis sous
+        abri : en serre ou sous châssis. Pour la patate douce, le semis intérieur est la germination des tubercules. Les sources sont dans la fiche de
+        chaque légume, où tu peux aussi changer les mois.
+      </p>
     </>
   );
 }

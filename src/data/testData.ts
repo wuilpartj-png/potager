@@ -26,6 +26,7 @@ export function sampleSnapshot(updatedAt = 1_000): Snapshot {
     plantSpacing: null,
     rowSpacing: null,
     spacingSource: '',
+    periods: null,
   });
   snapshot.varieties.push({ id: 'var-1', updatedAt, speciesId: 'sp-tomato', name: 'Variété test', notes: '' });
   snapshot.gardens.push({

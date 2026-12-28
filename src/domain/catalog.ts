@@ -228,6 +228,7 @@ export function defaultCatalog(): { families: Family[]; species: Species[] } {
       plantSpacing: SPACING[key]?.[0] ?? null,
       rowSpacing: SPACING[key]?.[1] ?? null,
       spacingSource: SPACING[key] ? SPACING_SOURCE : '',
+      periods: null,
     })),
   };
 }

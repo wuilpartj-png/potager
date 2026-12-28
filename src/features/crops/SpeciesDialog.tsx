@@ -34,6 +34,7 @@ function emptyInput(catalog: Catalog): SpeciesInput {
     plantSpacing: null,
     rowSpacing: null,
     spacingSource: '',
+    periods: null,
   };
 }
 

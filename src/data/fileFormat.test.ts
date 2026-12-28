@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bedV7, decorV6, plantingV7, settingsV5, sowingBatchV4, speciesV7 } from './migrations.ts';
+import { bedV7, decorV6, plantingV7, settingsV5, sowingBatchV4, speciesV7, speciesV8 } from './migrations.ts';
 import {
   CURRENT_FORMAT_VERSION,
   FileFormatError,
@@ -44,7 +44,7 @@ describe('potager.json format', () => {
   it('writes the app name, the format version and every table', () => {
     const file = JSON.parse(serialize(emptySnapshot(), changedAt, '0.2.0'));
     expect(file.app).toBe('mon-potager');
-    expect(file.formatVersion).toBe(7);
+    expect(file.formatVersion).toBe(8);
     expect(file.changedAt).toBe('2026-12-01T14:02:00.000Z');
     expect(Object.keys(file.data)).toEqual([...DATA_TABLES]);
   });
@@ -173,8 +173,8 @@ describe('potager.json format', () => {
     const parsed = parse(fileText({ formatVersion: 6, data: { species: [leek, own], beds: [bed], plantings: [crop] } }));
     expect(parsed.formatVersion).toBe(6);
     expect(parsed.data.species).toEqual([
-      { ...leek, plantSpacing: 12, rowSpacing: 30, spacingSource: expect.stringContaining('guides') },
-      { ...own, plantSpacing: null, rowSpacing: null, spacingSource: '' },
+      { ...leek, plantSpacing: 12, rowSpacing: 30, spacingSource: expect.stringContaining('guides'), periods: null },
+      { ...own, plantSpacing: null, rowSpacing: null, spacingSource: '', periods: null },
     ]);
     expect(parsed.data.beds).toEqual([{ ...bed, grid: null }]);
     expect(parsed.data.plantings).toEqual([{ ...crop, slots: [] }]);
@@ -184,6 +184,20 @@ describe('potager.json format', () => {
     expect(bedV7({ ...bed, grid: { rows: 3 } })).toEqual({ ...bed, grid: { rows: 3 } });
     expect(plantingV7({ ...crop, slots: [2] })).toEqual({ ...crop, slots: [2] });
     expect(() => parse(fileText({ formatVersion: 7 }), { currentVersion: 6 })).toThrow(MESSAGES.newer);
+  });
+
+  it('reads a version 7 file: the periods are the advised ones, and nothing else changes', () => {
+    const data = sampleSnapshot();
+    const { periods: _periods, ...v7 } = { ...data.species[0]!, notes: 'Mes notes', plantSpacing: 55, spacingSource: 'Moi' };
+    const parsed = parse(fileText({ formatVersion: 7, data: { ...data, species: [v7] } }));
+    expect(parsed.formatVersion).toBe(7);
+    expect(parsed.data).toEqual({ ...data, species: [{ ...v7, periods: null }] });
+    // Periods already chosen are kept, also when written and read again.
+    const own = { ...v7, periods: { germinate: [], cover: [2], sow: [], plant: [5], harvest: [9, 10] } };
+    expect(speciesV8(own)).toEqual(own);
+    const species = [own] as typeof data.species;
+    expect(parse(serialize({ ...data, species }, changedAt, '1.2.0')).data.species).toEqual(species);
+    expect(() => parse(fileText({ formatVersion: 8 }), { currentVersion: 7 })).toThrow(MESSAGES.newer);
   });
 
   it('refuses an older file when a migration step is missing', () => {

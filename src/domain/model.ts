@@ -1,9 +1,11 @@
 /**
- * Data model (docs/cahier-des-charges.md › Modèle de données), file format 7 (src/data/fileFormat.ts).
+ * Data model (docs/cahier-des-charges.md › Modèle de données), file format 8 (src/data/fileFormat.ts).
  * Pure types and defaults: no React, no Dexie.
  *
  * Every object has a unique id and a modification date, to prepare the PC/phone sync of V2.
  */
+
+import type { SpeciesPeriods } from './growingPeriods.ts';
 
 export type Id = string;
 
@@ -204,6 +206,8 @@ export interface Species extends Entity {
   rowSpacing: number | null;
   /** Where the spacing comes from (like the rotation delays, R6). */
   spacingSource: string;
+  /** Months chosen by the gardener; null: the advised ones apply (lot S, file format 8). */
+  periods: SpeciesPeriods | null;
 }
 
 export interface Variety extends Entity {

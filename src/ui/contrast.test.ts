@@ -53,6 +53,7 @@ const textPairs: Array<[text: string, background: string]> = [
   ['on-primary', 'plan-soil'],
   // Calendar: name of the action inside its bar.
   ['on-primary', 'action-indoor'],
+  ['on-primary', 'action-cover'],
   ['on-primary', 'action-outdoor'],
   ['on-primary', 'action-plant'],
   ['on-primary', 'action-harvest'],

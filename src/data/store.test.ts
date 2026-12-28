@@ -38,6 +38,21 @@ describe('PotagerDatabase', () => {
     await upgraded.delete();
   });
 
+  it('keeps every value of a version 7 species, with the advised periods (lot S)', async () => {
+    const name = `test-${crypto.randomUUID()}`;
+    const leek = { id: 'species-leek', updatedAt: 3, name: 'Poireau', familyId: 'f', notes: 'Mes notes', plantSpacing: 15, rowSpacing: 35, spacingSource: 'Moi' };
+    const old = new Dexie(name);
+    old.version(7).stores({ species: 'id, familyId', harvests: 'id, plantingId, harvestedOn' });
+    await old.table('species').put(leek);
+    await old.table('harvests').put({ id: 'h1', updatedAt: 4, quantity: 2 });
+    old.close();
+
+    const upgraded = new PotagerDatabase(name);
+    expect(await upgraded.species.get('species-leek')).toEqual({ ...leek, periods: null });
+    expect(await upgraded.harvests.get('h1')).toEqual({ id: 'h1', updatedAt: 4, quantity: 2 });
+    await upgraded.delete();
+  });
+
   it('gives a place, a container and "to transplant" to the sowing batches of a version 3 browser', async () => {
     const name = `test-${crypto.randomUUID()}`;
     const old = new Dexie(name);

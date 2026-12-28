@@ -39,6 +39,7 @@ colors:
     frost: "#CFE3F4"
   action: # étapes d'une culture dans le calendrier, texte blanc dans la barre
     indoor: "#6B4AA0"
+    cover: "#A03A6C"
     outdoor: "#1F6A9C"
     plant: "#23793A"
     harvest: "#B4501A"
@@ -476,7 +477,7 @@ Les formes du plan restent simples pour les planches (rectangles arrondis). Le d
 6. états de rotation pendant un placement : vert `rotation-ok` (contour 3 px et voile vert à 35 %) ou orange `rotation-warn` (contour 3 px et hachures `rotation-warn-hatch`) ;
 7. sélection (contour vert sapin en pointillé), codes de planche dans une étiquette blanche, nord et échelle.
 
-**Calendrier.** Une couleur par action, la même pour tous les légumes, et le nom de l'action écrit en blanc dans la barre : semis intérieur `action.indoor`, semis extérieur `action.outdoor`, plantation `action.plant`, récolte `action.harvest`. « Quand semer » montre les périodes conseillées de tous les légumes, sur autant de lignes qu'il en faut pour que rien ne se chevauche ; mois en cours sur fond vert pâle, fin des gelées en pointillé `status.info-text`. « Mes cultures » reprend ces couleurs : pépinière, en place, récoltes ; aujourd'hui est un trait orange de 2 px.
+**Calendrier.** Une couleur par action, la même pour tous les légumes, et le nom de l'action écrit en blanc dans la barre : semis intérieur `action.indoor`, semis sous abri `action.cover`, semis extérieur `action.outdoor`, plantation `action.plant`, récolte `action.harvest`. « Quand semer » montre les périodes conseillées de tous les légumes, sur autant de lignes qu'il en faut pour que rien ne se chevauche ; mois en cours sur fond vert pâle, fin des gelées en pointillé `status.info-text`. « Ce mois-ci » (Accueil) et le choix des mois d'une fiche reprennent ces couleurs ; un mois coché est rempli, en gras et souligné. « Mes cultures » reprend ces couleurs : pépinière, en place, récoltes ; aujourd'hui est un trait orange de 2 px.
 
 **Icônes.** Dessinées au trait, épaisseur 1,8 sur une grille de 20 px, en `currentColor`. Les légumes du catalogue sont des pictogrammes simples dans un rond vert pâle.
 

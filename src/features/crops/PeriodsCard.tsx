@@ -1,21 +1,33 @@
+import { useState } from 'react';
 import { Link } from 'react-router';
-import { PERIOD_KINDS, PERIOD_LABELS, growingPeriods, periodText } from '../../domain/growingPeriods.ts';
+import { updateSpecies } from '../../data/index.ts';
+import { PERIOD_KINDS, PERIOD_LABELS, advisedPeriods, growingPeriods, periodSources, periodText } from '../../domain/growingPeriods.ts';
 import type { Species } from '../../domain/model.ts';
 import { todayIso } from '../../domain/sowing.ts';
+import { PeriodsDialog } from './PeriodsDialog.tsx';
 import './periods.css';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
 /** "Meilleurs moments" of the plant sheet: a small Gantt, one line per action, with the months in words. */
 export function PeriodsCard({ species }: { species: Species }) {
-  const periods = growingPeriods(species.id);
+  const [editing, setEditing] = useState(false);
+  const periods = growingPeriods(species);
+  const { sources, usual } = periodSources(species.id);
+  const changed = species.periods !== null && advisedPeriods(species.id) !== null;
   const now = Number(todayIso().slice(5, 7));
 
   return (
     <section className="card" aria-labelledby="periods-title">
-      <h2 id="periods-title">Meilleurs moments</h2>
+      <div className="card__head">
+        <h2 id="periods-title">Meilleurs moments</h2>
+        <button type="button" className="button" onClick={() => setEditing(true)}>
+          {periods ? 'Modifier les périodes' : 'Ajouter des périodes'}
+        </button>
+      </div>
+      <PeriodsDialog open={editing} species={species} onClose={() => setEditing(false)} />
       {!periods ? (
-        <p className="hint">Pas de périodes connues pour ce légume ajouté à ton catalogue.</p>
+        <p className="hint">Pas encore de périodes pour ce légume. Ajoute-les pour le voir dans le calendrier.</p>
       ) : (
         <>
           <div className="periods">
@@ -46,8 +58,36 @@ export function PeriodsCard({ species }: { species: Species }) {
               ))}
             </ul>
           </div>
+          {changed && (
+            <div className="periods__changed">
+              <p className="hint">Tu as modifié ces périodes.</p>
+              <button type="button" className="button" onClick={() => void updateSpecies(species.id, { periods: null })}>
+                Revenir aux périodes conseillées
+              </button>
+            </div>
+          )}
           <p className="hint">
-            Pour un climat tempéré (Belgique), à décaler selon l'année et la variété. <Link to="/frise">Voir tous les légumes</Link>
+            {species.periods === null && (
+              <>
+                Pour la Belgique, à décaler selon l'année et la variété.{' '}
+                {sources.length > 0 && (
+                  <>
+                    {sources.length > 1 ? 'Sources' : 'Source'} :{' '}
+                    {sources.map((source, index) => (
+                      <span key={source.url}>
+                        {index > 0 && ', '}
+                        <a href={source.url} target="_blank" rel="noreferrer">
+                          {source.name}
+                        </a>
+                      </span>
+                    ))}
+                    .{' '}
+                  </>
+                )}
+                {usual.length > 0 && <>Valeur usuelle, sans source belge : {usual.map((kind) => PERIOD_LABELS[kind].toLowerCase()).join(', ')}. </>}
+              </>
+            )}
+            <Link to="/frise">Voir tous les légumes</Link>
           </p>
         </>
       )}

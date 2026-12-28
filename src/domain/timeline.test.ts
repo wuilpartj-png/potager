@@ -53,7 +53,7 @@ const data = (over: Partial<TimelineData> = {}): TimelineData => ({
       notes: '',
       plantSpacing: null,
       rowSpacing: null,
-      spacingSource: '',
+      spacingSource: '', periods: null,
     },
   ],
   families: [{ id: 'f-sol', updatedAt: 1, commonName: 'Solanacées', botanicalName: '', returnYears: 4, returnSource: '', colorKey: 'solanaceae' }],

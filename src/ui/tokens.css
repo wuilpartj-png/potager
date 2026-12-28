@@ -44,6 +44,7 @@
 
   /* Steps of a crop in the calendar: fills with white text, one per action */
   --color-action-indoor: #6b4aa0;
+  --color-action-cover: #a03a6c;
   --color-action-outdoor: #1f6a9c;
   --color-action-plant: #23793a;
   --color-action-harvest: #b4501a;

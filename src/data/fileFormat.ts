@@ -6,7 +6,7 @@ import { DATA_TABLES, emptySnapshot, type Snapshot } from './schema.ts';
  *
  * {
  *   "app": "mon-potager",
- *   "formatVersion": 7,
+ *   "formatVersion": 8,
  *   "changedAt": "2026-12-01T14:02:00.000Z",
  *   "appVersion": "0.2.0",
  *   "data": { "terrain": [...], "decor": [...], ..., "settings": [...] }
@@ -17,7 +17,7 @@ import { DATA_TABLES, emptySnapshot, type Snapshot } from './schema.ts';
  */
 
 export const FILE_APP_ID = 'mon-potager';
-export const CURRENT_FORMAT_VERSION = 7;
+export const CURRENT_FORMAT_VERSION = 8;
 /** Far above a real garden (a few hundred kilobytes); protects against a wrong file. */
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 
@@ -47,6 +47,7 @@ export type Migration = (data: Record<string, unknown>) => Record<string, unknow
  * rectangular gardens. 3 → 4 (lot 4): a sowing batch gets a place, a container and "to transplant".
  * 4 → 5 (lot 6b): the preferences get the season opened ahead of time. 5 → 6 (lot P1): fences.
  * 6 → 7 (lot P2): spacing of the species, places of the plants on a bed.
+ * 7 → 8 (lot S): periods of a species changed by the gardener.
  */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = FILE_MIGRATIONS;
 
