@@ -56,3 +56,21 @@
 .season-list > li + li {
   border-top: var(--border-width) solid var(--color-border);
 }
+
+/* "Excel": what an import would add, and the lines to correct. */
+.excel-preview {
+  margin-top: var(--space-md);
+  padding-top: var(--space-md);
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.excel-preview .button-row {
+  margin-top: var(--space-md);
+}
+
+.excel-problems {
+  margin: 0 0 var(--space-md);
+  padding-left: var(--space-lg);
+  max-height: 40vh;
+  overflow-y: auto;
+}

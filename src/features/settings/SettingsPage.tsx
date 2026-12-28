@@ -1,6 +1,7 @@
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import { SettingsIcon } from '../../ui/icons.tsx';
 import { BackupsCard } from './BackupsCard.tsx';
+import { ExcelCard } from './ExcelCard.tsx';
 import { PreferencesCard } from './PreferencesCard.tsx';
 import { SeasonCard } from './SeasonCard.tsx';
 import { StorageCard } from './StorageCard.tsx';
@@ -17,6 +18,7 @@ export function SettingsPage() {
       <div className="card-grid">
         <StorageCard />
         <BackupsCard />
+        <ExcelCard />
         <SeasonCard />
         <PreferencesCard />
       </div>

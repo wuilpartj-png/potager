@@ -37,7 +37,10 @@ import {
   isDirectoryHandle,
   pickFolder,
 } from './folder.ts';
-import { exportFileName, exportText, restoreCopy, type RestoreResult } from './restore.ts';
+import * as excelData from './excelData.ts';
+import { EXCEL_MESSAGES, ExcelFileError, readWorkbook } from './excelFile.ts';
+import type { ExcelRows, ImportPlan } from '../domain/excelImport.ts';
+import { exportFileName, exportText, keepCurrentState, restoreCopy, type RestoreResult } from './restore.ts';
 import { PictureStore, pictureFileName } from './pictures.ts';
 import { PlanHistory } from './planData.ts';
 import { DataStore, type PreferencesPatch } from './store.ts';
@@ -437,8 +440,38 @@ export async function restoreFile(file: File): Promise<RestoreResult> {
   return restoreCopy(await file.text(), restoreDeps);
 }
 
+/** Downloads the Excel workbook: every crop and harvest, or (blank) the template to fill in. */
+export async function downloadExcel(blank: boolean): Promise<void> {
+  const content = await excelData.excelContent(dataStore, blank);
+  const name = blank ? 'potager-modele.xlsx' : exportFileName(Date.now()).replace('.json', '.xlsx');
+  downloadBlob(name, new Blob([content], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+}
+
+export interface ExcelPreview {
+  fileName: string;
+  rows: ExcelRows;
+  plan: ImportPlan;
+}
+
+/** Reads a filled workbook and says what importing it would do; nothing is written. */
+export async function readExcel(file: File): Promise<ExcelPreview> {
+  if (file.size > MAX_FILE_BYTES) throw new ExcelFileError(EXCEL_MESSAGES.tooBig);
+  const rows = await readWorkbook(await file.arrayBuffer());
+  return { fileName: file.name, rows, plan: await excelData.previewImport(dataStore, rows, todayIso()) };
+}
+
+/** Adds the rows to the garden, after a copy of the current state (as in R14). */
+export async function importExcel(rows: ExcelRows): Promise<{ plan: ImportPlan; safetyCopy: string }> {
+  const { safetyCopy } = await keepCurrentState(restoreDeps, 'avant-import');
+  return { plan: await excelData.importRows(dataStore, rows, todayIso()), safetyCopy };
+}
+
 function downloadText(fileName: string, text: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  downloadBlob(fileName, new Blob([text], { type: 'application/json' }));
+}
+
+function downloadBlob(fileName: string, blob: Blob): void {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
   link.download = fileName;
@@ -449,5 +482,6 @@ function downloadText(fileName: string, text: string): void {
 export type { BackupCopy } from './backups.ts';
 export type { RestoreResult } from './restore.ts';
 export { FileFormatError } from './fileFormat.ts';
+export { ExcelFileError } from './excelFile.ts';
 export { RestoreError } from './restore.ts';
 

@@ -11,6 +11,8 @@ import { BACKUP_FOLDER, type Folder } from './folder.ts';
 export type SafetyCopyKind =
   /** R14: the state before a restoration. */
   | 'avant-restauration'
+  /** The state before an Excel import. */
+  | 'avant-import'
   /** The file of the folder, before the browser data replaced it. */
   | 'avant-remplacement'
   /** The browser data not yet saved, before the file of the folder replaced it. */
@@ -18,7 +20,7 @@ export type SafetyCopyKind =
   /** An unreadable potager.json, set aside. */
   | 'illisible';
 
-const SAFETY_KINDS: readonly SafetyCopyKind[] = ['avant-restauration', 'avant-remplacement', 'navigateur', 'illisible'];
+const SAFETY_KINDS: readonly SafetyCopyKind[] = ['avant-restauration', 'avant-import', 'avant-remplacement', 'navigateur', 'illisible'];
 
 const WEEKLY_NAME = /^potager-(\d{4})-(\d{2})-(\d{2})\.json$/;
 const SAFETY_NAME = /^potager-(\d{4})-(\d{2})-(\d{2})-(\d{2})(\d{2})-([a-z-]+)\.json$/;

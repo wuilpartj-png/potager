@@ -42,6 +42,13 @@ Les alertes de rotation ont besoin de savoir ce qui a poussé où. Note ce que t
 
 Recommence pour chaque planche. Ce qui n'est pas fini (ail, fraisiers…) continuera en 2027.
 
+**Tu as déjà tout noté sur papier ?** Passe par Excel, une fois tes planches dessinées sur le plan :
+
+1. Ouvre **Réglages**, puis « Excel », et clique sur **Télécharger le modèle à remplir**.
+2. Remplis les feuilles « Plantations » et « Récoltes ». Les listes proposent tes légumes et tes planches.
+3. Enregistre, puis clique sur **Importer un fichier Excel**. L'appli montre ce qu'elle va ajouter et les lignes à corriger.
+4. Clique sur **Ajouter à mon potager**. Tu peux compléter le même fichier et l'importer à nouveau : rien n'est ajouté deux fois.
+
 ## 5. Placer un premier semis
 
 1. Ouvre **Semis**, puis **Nouveau semis**. Choisis le légume, la date et le nombre de graines. Clique sur « Enregistrer ».

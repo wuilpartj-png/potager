@@ -661,6 +661,13 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 286. **Cultures prévues** (accord de Julien, 28 décembre 2026 : « Oui, ajoute-le » ; lève la limite de l'entrée 283). Une culture datée d'après aujourd'hui est rangée dans « Prévu », sous « En place », avec deux actions : changer la date, supprimer. « Changer la date de plantation » accepte une date future, dans les deux listes. Le jour venu, la culture passe d'elle-même dans « En place ». Corrigé aussi : l'historique d'une planche dit « prévu le », « Mes cultures » montre seulement le jour prévu avec le mot « Prévu », et Rotations ne dit plus « en place depuis » pour une vivace prévue. Laissé tel quel : un lot placé en entier à une date future est « Mis en place » dans Semis ; les emplacements d'une culture reportée redeviennent libres sur le plan, si bien que deux cultures peuvent finir au même endroit. **Version 1.2.3**.
 
+287. **Excel : modèle à remplir, import et export** (demande de Julien, 28 décembre 2026 : l'ami a tout noté à la main et veut passer par Excel). Carte « Excel » des Réglages. Un seul format de classeur : feuilles « Mode d'emploi », « Plantations », « Récoltes » et « Listes ». Le modèle est créé par l'appli, avec les planches du plan et les légumes du catalogue en listes déroulantes. L'import montre d'abord ce qu'il ajoute et les lignes à corriger, avec leur numéro.
+    - Il ajoute, sans rien effacer. Une ligne déjà présente est laissée de côté ; seule une date de fin manquante est complétée. Les bonnes lignes entrent même si d'autres sont à corriger.
+    - Une copie `avant-import` est faite avant chaque import, comme pour une restauration.
+    - Origine vide : « Plants achetés ». Place prise vide : planche entière. Une culture non vivace de plus d'un an sans date de fin est signalée.
+    - Les lots de semis (écran Semis) ne passent pas par l'import.
+    - L'export Excel prévu au lot 5b est donc fait ; il reste le bilan en barres. Dépendance ajoutée : ExcelJS 4.4.0 (MIT), chargée seulement à l'usage. Format de fichier 8 inchangé. **Version 1.3.0**.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.
@@ -685,6 +692,7 @@ Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.
 - À la vraie souris : la rotation par pas de 15° avec Maj ; le glisser-déposer d'un légume sur une planche tournée.
 
 **Écrans et saisie**
+- Excel : télécharger le modèle avec les vraies planches, remplir quelques lignes des notes de l'ami, importer.
 - Saisie des récoltes au clavier dans Chrome ou Edge : Tab après la date va sur la culture, Maj+Tab revient sur le jour, Entrée ajoute la ligne.
 - L'Accueil reste lisible avec quatre compteurs à la largeur de son écran.
 

@@ -34,7 +34,7 @@ Node 22.13 minimum (pdf.js). Un envoi sur `main` publie automatiquement (`.githu
 
 React 19.3, React Router 8.5 (mode hash), TypeScript 7.0, Vite 8.4, vite-plugin-pwa 2.0, Vitest 5.1, @fontsource/inter 5.3 (depuis la refonte de l'interface, journal 254), Dexie 4.4 (lot 1), fake-indexeddb 6.2 (tests seulement), pdfjs-dist 6.5.438, jsPDF 4.2.1 et svg2pdf.js 2.9.0 (lot 3, chargés seulement quand on en a besoin). CSS avec variables, **pas de Tailwind**. Toutes les bibliothèques et la police sont intégrées au build : **aucun CDN**, aucun appel réseau à l'exécution.
 
-À ajouter quand son lot arrive : ExcelJS (lot 5). Toute nouvelle dépendance : version figée, licence libre, notée dans le journal.
+ExcelJS 4.4.0 (journal 287), chargé seulement pour l'import et l'export Excel. Toute nouvelle dépendance : version figée, licence libre, notée dans le journal.
 
 ## Architecture
 
@@ -95,6 +95,7 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 - **Planches (R5, R13)** : une planche n'est jamais effacée, seulement archivée (`archived`). Redécouper un potager archive ses planches, et chaque nouvelle planche reprend l'historique de celles qu'elle recouvre (`replacesBedIds`).
 - **Accueil** (lot 6a) : les calculs sont dans `src/domain/home.ts` (lots à repiquer et prêts à planter, cultures en place à une date). Le compteur des récoltes et « Dernières récoltes » y sont depuis le lot 5a.
 - **Récoltes** (lot 5a) : règles dans `src/domain/harvest.ts` (R11 : cultures en place à la date, par `homeSummary` ; R12 : unité déduite de la dernière récolte enregistrée de l'espèce, sans champ dans le fichier ; grammes ajoutés aux kilos, pièces et bottes à part). Écritures dans `src/data/harvestData.ts`. La saisie rapide (`src/features/harvests/QuickEntry.tsx`) corrige deux arrêts du champ date de Chrome au clavier (Tab, Maj+Tab) : ne pas les retirer.
+- **Excel** (journal 287) : `src/domain/excelImport.ts` décide ce que chaque ligne ajoute (fonctions pures), `src/data/excelFile.ts` lit et écrit le classeur, `src/data/excelData.ts` enregistre en un seul `commit()`. Modèle, export et import partagent les mêmes colonnes. Un import n'efface rien et peut être refait.
 - **Saison** (lot 6b, R15) : la saison en cours est `currentSeason(openedSeason, aujourd'hui)` (`src/domain/season.ts`, hook `useCurrentSeason`). « Ouvrir la saison » (Réglages) enregistre `openedSeason` et termine le 31 décembre les cultures décochées ; les autres continuent d'elles-mêmes (une culture sans date de fin compte jusqu'à la saison en cours). Rotations et le mode Cultiver suivent la saison ouverte ; Semis, Récoltes et Accueil restent sur la date du jour.
 - **Barre du haut** (lot H) : `src/app/TopBar.tsx`. Depuis le lot C, c'est le seul état de la sauvegarde du cadre (plus rien en bas du menu) ; l'Accueil garde son encart. Saison astronomique (dates fixes) dans `src/domain/astronomicalSeason.ts`, distincte de la saison du jardin (R7). L'animation suit `SyncStatus.saving` (fichier lu ou écrit) et `pending`.
 - **Test instable** : `src/data/sync.test.ts` (« once for several quick changes ») échoue parfois, selon le minutage. Relancer ; à corriger avec une horloge simulée.
@@ -120,4 +121,5 @@ Routes (hash) : `#/`, `#/plan`, `#/semis`, `#/recoltes`, `#/rotations`, `#/frise
 - **Lot S · Calendrier des semis** : terminé et publié le 28 décembre 2026 (version 1.2.0, format de fichier 8). Il comprend les périodes de semis (intérieur, sous abri, extérieur), de plantation et de récolte des 54 espèces, sourcées pour la Belgique, modifiables dans la fiche plante, et « Ce mois-ci » sur l'Accueil. Critère vérifié par un test et dans le navigateur : en février, poireaux et oignons proposés, pas de tomate en place. Sans source belge : la ciboule, et la plantation de 14 légumes (journal 277).
 - **Version 1.2.1** : publiée le 28 décembre 2026 (format de fichier 8 inchangé). Banderole rouge aussi quand l'enregistrement échoue, date de plantation modifiable depuis une planche, « Mes cultures » au format de « Quand semer » (journal 282 à 284).
 - **Version 1.2.3** : publiée le 28 décembre 2026 (format de fichier 8 inchangé). Cultures prévues : liste « Prévu » d'une planche, date de plantation future (journal 286).
-- **Prochain** : suite du lot Retours (janvier 2027), puis lot 5b, selon la feuille de route.
+- **Version 1.3.0** : publiée le 28 décembre 2026 (format de fichier 8 inchangé). Modèle Excel à remplir, import et export des plantations et récoltes (journal 287).
+- **Prochain** : suite du lot Retours (janvier 2027), puis lot 5b (bilan en barres ; l'export Excel est fait), selon la feuille de route.

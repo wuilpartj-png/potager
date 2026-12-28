@@ -21,6 +21,7 @@ const SHOWN_COPIES = 10;
 
 const KIND_LABELS: Record<Exclude<BackupCopy['kind'], 'weekly'>, string> = {
   'avant-restauration': 'avant une restauration',
+  'avant-import': 'avant un import Excel',
   'avant-remplacement': 'fichier remplacé',
   navigateur: 'modifications du navigateur',
   illisible: 'fichier illisible',

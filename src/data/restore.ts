@@ -9,7 +9,7 @@ export class RestoreError extends Error {
 }
 
 export const RESTORE_MESSAGES = {
-  copyFailed: "Impossible de copier l'état actuel dans le dossier Potager. Rien n'a été remplacé.",
+  copyFailed: "Impossible de copier l'état actuel dans le dossier Potager. Rien n'a été changé.",
 } as const;
 
 export interface RestoreDeps {
@@ -47,23 +47,29 @@ export async function restoreCopy(text: string, deps: RestoreDeps): Promise<Rest
   const now = deps.now ?? Date.now;
   const copy = parse(text);
 
-  let result: RestoreResult;
+  const result = await keepCurrentState(deps, 'avant-restauration');
+  await deps.store.replaceAll(copy.data, { changedAt: now(), notify: true });
+  await deps.sync.saveNow();
+  return result;
+}
+
+/**
+ * Keeps a copy of the current state: in "sauvegardes" when a folder is in use, otherwise as a
+ * download. Throws RestoreError when the folder refuses it.
+ */
+export async function keepCurrentState(deps: RestoreDeps, kind: 'avant-restauration' | 'avant-import'): Promise<RestoreResult> {
   if (deps.sync.currentFolder()) {
     let path: string | null;
     try {
-      path = await deps.sync.writeSafetyCopy('avant-restauration');
+      path = await deps.sync.writeSafetyCopy(kind);
     } catch {
       path = null;
     }
     if (!path) throw new RestoreError(RESTORE_MESSAGES.copyFailed);
-    result = { safetyCopy: path, downloaded: false };
+    return { safetyCopy: path, downloaded: false };
   } else {
-    const fileName = exportFileName(now(), '-avant-restauration');
+    const fileName = exportFileName((deps.now ?? Date.now)(), `-${kind}`);
     deps.download(fileName, await exportText(deps.store, deps.appVersion));
-    result = { safetyCopy: fileName, downloaded: true };
+    return { safetyCopy: fileName, downloaded: true };
   }
-
-  await deps.store.replaceAll(copy.data, { changedAt: now(), notify: true });
-  await deps.sync.saveNow();
-  return result;
 }
