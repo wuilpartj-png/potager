@@ -52,5 +52,6 @@ Recommence pour chaque planche. Ce qui n'est pas fini (ail, fraisiers…) contin
 ## Si quelque chose ne va pas
 
 - Une banderole rouge en haut de la page : rien n'est sauvegardé. Clique sur son bouton, « Choisir le dossier » (étape 3) ou « Autoriser l'accès ».
+  Si elle dit que ton travail n'est plus copié : vérifie que Google Drive est lancé, puis clique sur **Réessayer**. Si le dossier a été déplacé ou renommé, clique sur **Choisir le dossier**. Tes dernières saisies restent dans le navigateur en attendant.
 - Une erreur dans tes données : **Réglages**, « Copies de sécurité », **Restaurer** une copie d'un jour précédent.
 - Une question : demande à Julien.

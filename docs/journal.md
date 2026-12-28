@@ -651,6 +651,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 280. **« Ce mois-ci » sur l'Accueil**, sous « À faire bientôt » : c'est le premier écran ouvert, et l'écran Semis parle des lots déjà semés. Quatre listes : semer à l'intérieur, sous abri, dehors, planter. Un légume ouvre sa fiche. La vue suit la date du jour.
 281. **Version 1.2.0**. Critère vérifié par un test et dans le navigateur, à la date du 10 février 2027 : poireau et oignon proposés sous abri, tomate seulement à l'intérieur.
 
+282. **Banderole rouge aussi quand l'enregistrement échoue** (accord de Julien, 28 décembre 2026 : « Oui, ajoute-la » ; complète 271 et 272). Constat : la barre du haut disait « Enregistrement en échec », sans banderole. Cause probable, non prouvée : dossier déplacé, renommé ou supprimé. Deux actions : « Réessayer » et « Choisir le dossier ». La banderole reste pendant les nouveaux essais (toutes les 30 s) et part à la première sauvegarde réussie (`src/app/saveError.ts`). La logique de sauvegarde ne change pas : un `potager.json` déjà présent dans le dossier choisi est toujours copié avant d'être remplacé.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.
@@ -658,6 +660,7 @@ Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.
 **Données et sauvegarde**
 - L'appli s'ouvre sans erreur ; `potager.json` passe au format 8 sans perte (préférences avec `openedSeason`, espèces ajoutées par l'ami sans espacement ni période).
 - « Sauvegarder maintenant » met à jour la date et l'heure en haut à droite, et `potager.json` change dans Drive.
+- Renommer un instant le dossier Potager dans Drive : la banderole rouge s'affiche, puis disparaît après « Réessayer » une fois le nom remis.
 - Une récolte saisie arrive dans `potager.json` (table `harvests`).
 - Laisser l'appli ouverte après minuit : la date change sans recharger.
 

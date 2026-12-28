@@ -465,7 +465,7 @@ Les formes du plan restent simples pour les planches (rectangles arrondis). Le d
 - Pastille de famille : fond `family.<famille>.surface`, texte `family.<famille>.text`.
 - Statut d'un lot : `pill-ready` (prêt à planter), `pill-to-do` (à repiquer), `pill-neutral` (en pépinière, mis en place).
 
-**Bandeaux.** `banner-info` (bleu : gelées, aide), `banner-warn` (orange clair : consigne en cours), `banner-ok` (vert : sauvegarde faite). `alert-rotation` pour l'alerte de rotation dans le panneau d'une planche. `strip-no-folder` (rouge, texte blanc, pleine largeur, au-dessus de la barre du haut) : seulement tant que rien n'est écrit dans un dossier de sauvegarde (aucun dossier choisi, ou accès à autoriser).
+**Bandeaux.** `banner-info` (bleu : gelées, aide), `banner-warn` (orange clair : consigne en cours), `banner-ok` (vert : sauvegarde faite). `alert-rotation` pour l'alerte de rotation dans le panneau d'une planche. `strip-no-folder` (rouge, texte blanc, pleine largeur, au-dessus de la barre du haut) : seulement tant que rien n'est écrit dans un dossier de sauvegarde (aucun dossier choisi, accès à autoriser, ou enregistrement en échec). En échec, elle porte « Réessayer » et « Choisir le dossier » ; elle reste sans clignoter pendant les nouveaux essais et part à la première sauvegarde réussie.
 
 **Plan du jardin.** Les calques se dessinent dans cet ordre :
 
