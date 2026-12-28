@@ -641,12 +641,22 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 274. **« Meilleurs moments » dans la fiche d'un légume** (demande de Julien, 28 décembre 2026) : un mini Gantt en tête de fiche, une ligne par action, avec les mois écrits en toutes lettres.
 
+### Lot S · Calendrier des semis (28 décembre 2026)
+
+275. **Périodes sourcées pour la Belgique** : les périodes de l'entrée 268 sont remplacées. Source principale : le calendrier des semis de Cycle en Terre (semencier bio belge, 2022). Compléments : Vegiwise (Liège), Nature & Progrès Belgique (récoltes), COMPO Belgique, Landbouwleven (patate douce), RTBF et L'Avenir (fraisier, cresson). On ne reprend que les mois et le lien ; les sources s'affichent dans la fiche plante. Un demi-mois compte pour un mois entier. Un semis absent des sources est retiré.
+276. **Cinquième action, « Semis sous abri »** (serre ou châssis, sans chauffage), avec sa couleur `action.cover`. Les sources donnent une seule période pour tous les semis protégés. Choix fait ici, pas dans les sources : « intérieur » pour les légumes frileux (tomate, poivron, aubergine), « sous abri » pour les rustiques (poireau, oignon, choux).
+277. **Ce qui reste sans source belge** : la ciboule, pour tout. La plantation seule : chou-fleur, brocoli, chou de Bruxelles, chou de Milan, chou-rave, chou chinois, céleri branche, fenouil, persil, laitue, chicorée, maïs doux, topinambour, asperge. La mise en germination de la patate douce. Ces mois gardent la valeur usuelle précédente et la fiche le dit. Par assimilation : chou rouge d'après « chou cabus », mizuna et moutarde d'après « salade asiatique », courges d'après « courge / courgette ». Pour le cresson, la source parle du cresson alénois, alors que la fiche porte le nom latin du cresson de fontaine : à trancher.
+278. **Périodes modifiables** : dans « Meilleurs moments », « Modifier les périodes » ouvre douze mois à cocher par action. « Revenir aux périodes conseillées » annule tout. Une espèce ajoutée par le jardinier part sans période et peut en recevoir. « Meilleurs moments », « Quand semer » et « Ce mois-ci » lisent tous les périodes modifiées.
+279. **Format de fichier 8** : `Species.periods`, `null` = périodes conseillées. Seul ce que le jardinier change est enregistré : une correction future du calendrier profitera aux autres fiches. Migration 7 → 8 (`speciesV8`), la même pour le fichier et le navigateur. Vérifiée par des tests et dans le navigateur, avec une base au format 7 : 55 espèces, aucune valeur perdue.
+280. **« Ce mois-ci » sur l'Accueil**, sous « À faire bientôt » : c'est le premier écran ouvert, et l'écran Semis parle des lots déjà semés. Quatre listes : semer à l'intérieur, sous abri, dehors, planter. Un légume ouvre sa fiche. La vue suit la date du jour.
+281. **Version 1.2.0**. Critère vérifié par un test et dans le navigateur, à la date du 10 février 2027 : poireau et oignon proposés sous abri, tomate seulement à l'intérieur.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
-Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.1.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.
+Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.
 
 **Données et sauvegarde**
-- L'appli s'ouvre sans erreur ; `potager.json` passe au format 7 sans perte (préférences avec `openedSeason`, espèces ajoutées par l'ami sans espacement).
+- L'appli s'ouvre sans erreur ; `potager.json` passe au format 8 sans perte (préférences avec `openedSeason`, espèces ajoutées par l'ami sans espacement ni période).
 - « Sauvegarder maintenant » met à jour la date et l'heure en haut à droite, et `potager.json` change dans Drive.
 - Une récolte saisie arrive dans `potager.json` (table `harvests`).
 - Laisser l'appli ouverte après minuit : la date change sans recharger.
@@ -669,3 +679,5 @@ Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.1.0. À fa
 
 **Avec l'ami, après la remise**
 - Les espacements de départ (entrée 219) sur deux ou trois légumes qu'il connaît bien.
+- Les périodes de semis et de plantation (entrées 275 à 277) des légumes qu'il cultive, d'abord celles notées « usuel » ; il corrige dans la fiche.
+- Le cresson qu'il cultive : alénois ou de fontaine.
