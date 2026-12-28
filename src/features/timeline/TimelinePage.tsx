@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useCatalog, useCurrentSeason, useGrowing, useHarvests, usePreferences } from '../../data/index.ts';
 import { byName } from '../../domain/catalogView.ts';
@@ -6,17 +6,20 @@ import type { IsoDate, Species } from '../../domain/model.ts';
 import { seasonOf } from '../../domain/rotation.ts';
 import { todayIso } from '../../domain/sowing.ts';
 import { calendarEvents, timelineRows, type CalendarEvent, type EventKind, type PhaseKind, type TimelineData, type TimelineRow } from '../../domain/timeline.ts';
+import { placePhases, yearPosition } from '../../domain/yearLayout.ts';
+import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { TimelineIcon, ChevronIcon } from '../../ui/icons.tsx';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import { AdviceGuide } from './AdviceGuide.tsx';
+import { LANE, MONTHS, YearFilters, YearTable, YearTrack, percent } from './YearTable.tsx';
 import './timeline.css';
 
 type View = 'guide' | 'cultures' | 'calendrier';
 type Scale = 'annee' | 'trimestre' | 'mois' | 'semaine';
 
 const VIEW_LABELS: Record<View, string> = { guide: 'Quand semer', cultures: 'Mes cultures', calendrier: 'Calendrier' };
-const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const WEEKDAYS = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+const PHASE_KINDS: PhaseKind[] = ['nursery', 'growing', 'harvest'];
 const PHASE_LABELS: Record<PhaseKind, string> = { nursery: 'Pépinière', growing: 'En place', harvest: 'Récoltes' };
 const EVENT_LABELS: Record<EventKind, string> = { sowing: 'Semis', transplant: 'Repiquage', planting: 'Mise en place', harvest: 'Récolte', end: 'Fin' };
 const SCALE_LABELS: Record<Scale, string> = { annee: 'Année', trimestre: 'Trimestre', mois: 'Mois', semaine: 'Semaine' };
@@ -34,9 +37,7 @@ function addMonths(iso: IsoDate, n: number): IsoDate {
   d.setUTCMonth(d.getUTCMonth() + n);
   return toIso(d);
 }
-const daysInYear = (year: number) => (year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 366 : 365);
 const diffDays = (from: IsoDate, to: IsoDate) => Math.round((toDate(to).getTime() - toDate(from).getTime()) / 86_400_000);
-const dayOfYear = (iso: IsoDate) => diffDays(`${iso.slice(0, 4)}-01-01`, iso);
 /** Monday of the week of a day. */
 const mondayOf = (iso: IsoDate) => addDays(iso, -((toDate(iso).getUTCDay() + 6) % 7));
 const lastOfMonth = (iso: IsoDate) => addDays(addMonths(iso, 1), -1);
@@ -182,108 +183,93 @@ interface GanttProps {
   onYear: (year: number) => void;
 }
 
-/** Frise: one line per crop, its nursery, time on the bed and harvests across the twelve months. */
+/** "Mes cultures": one row per crop, its nursery, time on the bed and harvests, in the same table as "Quand semer". */
 function Gantt({ rows, picker, filtered, onAdvice, year, today, frostEnd, onYear }: GanttProps) {
-  const total = daysInYear(year);
-  const left = (iso: IsoDate) => `${(dayOfYear(iso) / total) * 100}%`;
-  const width = (from: IsoDate, to: IsoDate) => `${((dayOfYear(to) - dayOfYear(from) + 1) / total) * 100}%`;
-  const frost = `${year}-${frostEnd}`;
-  const showToday = today.startsWith(String(year));
-  const month = (m: number) => `${year}-${String(m).padStart(2, '0')}-01`;
-  const ticks = (
-    <>
-      {MONTHS.map((m, i) => (
-        <span key={m} className="gantt__tick" style={{ left: left(month(i + 1)) }} aria-hidden="true" />
-      ))}
-    </>
-  );
+  const [only, setOnly] = useState<PhaseKind | null>(null);
+  const shown = rows
+    .map((row) => ({ ...row, phases: placePhases(row.phases.filter((ph) => !only || ph.kind === only)) }))
+    .filter((row) => row.phases.length > 0);
+  const currentMonth = today.startsWith(String(year)) ? Number(today.slice(5, 7)) : null;
 
   return (
-    <section className="gantt card" aria-label={`Frise ${year}`}>
+    <section className="gantt card" aria-label={`Mes cultures en ${year}`}>
       <div className="gantt__top">
         <Stepper label="Année" onPrev={() => onYear(year - 1)} onNext={() => onYear(year + 1)}>
           <h2 className="timeline__period">{year}</h2>
         </Stepper>
         {picker}
-        <Legend />
       </div>
-      <div className="gantt__scroll" role="region" aria-label="Frise de l'année" tabIndex={0}>
-          <div className="gantt__grid">
-            <div className="gantt__row gantt__row--months" aria-hidden="true">
-              <span className="gantt__name" />
-              <span className="gantt__track">
-                {MONTHS.map((m, i) => (
-                  <span key={m} className="gantt__month" style={{ left: left(`${year}-${String(i + 1).padStart(2, '0')}-01`) }}>
-                    {m.slice(0, 3)}
-                  </span>
-                ))}
+      <YearFilters label="Étape à montrer" allLabel="Toutes les étapes" kinds={PHASE_KINDS} labels={PHASE_LABELS} only={only} onOnly={setOnly} frostEnd={frostEnd}>
+        {currentMonth !== null && (
+          <>
+            <span className="gantt__today-mark" aria-hidden="true" />
+            <span className="gantt__today-key">Aujourd'hui</span>
+          </>
+        )}
+      </YearFilters>
+      <YearTable label={`Mes cultures en ${year}`} currentMonth={currentMonth}>
+        {shown.length === 0 && (
+          <li className="gantt__empty hint">
+            {only && rows.length > 0 ? `Rien à cette étape en ${year}.` : filtered ? `Aucune culture de ces légumes en ${year}.` : `Aucune culture en ${year}.`}
+          </li>
+        )}
+        {shown.map((row) => {
+          const bed = row.bedCode ? `Planche ${row.bedCode}` : 'Pas encore placé';
+          const text = (
+            <>
+              <strong>{row.name}</strong>
+              <span className="caption">{bed}</span>
+            </>
+          );
+          const lanes = Math.max(...row.phases.map((ph) => ph.lane)) + 1;
+          return (
+            <li key={row.id} className="advice__row">
+              <span className="advice__name">
+                <VegetableIcon icon={row.icon} size={32} />
+                {row.speciesId ? (
+                  <button type="button" className="gantt__crop gantt__crop--link" onClick={() => onAdvice(row.speciesId ?? '')} title="Voir les périodes conseillées">
+                    {text}
+                  </button>
+                ) : (
+                  <span className="gantt__crop">{text}</span>
+                )}
               </span>
-            </div>
-            {rows.length === 0 ? (
-              <p className="hint">{filtered ? `Aucune culture de ces légumes en ${year}.` : `Aucune culture en ${year}.`}</p>
-            ) : (
-            <ul className="gantt__rows">
-              {rows.map((row) => (
-                <li key={row.id} className={`gantt__row family family--${row.colorKey}`}>
-                  <span className="gantt__name">
-                    {row.speciesId ? (
-                      <button type="button" className="gantt__name-button" onClick={() => onAdvice(row.speciesId ?? '')} title="Voir les périodes conseillées">
-                        {row.name}
-                      </button>
-                    ) : (
-                      <strong>{row.name}</strong>
-                    )}
-                    <span className="caption">{row.bedCode ? `Planche ${row.bedCode}` : 'Pas encore placé'}</span>
-                  </span>
-                  <span className="gantt__track">
-                    {ticks}
-                    {row.phases.map((ph) => (
+              <YearTrack lanes={lanes} currentMonth={currentMonth} frostEnd={frostEnd}>
+                {currentMonth !== null && <span className="gantt__today" style={{ left: percent(yearPosition(today)) }} aria-hidden="true" />}
+                <span className="gantt__bars" style={{ height: lanes * LANE - 4 }}>
+                  {row.phases.map((ph) => (
+                    <Fragment key={ph.kind}>
                       <span
-                        key={ph.kind}
-                        className={`gantt__bar gantt__bar--${ph.kind}`}
-                        style={{ left: left(ph.from), width: width(ph.from, ph.to) }}
-                        title={`${PHASE_LABELS[ph.kind]} : ${longDay(ph.from)} → ${longDay(ph.to)}`}
+                        className={`advice__bar advice__bar--${ph.kind} gantt__bar`}
+                        style={{ top: ph.lane * LANE, left: percent(ph.start), width: percent(ph.width) }}
+                        title={`${row.name} · ${PHASE_LABELS[ph.kind]} : ${longDay(ph.from)} → ${longDay(ph.to)}`}
                       >
-                        {(dayOfYear(ph.to) - dayOfYear(ph.from) + 1) / total > 0.09 && <span aria-hidden="true">{PHASE_LABELS[ph.kind]}</span>}
+                        {ph.label === 'inside' && <span aria-hidden="true">{PHASE_LABELS[ph.kind]}</span>}
                         <span className="visually-hidden">
                           {PHASE_LABELS[ph.kind]} du {longDay(ph.from)} au {longDay(ph.to)}.
                         </span>
                       </span>
-                    ))}
-                    <span className="gantt__frost" style={{ left: left(frost) }} aria-hidden="true" />
-                    {showToday && <span className="gantt__today" style={{ left: left(today) }} aria-hidden="true" />}
-                  </span>
-                </li>
-              ))}
-            </ul>
-            )}
-          </div>
-      </div>
+                      {ph.label !== 'inside' && (
+                        <span
+                          className="gantt__beside"
+                          style={{ top: ph.lane * LANE, ...(ph.label === 'right' ? { left: percent(ph.start + ph.width) } : { right: percent(1 - ph.start) }) }}
+                          aria-hidden="true"
+                        >
+                          {PHASE_LABELS[ph.kind]}
+                        </span>
+                      )}
+                    </Fragment>
+                  ))}
+                </span>
+              </YearTrack>
+            </li>
+          );
+        })}
+      </YearTable>
       <p className="caption">
-        Fin des gelées vers le {longDay(frost)} (indicatif, réglable dans <Link to="/reglages">Réglages</Link>).
+        Survole une barre pour voir ses dates. La fin des gelées est indicative, réglable dans <Link to="/reglages">Réglages</Link>.
       </p>
     </section>
-  );
-}
-
-function Legend() {
-  return (
-    <ul className="gantt__legend" aria-label="Légende">
-      {(['nursery', 'growing', 'harvest'] as const).map((kind) => (
-        <li key={kind}>
-          <span className={`gantt__swatch gantt__bar--${kind}`} aria-hidden="true" />
-          {PHASE_LABELS[kind]}
-        </li>
-      ))}
-      <li>
-        <span className="gantt__swatch gantt__swatch--frost" aria-hidden="true" />
-        Fin des gelées
-      </li>
-      <li>
-        <span className="gantt__swatch gantt__swatch--today" aria-hidden="true" />
-        Aujourd'hui
-      </li>
-    </ul>
   );
 }
 

@@ -51,148 +51,95 @@
   gap: var(--space-sm) var(--space-lg);
 }
 
-.gantt__legend {
-  margin: 0 0 0 auto;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-xs) var(--space-md);
-  font: var(--font-caption);
-  color: var(--color-text-muted);
-}
-
-.gantt__legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-xxs);
-}
-
-.gantt__swatch {
-  position: static;
-  display: inline-block;
-  width: 22px;
-  height: 12px;
-  border-radius: var(--radius-xs);
-  padding: 0;
-}
-
-.gantt__swatch--frost {
-  width: 3px;
-  height: 16px;
-  background: var(--color-status-frost);
-}
-
-.gantt__swatch--today {
-  width: 2px;
-  height: 16px;
-  background: var(--color-accent-strong);
-}
-
-.gantt__scroll {
-  overflow-x: auto;
-}
-
-.gantt__grid {
-  min-width: 760px;
-}
-
 .gantt__rows {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.gantt__row {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  align-items: center;
-  min-height: 44px;
-  border-bottom: var(--border-width) solid var(--color-border);
-}
-
-.gantt__row--months {
-  min-height: 24px;
-  border-bottom: 0;
-}
-
-.gantt__name {
+/* Mes cultures: the table, months and bars are those of "Quand semer" (.advice__*). */
+.gantt__crop {
   display: flex;
+  flex: 1;
   flex-direction: column;
+  justify-content: center;
   min-width: 0;
-  padding-right: var(--space-sm);
+  min-height: 44px;
+  padding: var(--space-xxs) 0;
+  overflow-wrap: anywhere;
 }
 
-.gantt__name strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.gantt__crop strong {
+  flex: none;
 }
 
-.gantt__track {
-  position: relative;
-  height: 100%;
-  min-height: 24px;
+.gantt__crop--link {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
 }
 
-.gantt__month {
-  position: absolute;
-  top: 0;
-  padding-left: 4px;
-  color: var(--color-text-muted);
-  font: var(--font-micro);
+.gantt__crop--link strong {
+  text-decoration: underline;
+  text-decoration-color: var(--color-border-strong);
+  text-underline-offset: 3px;
 }
 
-.gantt__tick {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-left: var(--border-width) dashed var(--color-border);
+.gantt__crop--link:hover strong {
+  color: var(--color-primary);
+  text-decoration-color: currentColor;
 }
 
-.gantt__bar {
+.gantt__crop--link:focus-visible {
+  outline: 2px solid var(--color-primary);
+}
+
+/* Middle of the row: a long name makes it taller than its bars. */
+.gantt__bars {
   position: absolute;
   top: 50%;
-  height: 22px;
-  min-width: 3px;
-  padding: 0 var(--space-xs);
-  overflow: hidden;
-  color: var(--color-on-primary);
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+/* A crop of a few days still shows. */
+.gantt__bar {
+  min-width: 4px;
+}
+
+/* Word of a bar too short to hold it. */
+.gantt__beside {
+  position: absolute;
+  padding: 0 6px;
+  color: var(--color-text);
   font: var(--font-micro);
   line-height: 22px;
   white-space: nowrap;
-  transform: translateY(-50%);
-  border-radius: var(--radius-xs);
 }
 
-/* Same colors as the advised periods; the word is in the bar, or in its tooltip when too short. */
-.gantt__bar--nursery {
-  background: var(--color-action-indoor);
-}
-
-.gantt__bar--growing {
-  background: var(--color-action-plant);
-}
-
-.gantt__bar--harvest {
-  background: var(--color-action-harvest);
-}
-
-.gantt__frost,
 .gantt__today {
   position: absolute;
   top: 0;
   bottom: 0;
+  border-left: 2px solid var(--color-accent-strong);
   pointer-events: none;
 }
 
-.gantt__frost {
-  border-left: 3px solid var(--color-status-frost);
-  opacity: 0.8;
+.gantt__today-mark {
+  height: 18px;
+  border-left: 2px solid var(--color-accent-strong);
 }
 
-.gantt__today {
-  border-left: 2px solid var(--color-accent-strong);
+.gantt__today-key {
+  margin-right: var(--space-sm);
+}
+
+.gantt__empty {
+  padding: var(--space-md);
 }
 
 /* Calendrier */
@@ -390,22 +337,6 @@
   min-height: 44px;
 }
 
-.gantt__name-button {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-weight: 600;
-  color: var(--color-primary);
-  text-align: left;
-  text-decoration: underline;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .gantt__remove {
   flex: none;
   min-height: 44px;
@@ -577,7 +508,8 @@
   white-space: nowrap;
 }
 
-.advice__bar--germinate {
+.advice__bar--germinate,
+.advice__bar--nursery {
   background: var(--color-action-indoor);
 }
 
@@ -589,7 +521,8 @@
   background: var(--color-action-outdoor);
 }
 
-.advice__bar--plant {
+.advice__bar--plant,
+.advice__bar--growing {
   background: var(--color-action-plant);
 }
 

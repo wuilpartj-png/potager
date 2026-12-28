@@ -655,6 +655,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 283. **Changer la date de plantation** (demande de Julien, 28 décembre 2026) : une icône calendrier dans la liste « En place » d'une planche. La date doit être réelle, pas après la fin ni la première récolte, pas avant le semis du lot (`startDateError`). **Une date après aujourd'hui est refusée** : « En place » ne montre que les cultures commencées, la culture disparaîtrait de la liste sans pouvoir être corrigée. L'ajout d'une culture, lui, accepte toujours une date future, pour préparer le printemps (guide, étape 5) : une telle culture ne peut donc pas encore changer de date avant son jour. Rotations et historique se calculent sur la date : ils suivent, même si l'année change.
 
+284. **« Mes cultures » au format de « Quand semer »** (demande de Julien, 28 décembre 2026 : « le calendrier gantt "quand semer" est impeccable »). Les deux vues partagent leur tableau, leurs filtres et leurs barres (`src/features/timeline/YearTable.tsx`). Avec douze colonnes égales, une date se place selon son mois et son jour (`src/domain/yearLayout.ts`). Une barre trop courte pour son mot l'écrit à côté, sans sortir du tableau en décembre ; sans place libre, elle prend sa propre ligne. L'aspect de « Quand semer » ne change pas. **Version 1.2.1**, avec les entrées 282 et 283.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.

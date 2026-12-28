@@ -22,6 +22,8 @@ export interface TimelineRow {
   name: string;
   /** Species of the crop, null if its variety is gone. */
   speciesId: string | null;
+  /** Key of its picture, '' if its variety is gone. */
+  icon: string;
   /** Family color key, for `family family--<key>`. */
   colorKey: string;
   /** Code of the bed, null for seeds still in the nursery. */
@@ -65,7 +67,7 @@ function lookup(data: TimelineData) {
   return (varietyId: string) => {
     const v = variety.get(varietyId);
     const s = v ? species.get(v.speciesId) : undefined;
-    return { name: cropName(s, v), speciesId: s?.id ?? null, colorKey: (s && family.get(s.familyId)?.colorKey) ?? 'unknown' };
+    return { name: cropName(s, v), speciesId: s?.id ?? null, icon: s?.icon ?? '', colorKey: (s && family.get(s.familyId)?.colorKey) ?? 'unknown' };
   };
 }
 
@@ -94,14 +96,14 @@ export function timelineRows(data: TimelineData, year: number, today: IsoDate): 
     if (firstHarvest && firstHarvest > p.startOn) phases.push({ kind: 'growing', from: p.startOn, to: dayBefore(firstHarvest) });
     if (!firstHarvest) phases.push({ kind: 'growing', from: p.startOn, to: end });
     if (firstHarvest) phases.push({ kind: 'harvest', from: max(firstHarvest, p.startOn), to: max(days[days.length - 1] as IsoDate, p.endOn ?? firstHarvest) });
-    const { name, speciesId, colorKey } = crop(p.varietyId);
-    rows.push({ id: p.id, name, speciesId, colorKey, bedCode: bedCode.get(p.bedId) ?? null, phases });
+    const { name, speciesId, icon, colorKey } = crop(p.varietyId);
+    rows.push({ id: p.id, name, speciesId, icon, colorKey, bedCode: bedCode.get(p.bedId) ?? null, phases });
   }
 
   for (const b of data.batches) {
     if (placedBatches.has(b.id)) continue;
-    const { name, speciesId, colorKey } = crop(b.varietyId);
-    rows.push({ id: b.id, name, speciesId, colorKey, bedCode: null, phases: [{ kind: 'nursery', from: b.sownOn, to: max(today, b.sownOn) }] });
+    const { name, speciesId, icon, colorKey } = crop(b.varietyId);
+    rows.push({ id: b.id, name, speciesId, icon, colorKey, bedCode: null, phases: [{ kind: 'nursery', from: b.sownOn, to: max(today, b.sownOn) }] });
   }
 
   return rows
@@ -119,7 +121,10 @@ export function calendarEvents(data: TimelineData, from: IsoDate, to: IsoDate): 
   const plantingById = new Map(data.plantings.map((p) => [p.id, p]));
   const events: CalendarEvent[] = [];
   const add = (on: IsoDate | null, kind: EventKind, varietyId: string) => {
-    if (on && on >= from && on <= to) events.push({ on, kind, ...crop(varietyId) });
+    if (on && on >= from && on <= to) {
+      const { name, colorKey } = crop(varietyId);
+      events.push({ on, kind, name, colorKey });
+    }
   };
   for (const b of data.batches) {
     add(b.sownOn, 'sowing', b.varietyId);
