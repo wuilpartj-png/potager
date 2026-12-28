@@ -3,7 +3,7 @@ import { RotationIcon } from '../../ui/icons.tsx';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { useCatalog, useCurrentSeason, useGrowing, usePlan } from '../../data/index.ts';
 import type { Bed, Family } from '../../domain/model.ts';
-import { rotation, seasonOf, type BedCrop, type Rotation } from '../../domain/rotation.ts';
+import { isPlanned, rotation, seasonOf, type BedCrop, type Rotation } from '../../domain/rotation.ts';
 import { todayIso } from '../../domain/sowing.ts';
 import { usePageTitle } from '../../ui/usePageTitle.ts';
 import './rotations.css';
@@ -261,7 +261,7 @@ function Chip({ crop, label, photo }: { crop: BedCrop; label: string; photo?: bo
  */
 function perennialBand(crops: BedCrop[]): BedCrop[] | null {
   if (crops.length === 0 || !crops.every((c) => c.species.perennial)) return null;
-  const inPlace = crops.filter((c) => c.planting.endOn === null);
+  const inPlace = crops.filter((c) => c.planting.endOn === null && !isPlanned(c.planting, todayIso()));
   return inPlace.length > 0 ? [...new Map(inPlace.map((c) => [c.planting.id, c])).values()] : null;
 }
 

@@ -1,4 +1,5 @@
 import type { Bed, Family, Harvest, IsoDate, Planting, SowingBatch, Species, Variety } from './model.ts';
+import { isPlanned } from './rotation.ts';
 import { cropName } from './sowing.ts';
 
 /**
@@ -28,6 +29,8 @@ export interface TimelineRow {
   colorKey: string;
   /** Code of the bed, null for seeds still in the nursery. */
   bedCode: string | null;
+  /** Day the crop is planned for, null once it is on its bed. */
+  plannedOn: IsoDate | null;
   phases: Phase[];
 }
 
@@ -90,20 +93,20 @@ export function timelineRows(data: TimelineData, year: number, today: IsoDate): 
     if (batch) placedBatches.add(batch.id);
     if (batch && batch.sownOn < p.startOn) phases.push({ kind: 'nursery', from: batch.sownOn, to: dayBefore(p.startOn) });
     const days = [...(harvestsOf.get(p.id) ?? [])].sort();
-    // A crop without an end goes on until today (and at least to its start).
+    // A crop without an end goes on until today; a planned one only shows its first day.
     const end = p.endOn ?? max(today, p.startOn);
     const firstHarvest = days[0];
     if (firstHarvest && firstHarvest > p.startOn) phases.push({ kind: 'growing', from: p.startOn, to: dayBefore(firstHarvest) });
     if (!firstHarvest) phases.push({ kind: 'growing', from: p.startOn, to: end });
     if (firstHarvest) phases.push({ kind: 'harvest', from: max(firstHarvest, p.startOn), to: max(days[days.length - 1] as IsoDate, p.endOn ?? firstHarvest) });
     const { name, speciesId, icon, colorKey } = crop(p.varietyId);
-    rows.push({ id: p.id, name, speciesId, icon, colorKey, bedCode: bedCode.get(p.bedId) ?? null, phases });
+    rows.push({ id: p.id, name, speciesId, icon, colorKey, bedCode: bedCode.get(p.bedId) ?? null, plannedOn: isPlanned(p, today) ? p.startOn : null, phases });
   }
 
   for (const b of data.batches) {
     if (placedBatches.has(b.id)) continue;
     const { name, speciesId, icon, colorKey } = crop(b.varietyId);
-    rows.push({ id: b.id, name, speciesId, icon, colorKey, bedCode: null, phases: [{ kind: 'nursery', from: b.sownOn, to: max(today, b.sownOn) }] });
+    rows.push({ id: b.id, name, speciesId, icon, colorKey, bedCode: null, plannedOn: null, phases: [{ kind: 'nursery', from: b.sownOn, to: max(today, b.sownOn) }] });
   }
 
   return rows

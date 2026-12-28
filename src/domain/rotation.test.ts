@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { defaultCatalog } from './catalog.ts';
 import type { Bed, Planting, Variety } from './model.ts';
-import { alertSentences, plantingSeasons, rotation, type RotationInput } from './rotation.ts';
+import { alertSentences, isPlanned, plantingSeasons, rotation, type RotationInput } from './rotation.ts';
 
 const { families, species } = defaultCatalog();
 
@@ -160,5 +160,12 @@ describe('crop rotation', () => {
     expect(r.placement('A1', 'strawberry', '2027-05-15')).toMatchObject({ status: 'occupied', alert: null });
     expect(r.placement('A1', 'strawberry', '2027-05-15').inPlace).toHaveLength(1);
     expect(r.placement('A1', 'strawberry', '2027-07-01').status).toBe('free');
+  });
+});
+
+describe('isPlanned', () => {
+  it('is true only after today: a crop planted today is in place', () => {
+    const on = (startOn: string) => isPlanned({ startOn }, '2026-12-28');
+    expect([on('2026-12-27'), on('2026-12-28'), on('2026-12-29')]).toEqual([false, false, true]);
   });
 });

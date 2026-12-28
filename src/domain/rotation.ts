@@ -90,6 +90,11 @@ export function inPlaceOn(planting: Pick<Planting, 'startOn' | 'endOn'>, on: Iso
   return planting.startOn <= on && (planting.endOn === null || planting.endOn >= on);
 }
 
+/** True when the crop is only planned: its start is still to come. */
+export function isPlanned(planting: Pick<Planting, 'startOn'>, today: IsoDate): boolean {
+  return planting.startOn > today;
+}
+
 export function rotation(input: RotationInput): Rotation {
   const bedsById = new Map(input.beds.map((b) => [b.id, b]));
   const varieties = new Map(input.varieties.map((v) => [v.id, v]));

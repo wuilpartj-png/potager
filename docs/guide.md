@@ -48,6 +48,7 @@ Recommence pour chaque planche. Ce qui n'est pas fini (ail, fraisiers…) contin
 2. Quand les plants sont prêts (après le repiquage, s'il y en a un), clique sur **Mettre en place sur le plan**.
 3. Sous le plan, mets la date prévue dans « Mise en place le » (au printemps, par exemple). Les planches vertes conviennent. Une planche **orange hachurée** donne une alerte de rotation :
    la même famille y a poussé il y a peu. Choisis-la : l'appli te dit quand y revenir. « Planter quand même » reste possible.
+4. Une culture datée de plus tard attend dans **Prévu**, dans le panneau de sa planche. Le calendrier à côté de son nom change la date ; il corrige aussi celle d'une culture déjà en place.
 
 ## Si quelque chose ne va pas
 

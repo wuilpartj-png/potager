@@ -79,6 +79,12 @@ describe('frise (Gantt)', () => {
     const rows = timelineRows(data({ plantings: [], harvests: [] }), 2026, '2026-04-01');
     expect(rows).toEqual([expect.objectContaining({ bedCode: null, phases: [{ kind: 'nursery', from: '2026-03-10', to: '2026-04-01' }] })]);
   });
+  it("une culture prévue garde sa date, et n'est plus prévue le jour venu", () => {
+    const planned = data({ plantings: [planting({ batchId: null, startOn: '2027-05-10', endOn: null })], batches: [], harvests: [] });
+    expect(timelineRows(planned, 2026, '2026-12-28')).toEqual([]);
+    expect(timelineRows(planned, 2027, '2026-12-28')[0]).toMatchObject({ plannedOn: '2027-05-10', phases: [{ kind: 'growing', from: '2027-05-10', to: '2027-05-10' }] });
+    expect(timelineRows(planned, 2027, '2027-05-10')[0]?.plannedOn).toBeNull();
+  });
   it("coupe à l'année demandée", () => {
     const garlic = planting({ id: 'p2', batchId: null, startOn: '2025-10-20', endOn: '2026-07-01' });
     const rows = timelineRows(data({ plantings: [garlic], batches: [], harvests: [] }), 2026, '2026-12-12');

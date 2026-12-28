@@ -3,7 +3,8 @@ import { changePlantingStart, deletePlanting, endPlanting, useGrowing, useHarves
 import { formatTotals, harvestTotals } from '../../domain/harvest.ts';
 import { HarvestDialog } from '../harvests/HarvestDialog.tsx';
 import type { Bed, IsoDate, Planting } from '../../domain/model.ts';
-import { SHARE_LABELS, cropName, endDateError, startDateError } from '../../domain/sowing.ts';
+import { isPlanned } from '../../domain/rotation.ts';
+import { SHARE_LABELS, cropName, endDateError, startDateError, todayIso } from '../../domain/sowing.ts';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { FormDialog } from '../../ui/FormDialog.tsx';
 import { formatDay, formatMeters, plural } from '../../ui/format.ts';
@@ -68,7 +69,9 @@ export function BedHistory({ catalog, plantings }: { catalog: Catalog; plantings
                 <span className="bed-history__text">
                   <strong>{plantingName(catalog, planting)}</strong>
                   <span className="caption">
-                    {formatDay(planting.startOn, true)} → {planting.endOn ? formatDay(planting.endOn, true) : 'en place'}
+                    {isPlanned(planting, todayIso())
+                      ? `prévu le ${formatDay(planting.startOn, true)}`
+                      : `${formatDay(planting.startOn, true)} → ${planting.endOn ? formatDay(planting.endOn, true) : 'en place'}`}
                     {despite && " · plantée malgré l'alerte"}
                   </span>
                 </span>
@@ -98,8 +101,9 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
   const season = today.slice(0, 4);
   // A crop ended today is no longer listed: "Terminer la culture" takes it off at once.
   const inPlace = plantings
-    .filter((p) => p.startOn <= today && (p.endOn === null || p.endOn > today))
+    .filter((p) => !isPlanned(p, today) && (p.endOn === null || p.endOn > today))
     .sort((a, b) => a.startOn.localeCompare(b.startOn));
+  const planned = plantings.filter((p) => isPlanned(p, today)).sort((a, b) => a.startOn.localeCompare(b.startOn));
   const [moving, setMoving] = useState<Planting | null>(null);
   const [ending, setEnding] = useState<Planting | null>(null);
   const [deleting, setDeleting] = useState<Planting | null>(null);
@@ -126,6 +130,44 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
     }
   }
 
+  /** A crop of "En place", or of "Prévu": nothing to harvest or to end there. */
+  function cropItem(planting: Planting, isPlannedCrop: boolean) {
+    const name = plantingName(catalog, planting);
+    const act = (label: string, icon: ReactNode, open: (p: Planting) => void) => (
+      <button
+        type="button"
+        className="crop-list__action"
+        aria-label={`${label} : ${name}`}
+        title={label}
+        onClick={() => {
+          setMessage(null);
+          open(planting);
+        }}
+      >
+        {icon}
+      </button>
+    );
+    return (
+      <li key={planting.id}>
+        <VegetableIcon icon={iconOfPlanting(catalog, planting)} size={40} />
+        <span className="crop-list__text">
+          <strong>{name}</strong>
+          <span className="caption">
+            {formatDay(planting.startOn, planting.startOn.slice(0, 4) !== season)} ·{' '}
+            {planting.slots.length > 0 ? plural(planting.slots.length, 'plant', 'plants') : SHARE_LABELS[planting.share]}
+            {harvestedOf(planting)}
+          </span>
+        </span>
+        <span className="crop-list__actions">
+          {!isPlannedCrop && act('Ajouter une récolte', <HarvestIcon />, setHarvesting)}
+          {act('Changer la date de plantation', <CalendarIcon />, setMoving)}
+          {!isPlannedCrop && act('Terminer la culture', <CheckCircleIcon />, setEnding)}
+          {act('Supprimer', <TrashIcon />, setDeleting)}
+        </span>
+      </li>
+    );
+  }
+
   return (
     <section className="plan-panel__section" aria-labelledby="crop-bed-title">
       <BedHead bed={bed} gardenName={gardenName} />
@@ -134,44 +176,13 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
       {inPlace.length === 0 ? (
         <p className="hint">Rien en place aujourd'hui.</p>
       ) : (
-        <ul className="crop-list crop-list--compact">
-          {inPlace.map((planting) => {
-            const name = plantingName(catalog, planting);
-            const act = (label: string, icon: ReactNode, open: (p: Planting) => void) => (
-              <button
-                type="button"
-                className="crop-list__action"
-                aria-label={`${label} : ${name}`}
-                title={label}
-                onClick={() => {
-                  setMessage(null);
-                  open(planting);
-                }}
-              >
-                {icon}
-              </button>
-            );
-            return (
-              <li key={planting.id}>
-                <VegetableIcon icon={iconOfPlanting(catalog, planting)} size={40} />
-                <span className="crop-list__text">
-                  <strong>{name}</strong>
-                  <span className="caption">
-                    {formatDay(planting.startOn, planting.startOn.slice(0, 4) !== season)} ·{' '}
-                    {planting.slots.length > 0 ? plural(planting.slots.length, 'plant', 'plants') : SHARE_LABELS[planting.share]}
-                    {harvestedOf(planting)}
-                  </span>
-                </span>
-                <span className="crop-list__actions">
-                  {act('Ajouter une récolte', <HarvestIcon />, setHarvesting)}
-                  {act('Changer la date de plantation', <CalendarIcon />, setMoving)}
-                  {act('Terminer la culture', <CheckCircleIcon />, setEnding)}
-                  {act('Supprimer', <TrashIcon />, setDeleting)}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <ul className="crop-list crop-list--compact">{inPlace.map((planting) => cropItem(planting, false))}</ul>
+      )}
+      {planned.length > 0 && (
+        <>
+          <h3 className="crop-panel__title">Prévu</h3>
+          <ul className="crop-list crop-list--compact">{planned.map((planting) => cropItem(planting, true))}</ul>
+        </>
       )}
       <div aria-live="polite">{message && <p className="field__warn">{message}</p>}</div>
       <button type="button" className="button button--strong-border" onClick={onAddHere}>
@@ -191,7 +202,6 @@ export function CropBedPanel({ bed, gardenName, catalog, plantings, today, onAdd
         name={moving ? plantingName(catalog, moving) : ''}
         firstHarvestOn={(harvests ?? []).filter((h) => h.plantingId === moving?.id).map((h) => h.harvestedOn).sort()[0] ?? null}
         sownOn={batches?.find((b) => b.id === moving?.batchId)?.sownOn ?? null}
-        today={today}
         onClose={() => setMoving(null)}
       />
       <EndDialog planting={ending} name={ending ? plantingName(catalog, ending) : ''} today={today} onClose={() => setEnding(null)} />
@@ -216,12 +226,11 @@ interface StartProps {
   name: string;
   firstHarvestOn: IsoDate | null;
   sownOn: IsoDate | null;
-  today: IsoDate;
   onClose: () => void;
 }
 
 /** "Changer la date de plantation": the day the crop was really put on the bed. */
-function StartDialog({ planting, name, firstHarvestOn, sownOn, today, onClose }: StartProps) {
+function StartDialog({ planting, name, firstHarvestOn, sownOn, onClose }: StartProps) {
   const [startOn, setStartOn] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -234,7 +243,7 @@ function StartDialog({ planting, name, firstHarvestOn, sownOn, today, onClose }:
 
   async function submit() {
     if (!planting) return;
-    const problem = startDateError(startOn, { today, endOn: planting.endOn, firstHarvestOn, sownOn });
+    const problem = startDateError(startOn, { endOn: planting.endOn, firstHarvestOn, sownOn });
     if (problem) return setError(problem);
     setBusy(true);
     try {
@@ -249,7 +258,7 @@ function StartDialog({ planting, name, firstHarvestOn, sownOn, today, onClose }:
 
   return (
     <FormDialog open={planting !== null} title="Changer la date de plantation" submitLabel="Enregistrer" busy={busy} onSubmit={() => void submit()} onCancel={onClose}>
-      <p>{name}. L'historique de la planche et les rotations suivent la nouvelle date.</p>
+      <p>{name}. L'historique de la planche et les rotations suivent la nouvelle date. Après aujourd'hui, la culture est rangée dans « Prévu ».</p>
       <label className="field">
         Mise en place le
         <input className="input" type="date" value={startOn} onChange={(event) => setStartOn(event.target.value)} />

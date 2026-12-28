@@ -116,17 +116,27 @@ describe('sowing batches and crops in the database', () => {
 
   it('changes the start of a crop, even to another year, and records the change', async () => {
     clock = 3_000;
-    await changePlantingStart(store, 'pl-1', '2025-05-10', '2026-12-28');
+    await changePlantingStart(store, 'pl-1', '2025-05-10');
     expect(await db.plantings.get('pl-1')).toMatchObject({ startOn: '2025-05-10', plantCount: 6, updatedAt: 3_000 });
     expect(await store.lastChangeAt()).toBe(3_000);
   });
 
-  it('refuses, without writing, a start after today, the end or the first harvest, or before the sowing', async () => {
-    const today = '2027-12-28';
-    const change = (id: string, on: string) => changePlantingStart(store, id, on, today);
+  it('moves a planned crop to another day, then back, and keeps everything else', async () => {
+    const id = await addPlanting(store, {
+      speciesId: 'sp-tomato', varietyName: '', bedId: 'bed-a1', origin: 'bought', batchId: null,
+      startOn: '2027-05-10', endOn: null, share: 'half', plantCount: 4, placedDespiteAlert: false,
+    });
+    const before = await db.plantings.get(id);
+    for (const startOn of ['2027-05-20', '2026-12-28', '2027-06-01']) {
+      await changePlantingStart(store, id, startOn);
+      expect(await db.plantings.get(id)).toEqual({ ...before, startOn });
+    }
+  });
+
+  it('refuses, without writing, a start after the end or the first harvest, or before the sowing', async () => {
+    const change = (id: string, on: string) => changePlantingStart(store, id, on);
     await expect(change('pl-1', '2026-02-30')).rejects.toThrow(RangeError);
     await expect(change('pl-1', '2026-08-03')).rejects.toThrow(RangeError); // harvested on 2 August
-    await expect(changePlantingStart(store, 'pl-1', '2026-05-21', '2026-05-20')).rejects.toThrow(RangeError);
     await db.harvests.clear();
     await endPlanting(store, 'pl-1', '2026-09-30');
     await expect(change('pl-1', '2026-10-01')).rejects.toThrow(RangeError);

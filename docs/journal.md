@@ -659,6 +659,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 285. **Alertes fines, planche toujours visible** (demande de Julien, 28 décembre 2026). Cause : dans la planche en grand, le dessin était le seul élément à pouvoir rétrécir ; l'alerte de voisinage le réduisait à 0 px. Il garde maintenant sa hauteur (120 à 190 px selon l'écran). Banderole rouge et bandeaux : texte de 13 px, boutons de 32 px avec une zone cliquable de 44 px. Sous la banderole rouge, la barre du haut ne répète plus l'état de la sauvegarde. **Version 1.2.2**.
 
+286. **Cultures prévues** (accord de Julien, 28 décembre 2026 : « Oui, ajoute-le » ; lève la limite de l'entrée 283). Une culture datée d'après aujourd'hui est rangée dans « Prévu », sous « En place », avec deux actions : changer la date, supprimer. « Changer la date de plantation » accepte une date future, dans les deux listes. Le jour venu, la culture passe d'elle-même dans « En place ». Corrigé aussi : l'historique d'une planche dit « prévu le », « Mes cultures » montre seulement le jour prévu avec le mot « Prévu », et Rotations ne dit plus « en place depuis » pour une vivace prévue. Laissé tel quel : un lot placé en entier à une date future est « Mis en place » dans Semis ; les emplacements d'une culture reportée redeviennent libres sur le plan, si bien que deux cultures peuvent finir au même endroit. **Version 1.2.3**.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.

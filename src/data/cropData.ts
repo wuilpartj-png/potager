@@ -148,14 +148,14 @@ export function endPlanting(store: DataStore, id: Id, endOn: IsoDate | null): Pr
 }
 
 /** "Changer la date de plantation". The rotations and the history follow: they are worked out from it. */
-export function changePlantingStart(store: DataStore, id: Id, startOn: IsoDate, today: IsoDate): Promise<void> {
+export function changePlantingStart(store: DataStore, id: Id, startOn: IsoDate): Promise<void> {
   const { db } = store;
   return store.commit([db.plantings, db.harvests, db.sowingBatches], async (now) => {
     const planting = await db.plantings.get(id);
     if (!planting) return;
     const harvestDays = (await db.harvests.where('plantingId').equals(id).toArray()).map((h) => h.harvestedOn).sort();
     const batch = planting.batchId ? await db.sowingBatches.get(planting.batchId) : undefined;
-    const limits = { today, endOn: planting.endOn, firstHarvestOn: harvestDays[0] ?? null, sownOn: batch?.sownOn ?? null };
+    const limits = { endOn: planting.endOn, firstHarvestOn: harvestDays[0] ?? null, sownOn: batch?.sownOn ?? null };
     check(startDateError(startOn, limits) === null, 'start date');
     await db.plantings.put({ ...planting, startOn, updatedAt: now });
   });

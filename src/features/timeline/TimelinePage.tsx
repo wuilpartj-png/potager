@@ -5,7 +5,7 @@ import { byName } from '../../domain/catalogView.ts';
 import type { IsoDate, Species } from '../../domain/model.ts';
 import { seasonOf } from '../../domain/rotation.ts';
 import { todayIso } from '../../domain/sowing.ts';
-import { calendarEvents, timelineRows, type CalendarEvent, type EventKind, type PhaseKind, type TimelineData, type TimelineRow } from '../../domain/timeline.ts';
+import { calendarEvents, timelineRows, type CalendarEvent, type EventKind, type Phase, type PhaseKind, type TimelineData, type TimelineRow } from '../../domain/timeline.ts';
 import { placePhases, yearPosition } from '../../domain/yearLayout.ts';
 import { VegetableIcon } from '../../assets/vegetables.tsx';
 import { TimelineIcon, ChevronIcon } from '../../ui/icons.tsx';
@@ -214,7 +214,11 @@ function Gantt({ rows, picker, filtered, onAdvice, year, today, frostEnd, onYear
           </li>
         )}
         {shown.map((row) => {
-          const bed = row.bedCode ? `Planche ${row.bedCode}` : 'Pas encore placé';
+          const bed = `${row.bedCode ? `Planche ${row.bedCode}` : 'Pas encore placé'}${row.plannedOn ? ' · prévu' : ''}`;
+          const word = (kind: PhaseKind) => (row.plannedOn && kind === 'growing' ? 'Prévu' : PHASE_LABELS[kind]);
+          /** Its dates; the end of a planned crop is not known. */
+          const dates = (ph: Phase) =>
+            row.plannedOn && ph.kind === 'growing' ? `mise en place prévue le ${longDay(row.plannedOn)}` : `du ${longDay(ph.from)} au ${longDay(ph.to)}`;
           const text = (
             <>
               <strong>{row.name}</strong>
@@ -242,11 +246,11 @@ function Gantt({ rows, picker, filtered, onAdvice, year, today, frostEnd, onYear
                       <span
                         className={`advice__bar advice__bar--${ph.kind} gantt__bar`}
                         style={{ top: ph.lane * LANE, left: percent(ph.start), width: percent(ph.width) }}
-                        title={`${row.name} · ${PHASE_LABELS[ph.kind]} : ${longDay(ph.from)} → ${longDay(ph.to)}`}
+                        title={`${row.name} · ${word(ph.kind)} : ${dates(ph)}`}
                       >
-                        {ph.label === 'inside' && <span aria-hidden="true">{PHASE_LABELS[ph.kind]}</span>}
+                        {ph.label === 'inside' && <span aria-hidden="true">{word(ph.kind)}</span>}
                         <span className="visually-hidden">
-                          {PHASE_LABELS[ph.kind]} du {longDay(ph.from)} au {longDay(ph.to)}.
+                          {word(ph.kind)} : {dates(ph)}.
                         </span>
                       </span>
                       {ph.label !== 'inside' && (
@@ -255,7 +259,7 @@ function Gantt({ rows, picker, filtered, onAdvice, year, today, frostEnd, onYear
                           style={{ top: ph.lane * LANE, ...(ph.label === 'right' ? { left: percent(ph.start + ph.width) } : { right: percent(1 - ph.start) }) }}
                           aria-hidden="true"
                         >
-                          {PHASE_LABELS[ph.kind]}
+                          {word(ph.kind)}
                         </span>
                       )}
                     </Fragment>
