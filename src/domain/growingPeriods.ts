@@ -131,3 +131,14 @@ export function periodLanes(periods: Record<PeriodKind, MonthRange[]>, kinds: Pe
 export function rangeLabel(r: MonthRange, months: string[]): string {
   return r.from === r.to ? (months[r.from - 1] ?? '') : `${months[r.from - 1] ?? ''} à ${months[r.to - 1] ?? ''}`;
 }
+
+/** Every run in words, one over the new year joined again: "mars à avril et août", "octobre à février". */
+export function periodText(ranges: MonthRange[], months: string[]): string {
+  const winter = ranges.find((r) => r.from === 1);
+  const autumn = ranges.find((r) => r.to === 12);
+  const joined =
+    winter && autumn && winter !== autumn
+      ? [...ranges.filter((r) => r !== winter && r !== autumn), { from: autumn.from, to: winter.to }]
+      : ranges;
+  return joined.map((r) => rangeLabel(r, months)).join(' et ');
+}

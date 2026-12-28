@@ -1,0 +1,67 @@
+/* "Meilleurs moments" of the plant sheet: one line per action, twelve cells, the colors of the calendar. */
+.periods__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.periods__row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.periods__list .periods__row {
+  padding: var(--space-xs) 0;
+  border-top: var(--border-width) solid var(--color-border);
+}
+
+.periods__label {
+  display: flex;
+  flex-direction: column;
+}
+
+.periods__label strong {
+  font: var(--font-label-strong);
+}
+
+.periods__track {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.periods__month {
+  padding: var(--space-xxs) 0;
+  border-radius: var(--radius-xs);
+  font: var(--font-micro);
+  text-align: center;
+}
+
+.periods__month--now {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.periods__cell {
+  height: 22px;
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-muted);
+}
+
+.periods__cell--germinate {
+  background: var(--color-action-indoor);
+}
+
+.periods__cell--sow {
+  background: var(--color-action-outdoor);
+}
+
+.periods__cell--plant {
+  background: var(--color-action-plant);
+}
+
+.periods__cell--harvest {
+  background: var(--color-action-harvest);
+}

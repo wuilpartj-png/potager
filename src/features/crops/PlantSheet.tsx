@@ -8,6 +8,7 @@ import { DEMAND_LABELS, KIND_LABELS, byName, countLabel, outOfRotation } from '.
 import type { Species } from '../../domain/model.ts';
 import { GardenCard } from './GardenCard.tsx';
 import { NotesCard } from './NotesCard.tsx';
+import { PeriodsCard } from './PeriodsCard.tsx';
 import { SpeciesDialog } from './SpeciesDialog.tsx';
 import { VarietiesCard } from './VarietiesCard.tsx';
 
@@ -68,6 +69,8 @@ export function PlantSheet({ species, catalog, titleId }: { species: Species; ca
         </button>
       </header>
       <SpeciesDialog open={editing} catalog={catalog} species={species} onClose={() => setEditing(false)} />
+
+      <PeriodsCard species={species} />
 
       <section className="card" aria-labelledby="traits-title">
         <h2 id="traits-title">Caractéristiques</h2>

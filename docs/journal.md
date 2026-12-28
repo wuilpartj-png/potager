@@ -637,6 +637,10 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 271. **Banderole rouge sans dossier de sauvegarde** (demande de Julien, 28 décembre 2026 : l'ami a perdu une soirée de saisie, faute d'avoir choisi un dossier). `src/app/NoFolderBanner.tsx`, en haut de tous les écrans, visible au défilement, sans bouton pour la fermer. « Choisir le dossier » ouvre directement la fenêtre de choix. Elle s'affiche aussi si le navigateur ne sait pas écrire dans un dossier. Nouveau token `status.danger-strong`. Elle ne s'affiche pas quand un dossier est choisi mais que son accès reste à autoriser.
 272. **Banderole rouge aussi quand l'accès au dossier est à autoriser** (accord de Julien, 28 décembre 2026 ; remplace la dernière phrase de l'entrée 271). Après un redémarrage, rien n'est écrit dans le dossier avant « Autoriser l'accès » : la banderole le dit et porte ce bouton.
 
+273. **« Quand semer » : le calendrier de tous les légumes** (demande de l'ami, transmise par Julien, 28 décembre 2026 : le Gantt n'est pas lisible, et il faut planter un légume pour le voir). L'écran Calendrier s'ouvre sur « Quand semer » : les légumes du catalogue, tous affichés sans rien planter, sur les douze mois. Une couleur par action (semis intérieur, semis extérieur, plantation, récolte), son nom dans la barre, à la place des bandes de 8 px à motifs de l'entrée 269. Boutons pour ne montrer qu'une action ; « Comparer » garde le choix de plusieurs légumes. La Frise devient « Mes cultures », avec les mêmes couleurs et le nom dans les barres. Nouveaux tokens `action.*`. Les périodes sont celles de l'entrée 268, inchangées. Elles restent à sourcer et à rendre modifiables (lot S).
+
+274. **« Meilleurs moments » dans la fiche d'un légume** (demande de Julien, 28 décembre 2026) : un mini Gantt en tête de fiche, une ligne par action, avec les mois écrits en toutes lettres.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.1.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.

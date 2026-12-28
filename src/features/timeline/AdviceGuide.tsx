@@ -15,7 +15,7 @@ interface Props {
   currentMonth: number;
   /** End of the frosts, "MM-DD". */
   frostEnd: string;
-  onRemove?: (speciesId: string) => void;
+  onRemove?: ((speciesId: string) => void) | undefined;
 }
 
 /** "Quand semer": the advised periods of every vegetable of the catalogue, without planting any. */
