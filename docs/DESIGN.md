@@ -33,6 +33,7 @@ colors:
     alert-surface: "#FFE8D6"
     alert-text: "#7A330C"
     danger-text: "#A8341A"
+    danger-strong: "#B3261E" # banderole « pas de dossier de sauvegarde », texte blanc
     info-surface: "#E7F1FA"
     info-text: "#1F4A6B"
     frost: "#CFE3F4"
@@ -331,6 +332,11 @@ components:
     typography: "{typography.body}"
     rounded: "{rounded.xl}"
     padding: 12px 16px
+  strip-no-folder:
+    backgroundColor: "{colors.status.danger-strong}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.body}"
+    padding: 12px 24px
   alert-rotation:
     backgroundColor: "{colors.status.alert-surface}"
     textColor: "{colors.status.alert-text}"
@@ -453,7 +459,7 @@ Les formes du plan restent simples pour les planches (rectangles arrondis). Le d
 - Pastille de famille : fond `family.<famille>.surface`, texte `family.<famille>.text`.
 - Statut d'un lot : `pill-ready` (prêt à planter), `pill-to-do` (à repiquer), `pill-neutral` (en pépinière, mis en place).
 
-**Bandeaux.** `banner-info` (bleu : gelées, aide), `banner-warn` (orange clair : consigne en cours), `banner-ok` (vert : sauvegarde faite). `alert-rotation` pour l'alerte de rotation dans le panneau d'une planche.
+**Bandeaux.** `banner-info` (bleu : gelées, aide), `banner-warn` (orange clair : consigne en cours), `banner-ok` (vert : sauvegarde faite). `alert-rotation` pour l'alerte de rotation dans le panneau d'une planche. `strip-no-folder` (rouge, texte blanc, pleine largeur, au-dessus de la barre du haut) : seulement tant qu'aucun dossier de sauvegarde n'est choisi.
 
 **Plan du jardin.** Les calques se dessinent dans cet ordre :
 

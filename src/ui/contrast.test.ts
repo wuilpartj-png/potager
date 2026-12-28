@@ -48,6 +48,8 @@ const textPairs: Array<[text: string, background: string]> = [
   ['status-info-text', 'status-info-surface'],
   ['status-danger-text', 'background'],
   ['status-danger-text', 'surface'],
+  // Red strip: no backup folder chosen.
+  ['on-primary', 'status-danger-strong'],
   ['on-primary', 'plan-soil'],
   ...families.map((f): [string, string] => [`family-${f}-text`, `family-${f}-surface`]),
   // Plan: labels of dimensions drawn on a white halo (sides of the land, reference line).

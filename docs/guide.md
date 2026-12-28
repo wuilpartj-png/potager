@@ -51,6 +51,6 @@ Recommence pour chaque planche. Ce qui n'est pas fini (ail, fraisiers…) contin
 
 ## Si quelque chose ne va pas
 
-- « Données dans ce navigateur seulement » en haut à droite : refais l'étape 3.
+- Une banderole rouge en haut de la page : rien n'est sauvegardé. Clique sur « Choisir le dossier » (étape 3).
 - Une erreur dans tes données : **Réglages**, « Copies de sécurité », **Restaurer** une copie d'un jour précédent.
 - Une question : demande à Julien.

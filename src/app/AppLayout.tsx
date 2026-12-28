@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
 import { Outlet, useLocation } from 'react-router';
+import { NoFolderBanner } from './NoFolderBanner.tsx';
 import { Sidebar } from './Sidebar.tsx';
 import { TopBar } from './TopBar.tsx';
 import { UpdateBanner } from './UpdateBanner.tsx';
@@ -26,7 +27,10 @@ export function AppLayout() {
       </a>
       <Sidebar />
       <main id="content" className="app__main" ref={mainRef} tabIndex={-1}>
-        <TopBar />
+        <div className="app__top">
+          <NoFolderBanner />
+          <TopBar />
+        </div>
         <UpdateBanner />
         <Outlet />
       </main>

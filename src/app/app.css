@@ -150,12 +150,36 @@
 }
 
 /* Top bar: a white band across the content, screen title and commands on the left, date and save on the right. */
-.topbar {
+/* Stays visible while scrolling: the red strip (when no folder is chosen), then the top bar. */
+.app__top {
   position: sticky;
   top: 0;
   z-index: 5;
-  min-height: var(--topbar-height);
   margin: calc(-1 * var(--space-xl)) calc(-1 * var(--space-2xl)) 0;
+}
+
+.no-folder {
+  padding: var(--space-md) var(--space-2xl);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  background: var(--color-status-danger-strong);
+  color: var(--color-on-primary);
+  font: var(--font-body);
+}
+
+.no-folder p {
+  flex: 1 1 260px;
+  margin: 0;
+}
+
+.no-folder svg {
+  flex: none;
+}
+
+.topbar {
+  min-height: var(--topbar-height);
   padding: var(--space-xs) var(--space-2xl);
   display: flex;
   flex-wrap: wrap;
@@ -255,9 +279,16 @@
     padding: var(--space-sm) var(--space-md);
   }
 
-  .topbar {
+  .app__top {
     position: static;
     margin: calc(-1 * var(--space-lg)) calc(-1 * var(--space-lg)) 0;
+  }
+
+  .no-folder {
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .topbar {
     padding: var(--space-xs) var(--space-lg);
   }
 

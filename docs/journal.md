@@ -634,6 +634,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 270. **Page d'installation** (demande de Julien, 26 décembre 2026) : `/potager/installer/`, l'adresse à envoyer pour installer l'appli. Page statique hors de React (`installer/index.html`, `src/install/`), avec les mêmes tokens. Le bouton « Installer sur ce PC » utilise `beforeinstallprompt` (Chrome, Edge) ; sans lui, un message dit quoi faire. La capture montre un jardin inventé. Un navigateur qui a déjà ouvert l'appli affiche l'Accueil à cette adresse, jusqu'à la mise à jour de l'appli (service worker).
 
+271. **Banderole rouge sans dossier de sauvegarde** (demande de Julien, 28 décembre 2026 : l'ami a perdu une soirée de saisie, faute d'avoir choisi un dossier). `src/app/NoFolderBanner.tsx`, en haut de tous les écrans, visible au défilement, sans bouton pour la fermer. « Choisir le dossier » ouvre directement la fenêtre de choix. Elle s'affiche aussi si le navigateur ne sait pas écrire dans un dossier. Nouveau token `status.danger-strong`. Elle ne s'affiche pas quand un dossier est choisi mais que son accès reste à autoriser.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.1.0. À faire avant le 21 décembre, pour corriger s'il le faut avant le gel.
