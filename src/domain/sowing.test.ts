@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Planting, SowingBatch } from './model.ts';
-import { batchProgress, batchSeasons, batchesOfSeason, cropName, endDateError, isIsoDate, overPlacing, plantsOf, todayIso, UNSPECIFIED_VARIETY } from './sowing.ts';
+import { batchProgress, batchSeasons, batchesOfSeason, cropName, endDateError, isIsoDate, overPlacing, plantsOf, startDateError, todayIso, UNSPECIFIED_VARIETY } from './sowing.ts';
 
 const batch = (patch: Partial<SowingBatch> = {}): SowingBatch => ({
   id: 'lot-1',
@@ -103,5 +103,21 @@ describe('crops placed on beds', () => {
 
   it('writes today in local time', () => {
     expect(todayIso(new Date(2027, 0, 5, 23, 30).getTime())).toBe('2027-01-05');
+  });
+});
+
+describe('change of the start date of a crop', () => {
+  const limits = { today: '2026-12-28', endOn: null, firstHarvestOn: null, sownOn: null };
+  it('accepts a past day, today, and a day equal to a limit', () => {
+    expect(startDateError('2026-05-10', limits)).toBeNull();
+    expect(startDateError('2026-12-28', limits)).toBeNull();
+    expect(startDateError('2026-05-10', { ...limits, endOn: '2026-05-10', firstHarvestOn: '2026-05-10', sownOn: '2026-05-10' })).toBeNull();
+  });
+  it('says what is wrong in each case', () => {
+    expect(startDateError('', limits)).toMatch(/Choisis une date/);
+    expect(startDateError('2026-12-29', limits)).toMatch(/aujourd'hui/);
+    expect(startDateError('2026-10-02', { ...limits, endOn: '2026-10-01' })).toMatch(/fin de la culture/);
+    expect(startDateError('2026-07-16', { ...limits, firstHarvestOn: '2026-07-15' })).toMatch(/première récolte/);
+    expect(startDateError('2026-03-09', { ...limits, sownOn: '2026-03-10' })).toMatch(/semis du lot/);
   });
 });

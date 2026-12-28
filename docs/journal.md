@@ -653,6 +653,8 @@ Plan validé par Julien le 1er décembre 2026, avec les options recommandées. 1
 
 282. **Banderole rouge aussi quand l'enregistrement échoue** (accord de Julien, 28 décembre 2026 : « Oui, ajoute-la » ; complète 271 et 272). Constat : la barre du haut disait « Enregistrement en échec », sans banderole. Cause probable, non prouvée : dossier déplacé, renommé ou supprimé. Deux actions : « Réessayer » et « Choisir le dossier ». La banderole reste pendant les nouveaux essais (toutes les 30 s) et part à la première sauvegarde réussie (`src/app/saveError.ts`). La logique de sauvegarde ne change pas : un `potager.json` déjà présent dans le dossier choisi est toujours copié avant d'être remplacé.
 
+283. **Changer la date de plantation** (demande de Julien, 28 décembre 2026) : une icône calendrier dans la liste « En place » d'une planche. La date doit être réelle, pas après la fin ni la première récolte, pas avant le semis du lot (`startDateError`). **Une date après aujourd'hui est refusée** : « En place » ne montre que les cultures commencées, la culture disparaîtrait de la liste sans pouvoir être corrigée. L'ajout d'une culture, lui, accepte toujours une date future, pour préparer le printemps (guide, étape 5) : une telle culture ne peut donc pas encore changer de date avant son jour. Rotations et historique se calculent sur la date : ils suivent, même si l'année change.
+
 ### À vérifier par Julien (liste unique, remplace celles des lots 4 à P2)
 
 Sur son PC, avec le vrai dossier Drive, après la mise à jour vers 1.2.0.

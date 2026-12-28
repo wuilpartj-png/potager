@@ -1,5 +1,5 @@
 import { movedSlots, shareOfSlots } from '../domain/bedSlots.ts';
-import { UNSPECIFIED_VARIETY, batchProgress, endDateError, isCount, isIsoDate } from '../domain/sowing.ts';
+import { UNSPECIFIED_VARIETY, batchProgress, endDateError, isCount, isIsoDate, startDateError } from '../domain/sowing.ts';
 import { newId, type Id, type IsoDate, type Planting, type SowingBatch } from '../domain/model.ts';
 import type { PotagerDatabase } from './db.ts';
 import type { DataStore } from './store.ts';
@@ -144,6 +144,20 @@ export function endPlanting(store: DataStore, id: Id, endOn: IsoDate | null): Pr
     if (!planting) return;
     check(endOn === null || endDateError(planting, endOn) === null, 'end date');
     await db.plantings.put({ ...planting, endOn, updatedAt: now });
+  });
+}
+
+/** "Changer la date de plantation". The rotations and the history follow: they are worked out from it. */
+export function changePlantingStart(store: DataStore, id: Id, startOn: IsoDate, today: IsoDate): Promise<void> {
+  const { db } = store;
+  return store.commit([db.plantings, db.harvests, db.sowingBatches], async (now) => {
+    const planting = await db.plantings.get(id);
+    if (!planting) return;
+    const harvestDays = (await db.harvests.where('plantingId').equals(id).toArray()).map((h) => h.harvestedOn).sort();
+    const batch = planting.batchId ? await db.sowingBatches.get(planting.batchId) : undefined;
+    const limits = { today, endOn: planting.endOn, firstHarvestOn: harvestDays[0] ?? null, sownOn: batch?.sownOn ?? null };
+    check(startDateError(startOn, limits) === null, 'start date');
+    await db.plantings.put({ ...planting, startOn, updatedAt: now });
   });
 }
 

@@ -111,6 +111,27 @@ export function endDateError(planting: Pick<Planting, 'startOn'>, endOn: IsoDate
   return null;
 }
 
+/** What a new start date of a crop is checked against. */
+export interface StartDateLimits {
+  today: IsoDate;
+  endOn: IsoDate | null;
+  /** First harvest of the crop, null when none. */
+  firstHarvestOn: IsoDate | null;
+  /** Sowing of its batch, null for a direct sowing or bought plants. */
+  sownOn: IsoDate | null;
+}
+
+/** "Changer la date de plantation": the crop must stay between its sowing, its harvests and its end. */
+export function startDateError(startOn: string, { today, endOn, firstHarvestOn, sownOn }: StartDateLimits): string | null {
+  if (!isIsoDate(startOn)) return 'Choisis une date de plantation.';
+  // "En place" only lists the crops already started: a future one could no longer be corrected there.
+  if (startOn > today) return "La plantation ne peut pas être après aujourd'hui.";
+  if (endOn !== null && startOn > endOn) return 'La plantation ne peut pas venir après la fin de la culture.';
+  if (firstHarvestOn !== null && startOn > firstHarvestOn) return 'La plantation ne peut pas venir après la première récolte.';
+  if (sownOn !== null && startOn < sownOn) return 'La plantation ne peut pas venir avant le semis du lot.';
+  return null;
+}
+
 /** A real calendar day "YYYY-MM-DD" (not "2026-02-30"). */
 export function isIsoDate(value: string): value is IsoDate {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;

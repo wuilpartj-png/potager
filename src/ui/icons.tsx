@@ -85,6 +85,15 @@ export function TimelineIcon(props: IconProps) {
   );
 }
 
+export function CalendarIcon(props: IconProps) {
+  return (
+    <Icon {...props}>
+      <rect x="3" y="4.5" width="14" height="12.5" rx="2" />
+      <path d="M3 8.5h14M7 2.8v3.4M13 2.8v3.4" />
+    </Icon>
+  );
+}
+
 export function CatalogueIcon(props: IconProps) {
   return (
     <Icon {...props}>

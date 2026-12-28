@@ -980,7 +980,7 @@
   margin-top: var(--space-xs);
 }
 
-/* "En place" of a bed: picture, name and date on one line, the three actions as small icons. */
+/* "En place" of a bed: picture, name and date on one line, the four actions as small icons. */
 .crop-list.crop-list--compact {
   gap: var(--space-xs);
 }

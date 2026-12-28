@@ -191,6 +191,7 @@ export const updateBatchNotes = (id: Id, notes: string) => cropData.updateBatchN
 export const deleteBatch = (id: Id) => cropData.deleteBatch(dataStore, id);
 export const addPlanting = (input: cropData.PlantingInput) => cropData.addPlanting(dataStore, input);
 export const endPlanting = (id: Id, endOn: string | null) => cropData.endPlanting(dataStore, id, endOn);
+export const changePlantingStart = (id: Id, startOn: string) => cropData.changePlantingStart(dataStore, id, startOn, todayIso());
 /** False when the crop has harvests: it then stays. */
 export const deletePlanting = (id: Id) => cropData.deletePlanting(dataStore, id);
 export const placeInSlots = (input: cropData.SlotPlacement) => cropData.placeInSlots(dataStore, input);

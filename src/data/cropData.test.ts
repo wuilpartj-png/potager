@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { UNSPECIFIED_VARIETY } from '../domain/sowing.ts';
 import {
   addPlanting,
+  changePlantingStart,
   deleteBatch,
   deletePlanting,
   endPlanting,
@@ -111,6 +112,32 @@ describe('sowing batches and crops in the database', () => {
     expect(await deletePlanting(store, 'pl-1')).toBe(false);
     await db.harvests.clear();
     expect(await deletePlanting(store, 'pl-1')).toBe(true);
+  });
+
+  it('changes the start of a crop, even to another year, and records the change', async () => {
+    clock = 3_000;
+    await changePlantingStart(store, 'pl-1', '2025-05-10', '2026-12-28');
+    expect(await db.plantings.get('pl-1')).toMatchObject({ startOn: '2025-05-10', plantCount: 6, updatedAt: 3_000 });
+    expect(await store.lastChangeAt()).toBe(3_000);
+  });
+
+  it('refuses, without writing, a start after today, the end or the first harvest, or before the sowing', async () => {
+    const today = '2027-12-28';
+    const change = (id: string, on: string) => changePlantingStart(store, id, on, today);
+    await expect(change('pl-1', '2026-02-30')).rejects.toThrow(RangeError);
+    await expect(change('pl-1', '2026-08-03')).rejects.toThrow(RangeError); // harvested on 2 August
+    await expect(changePlantingStart(store, 'pl-1', '2026-05-21', '2026-05-20')).rejects.toThrow(RangeError);
+    await db.harvests.clear();
+    await endPlanting(store, 'pl-1', '2026-09-30');
+    await expect(change('pl-1', '2026-10-01')).rejects.toThrow(RangeError);
+    expect((await db.plantings.get('pl-1'))?.startOn).toBe('2026-05-20');
+
+    const batchId = await saveBatch(store, { ...tomatoes, toTransplant: false });
+    const { plantingId } = await placeInSlots(store, { bedId: 'bed-a1', speciesId: 'sp-tomato', slots: [0], on: '2027-05-10', total: 15, placedDespiteAlert: false });
+    expect((await db.plantings.get(plantingId))?.batchId).toBe(batchId);
+    await expect(change(plantingId, '2027-03-14')).rejects.toThrow(RangeError);
+    await change(plantingId, '2027-03-15');
+    expect((await db.plantings.get(plantingId))?.startOn).toBe('2027-03-15');
   });
 
   it('refuses, without writing, numbers and dates that would break the count of plants', async () => {
