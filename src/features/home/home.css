@@ -102,6 +102,67 @@
   gap: var(--space-lg);
 }
 
+/* "Ce mois-ci": the vegetables to sow and to plant, by action; the colors of the calendar. */
+.this-month {
+  margin-top: var(--space-md);
+}
+
+.this-month__title {
+  margin: 0 0 var(--space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  font: var(--font-label-strong);
+}
+
+.this-month__mark {
+  width: 18px;
+  height: 14px;
+  border-radius: var(--radius-xs);
+}
+
+.this-month__mark--germinate {
+  background: var(--color-action-indoor);
+}
+
+.this-month__mark--cover {
+  background: var(--color-action-cover);
+}
+
+.this-month__mark--sow {
+  background: var(--color-action-outdoor);
+}
+
+.this-month__mark--plant {
+  background: var(--color-action-plant);
+}
+
+.this-month__list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  list-style: none;
+}
+
+.this-month__plant {
+  min-height: var(--control-height);
+  padding: 0 var(--space-md) 0 var(--space-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  font: var(--font-label);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.this-month__plant:hover {
+  border-color: var(--color-primary);
+}
+
 /* "À faire bientôt" */
 .todo-list {
   margin: 0;

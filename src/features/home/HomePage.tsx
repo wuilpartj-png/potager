@@ -11,6 +11,7 @@ import { cropName, todayIso } from '../../domain/sowing.ts';
 import { formatDay, formatLongDate, plural } from '../../ui/format.ts';
 import { BackupState } from './BackupState.tsx';
 import { GardenPreview } from './GardenPreview.tsx';
+import { ThisMonth } from './ThisMonth.tsx';
 import './home.css';
 
 /** Lines of "À faire bientôt" shown before "Voir les semis". */
@@ -20,7 +21,8 @@ const MAX_TODO = 6;
 const LATEST_HARVESTS = 5;
 
 /**
- * Accueil (mockup: Accueil): counters, what to do soon with its actions, the latest harvests, crops
+ * Accueil (mockup: Accueil): counters, what to do soon with its actions, what to sow and plant this
+ * month, the latest harvests, crops
  * in place and the state of the saving.
  */
 export function HomePage() {
@@ -59,6 +61,7 @@ export function HomePage() {
           <div className="home__layout">
             <div className="home__column">
               <ToDoCard summary={summary} season={seasonOf(today)} />
+              <ThisMonth species={catalog?.species ?? []} month={Number(today.slice(5, 7))} />
               <LatestHarvests rows={rows} season={seasonOf(today)} />
             </div>
             <div className="home__column">
