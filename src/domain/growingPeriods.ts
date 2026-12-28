@@ -9,9 +9,9 @@ export type PeriodKind = 'germinate' | 'sow' | 'plant' | 'harvest';
 export const PERIOD_KINDS: PeriodKind[] = ['germinate', 'sow', 'plant', 'harvest'];
 
 export const PERIOD_LABELS: Record<PeriodKind, string> = {
-  germinate: 'Faire germer la graine',
-  sow: 'Faire les semis',
-  plant: 'Planter en pleine terre',
+  germinate: 'Semis intérieur',
+  sow: 'Semis extérieur',
+  plant: 'Plantation',
   harvest: 'Récolte',
 };
 
@@ -109,6 +109,22 @@ export function growingPeriods(speciesId: string): Record<PeriodKind, MonthRange
     );
   });
   return result;
+}
+
+/**
+ * Lines needed to draw the periods without overlap: each action goes on the first line where all its
+ * runs are free, so that a tomato (sown, planted, then harvested) reads from left to right on one line.
+ */
+export function periodLanes(periods: Record<PeriodKind, MonthRange[]>, kinds: PeriodKind[] = PERIOD_KINDS): PeriodKind[][] {
+  const lanes: PeriodKind[][] = [];
+  const overlap = (a: MonthRange, b: MonthRange) => a.from <= b.to && b.from <= a.to;
+  for (const kind of kinds) {
+    if (periods[kind].length === 0) continue;
+    const free = lanes.find((lane) => lane.every((other) => !periods[other].some((a) => periods[kind].some((b) => overlap(a, b)))));
+    if (free) free.push(kind);
+    else lanes.push([kind]);
+  }
+  return lanes;
 }
 
 /** "mars à avril", "juin", "octobre à février". */

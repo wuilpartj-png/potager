@@ -37,6 +37,11 @@ colors:
     info-surface: "#E7F1FA"
     info-text: "#1F4A6B"
     frost: "#CFE3F4"
+  action: # étapes d'une culture dans le calendrier, texte blanc dans la barre
+    indoor: "#6B4AA0"
+    outdoor: "#1F6A9C"
+    plant: "#23793A"
+    harvest: "#B4501A"
   plan:
     lawn: "#CFE3A8"
     lawn-dot: "#B5D28A"
@@ -358,7 +363,7 @@ Autour du plan, l'interface reste simple et calme : fond crème, menu vert sapin
 Trois idées guident tous les écrans :
 
 1. Le plan est le cœur de l'appli : on y voit l'état du potager d'un coup d'œil.
-2. Chaque famille botanique a sa couleur, la même partout : catalogue, plan, rotations, frise.
+2. Chaque famille botanique a sa couleur, la même partout : catalogue, plan, rotations.
 3. L'appli parle comme un voisin jardinier : tutoiement, phrases courtes, mots du jardin.
 
 ## Colors
@@ -459,7 +464,7 @@ Les formes du plan restent simples pour les planches (rectangles arrondis). Le d
 - Pastille de famille : fond `family.<famille>.surface`, texte `family.<famille>.text`.
 - Statut d'un lot : `pill-ready` (prêt à planter), `pill-to-do` (à repiquer), `pill-neutral` (en pépinière, mis en place).
 
-**Bandeaux.** `banner-info` (bleu : gelées, aide), `banner-warn` (orange clair : consigne en cours), `banner-ok` (vert : sauvegarde faite). `alert-rotation` pour l'alerte de rotation dans le panneau d'une planche. `strip-no-folder` (rouge, texte blanc, pleine largeur, au-dessus de la barre du haut) : seulement tant qu'aucun dossier de sauvegarde n'est choisi.
+**Bandeaux.** `banner-info` (bleu : gelées, aide), `banner-warn` (orange clair : consigne en cours), `banner-ok` (vert : sauvegarde faite). `alert-rotation` pour l'alerte de rotation dans le panneau d'une planche. `strip-no-folder` (rouge, texte blanc, pleine largeur, au-dessus de la barre du haut) : seulement tant que rien n'est écrit dans un dossier de sauvegarde (aucun dossier choisi, ou accès à autoriser).
 
 **Plan du jardin.** Les calques se dessinent dans cet ordre :
 
@@ -471,7 +476,7 @@ Les formes du plan restent simples pour les planches (rectangles arrondis). Le d
 6. états de rotation pendant un placement : vert `rotation-ok` (contour 3 px et voile vert à 35 %) ou orange `rotation-warn` (contour 3 px et hachures `rotation-warn-hatch`) ;
 7. sélection (contour vert sapin en pointillé), codes de planche dans une étiquette blanche, nord et échelle.
 
-**Frise.** Une ligne par culture. La pépinière est une barre hachurée vert pâle, la période en place une barre pleine `family.<famille>.bar`, une récolte un point blanc cerclé de `text`, le repère des gelées une bande `status.frost`, aujourd'hui un trait orange de 2 px.
+**Calendrier.** Une couleur par action, la même pour tous les légumes, et le nom de l'action écrit en blanc dans la barre : semis intérieur `action.indoor`, semis extérieur `action.outdoor`, plantation `action.plant`, récolte `action.harvest`. « Quand semer » montre les périodes conseillées de tous les légumes, sur autant de lignes qu'il en faut pour que rien ne se chevauche ; mois en cours sur fond vert pâle, fin des gelées en pointillé `status.info-text`. « Mes cultures » reprend ces couleurs : pépinière, en place, récoltes ; aujourd'hui est un trait orange de 2 px.
 
 **Icônes.** Dessinées au trait, épaisseur 1,8 sur une grille de 20 px, en `currentColor`. Les légumes du catalogue sont des pictogrammes simples dans un rond vert pâle.
 

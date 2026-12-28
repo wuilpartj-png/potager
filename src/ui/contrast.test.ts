@@ -51,6 +51,11 @@ const textPairs: Array<[text: string, background: string]> = [
   // Red strip: no backup folder chosen.
   ['on-primary', 'status-danger-strong'],
   ['on-primary', 'plan-soil'],
+  // Calendar: name of the action inside its bar.
+  ['on-primary', 'action-indoor'],
+  ['on-primary', 'action-outdoor'],
+  ['on-primary', 'action-plant'],
+  ['on-primary', 'action-harvest'],
   ...families.map((f): [string, string] => [`family-${f}-text`, `family-${f}-surface`]),
   // Plan: labels of dimensions drawn on a white halo (sides of the land, reference line).
   ['status-info-text', 'surface'],

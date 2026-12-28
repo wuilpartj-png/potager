@@ -42,6 +42,12 @@
   --color-status-info-text: #1f4a6b;
   --color-status-frost: #cfe3f4;
 
+  /* Steps of a crop in the calendar: fills with white text, one per action */
+  --color-action-indoor: #6b4aa0;
+  --color-action-outdoor: #1f6a9c;
+  --color-action-plant: #23793a;
+  --color-action-harvest: #b4501a;
+
   /* Plan (physical colors, never the only carrier of information) */
   --color-plan-lawn: #cfe3a8;
   --color-plan-lawn-dot: #b5d28a;

@@ -74,8 +74,7 @@
   width: 22px;
   height: 12px;
   border-radius: var(--radius-xs);
-  --family-surface: var(--color-surface-muted);
-  --family-bar: var(--color-text-muted);
+  padding: 0;
 }
 
 .gantt__swatch--frost {
@@ -154,25 +153,29 @@
 .gantt__bar {
   position: absolute;
   top: 50%;
-  height: 18px;
+  height: 22px;
   min-width: 3px;
+  padding: 0 var(--space-xs);
+  overflow: hidden;
+  color: var(--color-on-primary);
+  font: var(--font-micro);
+  line-height: 22px;
+  white-space: nowrap;
   transform: translateY(-50%);
   border-radius: var(--radius-xs);
 }
 
-/* Not on color alone: nursery hatched, on the bed plain and edged, harvests dark. */
+/* Same colors as the advised periods; the word is in the bar, or in its tooltip when too short. */
 .gantt__bar--nursery {
-  background: repeating-linear-gradient(45deg, var(--family-surface) 0 3px, var(--color-surface) 3px 6px);
-  box-shadow: inset 0 0 0 1px var(--family-bar);
+  background: var(--color-action-indoor);
 }
 
 .gantt__bar--growing {
-  background: var(--family-surface);
-  box-shadow: inset 0 0 0 1px var(--family-bar);
+  background: var(--color-action-plant);
 }
 
 .gantt__bar--harvest {
-  background: var(--family-bar);
+  background: var(--color-action-harvest);
 }
 
 .gantt__frost,
@@ -375,7 +378,7 @@
   }
 }
 
-/* Advised periods of one vegetable (journal 268), above its own crops, on the same months. */
+/* Choice of a few vegetables to compare. */
 .gantt__pick {
   display: inline-flex;
   align-items: center;
@@ -385,39 +388,6 @@
 
 .gantt__pick select {
   min-height: 44px;
-}
-
-.gantt__advice {
-  padding: var(--space-sm) 0;
-}
-
-.gantt__advice h3 {
-  margin: var(--space-sm) 0;
-  font: var(--font-h3);
-}
-
-.gantt__advice-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-sm);
-}
-
-/* The four periods differ by their fill, not by color alone, and each line carries its name. */
-.gantt__bar--germinate {
-  background: repeating-linear-gradient(45deg, var(--family-surface) 0 3px, var(--color-surface) 3px 6px);
-  box-shadow: inset 0 0 0 1px var(--family-bar);
-}
-
-.gantt__bar--sow {
-  background: radial-gradient(circle, var(--family-bar) 1.2px, var(--family-surface) 1.6px) 0 0 / 6px 6px;
-  box-shadow: inset 0 0 0 1px var(--family-bar);
-}
-
-.gantt__bar--plant {
-  background: var(--family-surface);
-  box-shadow: inset 0 0 0 2px var(--family-bar);
 }
 
 .gantt__name-button {
@@ -434,23 +404,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-/* One line per vegetable: its four periods on four thin lanes, top to bottom in the legend's order. */
-.gantt__bar--lane {
-  height: 8px;
-  transform: none;
-}
-
-.gantt__legend--periods {
-  margin: 0;
-}
-
-.gantt__advice .gantt__name {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-xs);
 }
 
 .gantt__remove {
@@ -470,4 +423,172 @@
   top: 50%;
   left: var(--space-xs);
   transform: translateY(-50%);
+}
+
+/* Quand semer: advised periods of every vegetable. One color per action, its name in the bar. */
+.advice__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.advice__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: var(--control-height);
+  padding: 0 var(--space-md);
+  border: var(--border-width) solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--font-label);
+  cursor: pointer;
+}
+
+.advice__filter[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  outline: 1px solid var(--color-primary);
+  background: var(--color-status-ok-surface);
+  color: var(--color-primary);
+}
+
+.advice__filter:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.advice__swatch {
+  width: 18px;
+  height: 14px;
+  border-radius: var(--radius-xs);
+}
+
+.advice__frost-key {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-left: auto;
+}
+
+.advice__frost-mark {
+  height: 18px;
+  border-left: 2px dashed var(--color-status-info-text);
+}
+
+/* The months and the names stay in sight while scrolling the long list. */
+.advice__scroll {
+  max-height: 72vh;
+  overflow: auto;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.advice__grid {
+  min-width: 1080px;
+}
+
+.advice__row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  border-bottom: var(--border-width) solid var(--color-border);
+}
+
+.advice__row--months {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--color-surface-muted);
+  font: var(--font-label-strong);
+}
+
+.advice__name {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+  padding: 0 var(--space-sm);
+  border-right: var(--border-width) solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.advice__name strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.advice__row--months .advice__name {
+  background: var(--color-surface-muted);
+}
+
+.advice__months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+
+.advice__month {
+  padding: var(--space-sm) 0;
+  font: var(--font-micro);
+  text-align: center;
+}
+
+.advice__month::first-letter {
+  text-transform: uppercase;
+}
+
+.advice__month--now {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.advice__track {
+  position: relative;
+  background: repeating-linear-gradient(to right, transparent 0 calc(100% / 12 - 1px), var(--color-border) calc(100% / 12 - 1px) calc(100% / 12));
+}
+
+.advice__now {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(100% / 12);
+  background: var(--color-status-ok-surface);
+}
+
+.advice__frost {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed var(--color-status-info-text);
+}
+
+.advice__bar {
+  position: absolute;
+  height: 22px;
+  overflow: hidden;
+  border-radius: var(--radius-xs);
+  color: var(--color-on-primary);
+  font: var(--font-micro);
+  line-height: 22px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.advice__bar--germinate {
+  background: var(--color-action-indoor);
+}
+
+.advice__bar--sow {
+  background: var(--color-action-outdoor);
+}
+
+.advice__bar--plant {
+  background: var(--color-action-plant);
+}
+
+.advice__bar--harvest {
+  background: var(--color-action-harvest);
 }
